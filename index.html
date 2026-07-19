@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a5d46">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SC Beta">
+<title>Second Chance — BETA</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--green:#1a5d46;--green-dark:#0f3d2d;--green-light:#e6f2ec;--amber:#f0a03c;--amber-light:#fdf1e0;
+--bg:#f7f6f2;--card:#fff;--ink:#1c2420;--ink-soft:#5c6862;--line:#e8e6df;--red:#c0392b;--blue:#2a5d8f;color-scheme:light}
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--ink);min-height:100dvh}
+.wrap{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+.beta-bar{background:#111;color:#fff;font-size:11px;text-align:center;padding:6px;letter-spacing:.5px}
+.top{background:linear-gradient(150deg,var(--green-dark),var(--green));color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 18px}
+.top h1{font-size:20px}
+.top .sub{font-size:12px;opacity:.85;margin-top:2px}
+.content{flex:1;padding:16px 16px 100px;overflow-y:auto}
+.card{background:var(--card);border-radius:16px;box-shadow:0 3px 14px rgba(20,40,30,.07);padding:16px;margin-bottom:12px}
+.btn{display:block;width:100%;padding:14px;border:none;border-radius:12px;background:var(--green);color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:transparent;color:var(--green);border:2px solid var(--green)}
+.btn.small{width:auto;padding:9px 14px;font-size:13px;display:inline-block;border-radius:10px}
+.btn.blue{background:var(--blue)}
+.btn:disabled{opacity:.5}
+input,select,textarea{width:100%;padding:13px;border:1.5px solid var(--line);border-radius:11px;font-size:16px;background:var(--card);color:var(--ink);outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--green)}
+label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:12px 0 6px;text-transform:uppercase;letter-spacing:.4px}
+.tag{display:inline-block;padding:3px 9px;border-radius:8px;font-size:11px;font-weight:700;margin-right:6px}
+.tag.g{background:var(--green-light);color:var(--green)}
+.tag.a{background:var(--amber-light);color:#9c6410}
+.tag.b{background:#e7f0fb;color:var(--blue)}
+.tag.r{background:#fdecea;color:var(--red)}
+.sub{color:var(--ink-soft);font-size:13px;line-height:1.5}
+.row{display:flex;gap:10px;align-items:center}
+.row.between{justify-content:space-between}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:8px 0 calc(env(safe-area-inset-bottom,0px) + 8px);max-width:430px;margin:0 auto}
+.nav div{text-align:center;font-size:10px;font-weight:700;color:#9aa5a0;cursor:pointer;width:70px}
+.nav div span{display:block;font-size:20px}
+.nav div.on{color:var(--green)}
+.hidden{display:none!important}
+.pay{font-weight:800;color:var(--green)}
+#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1c2420;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:99;opacity:0;transition:.3s;max-width:88%;text-align:center;pointer-events:none}
+#toast.show{opacity:1}
+.role-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.role-pick div{border:2px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;font-weight:700;font-size:14px;background:var(--card)}
+.role-pick div.on{border-color:var(--green);background:var(--green-light)}
+.role-pick div em{display:block;font-style:normal;font-size:26px;margin-bottom:6px}
+.spinner{text-align:center;padding:30px;color:var(--ink-soft);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="beta-bar">🔒 PRIVATE BETA — real accounts, test data only, no real money</div>
+
+<div class="top"><h1>🌱 Second Chance</h1><div class="sub" id="top-sub">Real jobs. Real pay. A real way back.</div></div>
+
+<div class="content">
+
+  <!-- AUTH -->
+  <div id="v-auth">
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:4px">Join the beta</h2>
+      <p class="sub">Two minutes. No documents, no CV, no life story.</p>
+      <label>I am here to…</label>
+      <div class="role-pick">
+        <div id="rp-worker" class="on" onclick="pickRole('worker')"><em>💼</em>Find work</div>
+        <div id="rp-employer" onclick="pickRole('employer')"><em>🏢</em>Hire people</div>
+      </div>
+      <label>First name (or business name)</label>
+      <input id="a-name" placeholder="e.g. Danny">
+      <label>Email</label>
+      <input id="a-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <label>Password</label>
+      <input id="a-pass" type="password" placeholder="8+ characters" autocomplete="new-password">
+      <div style="height:14px"></div>
+      <button class="btn" id="btn-signup" onclick="signUp()">Create account</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" onclick="signIn()">I already have an account — sign in</button>
+    </div>
+  </div>
+
+  <!-- WORKER: JOBS -->
+  <div id="v-jobs" class="hidden">
+    <div class="card" style="background:var(--green-light);box-shadow:none;padding:10px 14px">
+      <b style="font-size:12.5px">⚡ Pay guaranteed by design · answered within 24 hrs</b>
+    </div>
+    <div id="jobs-list"><div class="spinner">Loading real jobs…</div></div>
+  </div>
+
+  <!-- WORKER: MY APPLICATIONS -->
+  <div id="v-mine" class="hidden">
+    <h2 style="font-size:17px;margin-bottom:10px">My applications</h2>
+    <div id="mine-list"><div class="spinner">Loading…</div></div>
+  </div>
+
+  <!-- EMPLOYER: POST -->
+  <div id="v-post" class="hidden">
+    <div class="card">
+      <h2 style="font-size:17px">Post a job</h2>
+      <p class="sub" style="margin-top:4px">Free. In the live version, wages are deposited here — in beta this is simulated.</p>
+      <label>Job title</label><input id="p-title" placeholder="e.g. Kitchen Porter">
+      <label>Pay per hour (£) — London Living Wage minimum</label><input id="p-pay" type="number" step="0.10" value="13.20">
+      <label>Hours</label><input id="p-hours" type="number" step="0.5" value="6">
+      <label>When</label><input id="p-when" placeholder="e.g. Friday 12:00–18:00">
+      <label>Area</label><input id="p-area" placeholder="e.g. E1, Whitechapel">
+      <label>Description</label><textarea id="p-desc" rows="3" placeholder="Keep it simple."></textarea>
+      <div style="height:14px"></div>
+      <button class="btn blue" onclick="postJob()">🔒 Publish (deposit simulated in beta)</button>
+    </div>
+  </div>
+
+  <!-- EMPLOYER: LISTINGS -->
+  <div id="v-listings" class="hidden">
+    <h2 style="font-size:17px;margin-bottom:10px">My listings & applicants</h2>
+    <div id="listings-list"><div class="spinner">Loading…</div></div>
+  </div>
+
+  <!-- ACCOUNT -->
+  <div id="v-account" class="hidden">
+    <div class="card">
+      <h2 style="font-size:17px" id="acc-name">—</h2>
+      <p class="sub" id="acc-meta">—</p>
+      <div style="height:14px"></div>
+      <button class="btn ghost" onclick="signOut()">Sign out</button>
+    </div>
+    <p class="sub" style="text-align:center">Second Chance private beta · secondchancejobs.uk</p>
+  </div>
+
+</div>
+
+<div class="nav hidden" id="nav"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
+const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
+const db=supabase.createClient(SB_URL,SB_KEY);
+let me=null, myProfile=null, pickedRole='worker';
+
+let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
+function pickRole(r){pickedRole=r;document.getElementById('rp-worker').classList.toggle('on',r==='worker');document.getElementById('rp-employer').classList.toggle('on',r==='employer')}
+function show(id){document.querySelectorAll('.content > div[id^="v-"]').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');
+document.querySelectorAll('#nav div').forEach(n=>n.classList.toggle('on',n.dataset.v===id))}
+
+function buildNav(){
+  const nav=document.getElementById('nav');
+  const items=myProfile.role==='employer'
+    ?[['v-post','➕','Post'],['v-listings','📋','Listings'],['v-account','⚙️','Account']]
+    :[['v-jobs','💼','Jobs'],['v-mine','📋','Mine'],['v-account','⚙️','Account']];
+  nav.innerHTML=items.map(i=>`<div data-v="${i[0]}" onclick="navTo('${i[0]}')"><span>${i[1]}</span>${i[2]}</div>`).join('');
+  nav.classList.remove('hidden');
+}
+function navTo(v){show(v);if(v==='v-jobs')loadJobs();if(v==='v-mine')loadMine();if(v==='v-listings')loadListings();}
+
+async function signUp(){
+  const name=document.getElementById('a-name').value.trim();
+  const email=document.getElementById('a-email').value.trim();
+  const pass=document.getElementById('a-pass').value;
+  if(!name||!email||pass.length<8){toast('Fill everything in — password 8+ characters');return}
+  document.getElementById('btn-signup').disabled=true;
+  const {data,error}=await db.auth.signUp({email,password:pass});
+  document.getElementById('btn-signup').disabled=false;
+  if(error){toast(error.message);return}
+  if(data.user){
+    await db.from('profiles').insert({id:data.user.id,role:pickedRole,first_name:name,business_name:pickedRole==='employer'?name:null});
+    toast('🌱 Account created — welcome to the beta');
+    await afterAuth();
+  }
+}
+async function signIn(){
+  const email=document.getElementById('a-email').value.trim();
+  const pass=document.getElementById('a-pass').value;
+  if(!email||!pass){toast('Enter your email and password, then tap sign in');return}
+  const {error}=await db.auth.signInWithPassword({email,password:pass});
+  if(error){toast(error.message);return}
+  await afterAuth();
+}
+async function signOut(){await db.auth.signOut();location.reload()}
+
+async function afterAuth(){
+  const {data:{user}}=await db.auth.getUser();
+  if(!user)return;
+  me=user;
+  let {data:p}=await db.from('profiles').select('*').eq('id',user.id).single();
+  if(!p){const nm=user.email.split('@')[0];await db.from('profiles').insert({id:user.id,role:'worker',first_name:nm});({data:p}=await db.from('profiles').select('*').eq('id',user.id).single())}
+  myProfile=p;
+  document.getElementById('top-sub').textContent=(p.role==='employer'?'Business beta account':'Member beta account');
+  document.getElementById('acc-name').textContent=p.first_name||p.business_name||'You';
+  document.getElementById('acc-meta').textContent=`${p.role} · ${me.email}`;
+  buildNav();
+  navTo(p.role==='employer'?'v-listings':'v-jobs');
+}
+
+async function loadJobs(){
+  const el=document.getElementById('jobs-list');
+  const {data:jobs,error}=await db.from('jobs').select('*, profiles(first_name,business_name)').eq('status','live').order('created_at',{ascending:false});
+  if(error){el.innerHTML='<p class="sub">Could not load jobs.</p>';return}
+  if(!jobs.length){el.innerHTML='<div class="card"><b>No live jobs yet.</b><p class="sub" style="margin-top:4px">This is a brand-new beta — jobs appear here the moment an employer posts one.</p></div>';return}
+  const {data:apps}=await db.from('applications').select('job_id').eq('worker_id',me.id);
+  const applied=new Set((apps||[]).map(a=>a.job_id));
+  el.innerHTML=jobs.map(j=>`
+    <div class="card">
+      <div class="row between"><b style="font-size:15px">${esc(j.title)}</b><span class="pay">£${Number(j.pay_per_hour).toFixed(2)}/hr</span></div>
+      <p class="sub" style="margin-top:3px">${esc(j.profiles?.business_name||j.profiles?.first_name||'Employer')} · ${esc(j.area||'')} · ${esc(j.when_text)}</p>
+      <p class="sub" style="margin-top:6px">${esc(j.description||'')}</p>
+      <div style="margin-top:8px"><span class="tag g">🔒 PAY GUARANTEED (BETA)</span>${j.same_day_pay?'<span class="tag g">SAME-DAY PAY</span>':''}${j.no_experience?'<span class="tag b">NO EXPERIENCE</span>':''}</div>
+      <div style="margin-top:10px">${applied.has(j.id)?'<span class="tag a">✓ Applied — answer within 24 hrs</span>':`<button class="btn small" onclick="applyJob(${j.id})">⚡ One-tap apply</button>`}</div>
+    </div>`).join('');
+}
+async function applyJob(jobId){
+  const {error}=await db.from('applications').insert({job_id:jobId,worker_id:me.id});
+  if(error){toast(error.message.includes('duplicate')?'Already applied ✓':error.message);return}
+  toast('⚡ Applied! The employer has 24 hrs to answer.');
+  loadJobs();
+}
+async function loadMine(){
+  const el=document.getElementById('mine-list');
+  const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area)').eq('worker_id',me.id).order('applied_at',{ascending:false});
+  if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
+  if(!data.length){el.innerHTML='<div class="card"><p class="sub">No applications yet — go to Jobs and tap apply.</p></div>';return}
+  el.innerHTML=data.map(a=>`
+    <div class="card">
+      <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${a.status==='accepted'?'g':a.status==='declined'?'r':'a'}">${a.status.toUpperCase()}</span></div>
+      <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · £${Number(a.jobs?.pay_per_hour||0).toFixed(2)}/hr · ${esc(a.jobs?.area||'')}</p>
+    </div>`).join('');
+}
+
+async function postJob(){
+  const t=document.getElementById('p-title').value.trim();
+  const pay=parseFloat(document.getElementById('p-pay').value);
+  const hrs=parseFloat(document.getElementById('p-hours').value);
+  const when=document.getElementById('p-when').value.trim();
+  if(!t||!when||!(pay>=12.21)||!(hrs>0)){toast('Fill title, when, hours — pay must be at least £12.21 (London Living Wage)');return}
+  const {error}=await db.from('jobs').insert({employer_id:me.id,title:t,pay_per_hour:pay,hours:hrs,when_text:when,area:document.getElementById('p-area').value.trim(),description:document.getElementById('p-desc').value.trim(),deposit_status:'test_held'});
+  if(error){toast(error.message);return}
+  toast('🔒 £'+(pay*hrs).toFixed(2)+' deposit simulated & job is LIVE');
+  ['p-title','p-when','p-area','p-desc'].forEach(i=>document.getElementById(i).value='');
+  navTo('v-listings');
+}
+async function loadListings(){
+  const el=document.getElementById('listings-list');
+  const {data:jobs,error}=await db.from('jobs').select('*').eq('employer_id',me.id).order('created_at',{ascending:false});
+  if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
+  if(!jobs.length){el.innerHTML='<div class="card"><p class="sub">No listings yet — tap Post to create your first job.</p></div>';return}
+  const {data:apps}=await db.from('applications').select('*, profiles:worker_id(first_name,rating,shifts_completed)').in('job_id',jobs.map(j=>j.id));
+  el.innerHTML=jobs.map(j=>{
+    const ja=(apps||[]).filter(a=>a.job_id===j.id);
+    return `<div class="card">
+      <div class="row between"><b>${esc(j.title)}</b><span class="tag ${j.status==='live'?'g':'a'}">${j.status.toUpperCase()}</span></div>
+      <p class="sub" style="margin-top:3px">${esc(j.when_text)} · £${Number(j.pay_per_hour).toFixed(2)}/hr · <span class="tag b">🔒 £${(j.pay_per_hour*j.hours).toFixed(2)} held (beta)</span></p>
+      <div style="margin-top:8px">${ja.length?ja.map(a=>`
+        <div class="row between" style="padding:8px 0;border-top:1px solid var(--line)">
+          <div><b style="font-size:13.5px">${esc(a.profiles?.first_name||'Applicant')}</b>
+          <p class="sub">${a.profiles?.shifts_completed||0} shifts done${a.profiles?.rating?' · '+a.profiles.rating+'★':''}</p></div>
+          ${a.status==='applied'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted')">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined')">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${a.status.toUpperCase()}</span>`}
+        </div>`).join(''):'<p class="sub">No applicants yet.</p>'}</div>
+    </div>`}).join('');
+}
+async function answerApp(appId,status){
+  const {error}=await db.from('applications').update({status,answered_at:new Date().toISOString()}).eq('id',appId);
+  if(error){toast(error.message);return}
+  toast(status==='accepted'?'🎉 Hired — worker notified':'Answered.');
+  loadListings();
+}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+(async()=>{const {data:{session}}=await db.auth.getSession();if(session)await afterAuth();})();
+</script>
+</body>
+</html>

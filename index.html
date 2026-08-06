@@ -43,7 +43,20 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
 .nav div.on{color:var(--green)}
 .hidden{display:none!important}
 .pay{font-weight:800;color:var(--green)}
-#toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#1c2420;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:99;opacity:0;transition:.3s;max-width:88%;text-align:center;pointer-events:none}
+/* Was top:14px — on a phone that put every message behind the notch and
+   the black beta bar, so errors were invisible and the app looked broken.
+   Sits clear of the safe area now. */
+#toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 56px);left:50%;transform:translateX(-50%);background:#1c2420;color:#fff;padding:11px 18px;border-radius:12px;font-size:13px;font-weight:600;z-index:99;opacity:0;transition:.3s;max-width:88%;text-align:center;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+/* A message that vanishes is no use if you looked away. Errors on the
+   sign-in card stay put until you fix them. */
+.err{background:#fdecea;color:var(--red);border-radius:10px;padding:10px 12px;font-size:13px;font-weight:600;margin-top:10px}
+.err.hidden{display:none}
+/* Per-field validation. The field goes red and says what it needs, right
+   underneath it — not in a banner somewhere else on the screen. It clears
+   the moment you start typing, so you're never told off while fixing it. */
+input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
+.fielderr{color:var(--red);font-size:12.5px;font-weight:600;margin:-6px 0 8px}
+.fielderr.hidden{display:none}
 #toast.show{opacity:1}
 .role-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .role-pick div{border:2px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;font-weight:700;font-size:14px;background:var(--card)}
@@ -75,14 +88,21 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
       </div>
       <label>First name (or business name)</label>
       <input id="a-name" placeholder="e.g. Danny">
+      <p class="fielderr hidden" id="e-a-name"></p>
       <label>Email</label>
-      <input id="a-email" type="email" placeholder="you@example.com" autocomplete="email">
+      <input id="a-email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
+      <p class="fielderr hidden" id="e-a-email"></p>
       <label>Password</label>
-      <input id="a-pass" type="password" placeholder="8+ characters" autocomplete="new-password">
+      <input id="a-pass" type="password" placeholder="8+ characters" autocomplete="current-password">
+      <p class="fielderr hidden" id="e-a-pass"></p>
+      <div id="auth-err" class="err hidden"></div>
       <div style="height:14px"></div>
       <button class="btn" id="btn-signup" onclick="signUp()">Create account</button>
       <div style="height:8px"></div>
-      <button class="btn ghost" onclick="signIn()">I already have an account — sign in</button>
+      <button class="btn ghost" id="btn-signin" onclick="signIn()">I already have an account — sign in</button>
+      <div style="height:10px"></div>
+      <p class="sub" style="text-align:center">Forgotten your password?
+        <a href="#" onclick="resetPassword();return false" style="color:var(--green);font-weight:700">Email me a reset link</a></p>
     </div>
   </div>
 
@@ -166,8 +186,8 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v0.3';
-const BUILD_FULL='v0.3 · 6 Aug 2026 · chat + check-in + 24hr rule';
+const BUILD='v0.4';
+const BUILD_FULL='v0.4 · 6 Aug 2026 · visible errors + field validation + password reset';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 const db=supabase.createClient(SB_URL,SB_KEY);
@@ -192,24 +212,88 @@ async function signUp(){
   const name=document.getElementById('a-name').value.trim();
   const email=document.getElementById('a-email').value.trim();
   const pass=document.getElementById('a-pass').value;
-  if(!name||!email||pass.length<8){toast('Fill everything in — password 8+ characters');return}
-  document.getElementById('btn-signup').disabled=true;
+  authErr('');
+  if(!validateAuth('signup'))return;
+  const btn=document.getElementById('btn-signup');
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Creating your account…';
   const {data,error}=await db.auth.signUp({email,password:pass});
-  document.getElementById('btn-signup').disabled=false;
-  if(error){toast(error.message);return}
+  btn.disabled=false;btn.textContent=label;
+  if(error){authErr(plainAuthError(error.message));return}
   if(data.user){
     await db.from('profiles').insert({id:data.user.id,role:pickedRole,first_name:name,business_name:pickedRole==='employer'?name:null});
     toast('🌱 Account created — welcome to the beta');
     await afterAuth();
   }
 }
+// Errors here used to go only to a toast that sat behind the notch, so a
+// wrong password looked exactly like a dead button. Now it says so on the
+// card, in plain words, and stays there.
+// ---- FIELD VALIDATION -------------------------------------------------
+// Mark a field red with the reason underneath. Clears itself the moment
+// the person starts typing in it, so the app never nags while you fix it.
+function markField(id,msg){
+  const f=document.getElementById(id), e=document.getElementById('e-'+id);
+  if(!f||!e)return;
+  if(!msg){f.classList.remove('bad');e.classList.add('hidden');e.textContent='';return}
+  f.classList.add('bad');e.textContent=msg;e.classList.remove('hidden');
+}
+function clearFields(ids){ids.forEach(i=>markField(i,''))}
+// Wire "clear on typing" once, for every field that has an error slot.
+['a-name','a-email','a-pass','p-title','p-pay','p-hours','p-when'].forEach(id=>{
+  const f=document.getElementById(id);
+  if(f)f.addEventListener('input',()=>markField(id,''));
+});
+function validEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)}
+// Returns true if everything checks out. mode is 'signup' or 'signin'.
+function validateAuth(mode){
+  const name=document.getElementById('a-name').value.trim();
+  const email=document.getElementById('a-email').value.trim();
+  const pass=document.getElementById('a-pass').value;
+  clearFields(['a-name','a-email','a-pass']);
+  let ok=true, first=null;
+  if(mode==='signup'&&!name){markField('a-name','Tell us what to call you — a first name is enough.');ok=false;first=first||'a-name'}
+  if(!email){markField('a-email','We need your email to sign you in.');ok=false;first=first||'a-email'}
+  else if(!validEmail(email)){markField('a-email','That doesn\'t look like an email address. Check for a missing @ or .com');ok=false;first=first||'a-email'}
+  if(!pass){markField('a-pass','Enter your password.');ok=false;first=first||'a-pass'}
+  else if(mode==='signup'&&pass.length<8){markField('a-pass','Passwords need at least 8 characters. Yours has '+pass.length+'.');ok=false;first=first||'a-pass'}
+  if(first)document.getElementById(first).focus();
+  return ok;
+}
+
+function authErr(msg){
+  const e=document.getElementById('auth-err');
+  if(!msg){e.classList.add('hidden');e.textContent='';return}
+  e.textContent=msg;e.classList.remove('hidden');
+}
+function plainAuthError(m){
+  const s=String(m||'').toLowerCase();
+  if(s.includes('invalid login'))      return "That email and password don't match. Check for typos, or use the reset link below.";
+  if(s.includes('email not confirmed'))return 'This account still needs confirming. Tell Seye and he\'ll sort it.';
+  if(s.includes('already registered')) return 'There\'s already an account with this email — tap "I already have an account" instead.';
+  if(s.includes('rate'))               return 'Too many tries just now. Wait a minute and try again.';
+  if(s.includes('failed to fetch'))    return 'Can\'t reach the server. Check your signal and try again.';
+  return m;
+}
 async function signIn(){
   const email=document.getElementById('a-email').value.trim();
   const pass=document.getElementById('a-pass').value;
-  if(!email||!pass){toast('Enter your email and password, then tap sign in');return}
+  authErr('');
+  if(!validateAuth('signin'))return;
+  const btn=document.getElementById('btn-signin');
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Signing you in…';
   const {error}=await db.auth.signInWithPassword({email,password:pass});
-  if(error){toast(error.message);return}
+  btn.disabled=false;btn.textContent=label;
+  if(error){authErr(plainAuthError(error.message));return}
   await afterAuth();
+}
+async function resetPassword(){
+  const email=document.getElementById('a-email').value.trim();
+  authErr('');
+  if(!email){authErr('Type your email in the box above first, then tap the reset link.');return}
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+  if(error){authErr(plainAuthError(error.message));return}
+  toast('📧 Reset link sent — check your email');
+  authErr('');
 }
 async function signOut(){await db.auth.signOut();location.reload()}
 // Home-screen web apps cache hard on iOS. This forces a genuinely fresh

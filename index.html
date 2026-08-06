@@ -335,6 +335,13 @@ async function afterAuth(){
   document.getElementById('acc-meta').textContent=`${p.role} · ${me.email}`;
   document.getElementById('ver-line').textContent=BUILD_FULL;
   renderProfileCard(p);
+  // Recount shifts and ratings on every open, so a worker's record catches
+  // up even if they were rated while the app was closed.
+  if(p.role==='worker'){
+    await refreshMyStats();
+    const {data:fresh}=await db.from('profiles').select('*').eq('id',me.id).single();
+    if(fresh){myProfile=fresh;renderProfileCard(fresh)}
+  }
   buildNav();
   navTo(p.role==='employer'?'v-listings':'v-jobs');
 }

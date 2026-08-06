@@ -119,6 +119,22 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
     <div id="listings-list"><div class="spinner">Loading…</div></div>
   </div>
 
+  <!-- CHAT (opened from an accepted job, either side) -->
+  <div id="v-chat" class="hidden">
+    <div class="card" style="padding:12px 14px">
+      <div class="row between">
+        <div><b id="chat-title" style="font-size:15px">—</b><p class="sub" id="chat-who">—</p></div>
+        <button class="btn small ghost" style="width:auto;padding:8px 12px" onclick="closeChat()">Back</button>
+      </div>
+    </div>
+    <div id="chat-list" style="min-height:120px"><div class="spinner">Loading messages…</div></div>
+    <div class="card" style="padding:10px">
+      <textarea id="chat-input" rows="2" placeholder="Ask anything — which door, what to wear, who to look for…" style="margin:0"></textarea>
+      <div style="height:8px"></div>
+      <button class="btn" onclick="sendMessage()">Send</button>
+    </div>
+  </div>
+
   <!-- ACCOUNT -->
   <div id="v-account" class="hidden">
     <div class="card">
@@ -127,7 +143,14 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
       <div style="height:14px"></div>
       <button class="btn ghost" onclick="signOut()">Sign out</button>
     </div>
-    <p class="sub" style="text-align:center">Second Chance private beta · secondchancejobs.uk</p>
+    <!-- Version stamp: so you can tell on your phone whether the update
+         actually landed, or whether you're looking at a cached old build. -->
+    <div class="card" style="box-shadow:none;background:transparent;border:1px dashed var(--line);padding:10px 12px">
+      <p class="sub" style="text-align:center;margin:0">Second Chance private beta · secondchancejobs.uk</p>
+      <p class="sub" style="text-align:center;margin:4px 0 0"><b id="ver-line">—</b></p>
+      <div style="height:8px"></div>
+      <button class="btn small ghost" onclick="hardRefresh()">Check for update</button>
+    </div>
   </div>
 
 </div>
@@ -137,6 +160,10 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
 <div id="toast"></div>
 
 <script>
+// Bump BUILD every time this file is deployed. It shows on the Account
+// screen so you can tell at a glance, on your phone, whether the update
+// actually landed or whether iOS is serving you a cached copy.
+const BUILD='v0.3 · 6 Aug 2026 · chat + check-in + 24hr rule';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 const db=supabase.createClient(SB_URL,SB_KEY);
@@ -181,6 +208,13 @@ async function signIn(){
   await afterAuth();
 }
 async function signOut(){await db.auth.signOut();location.reload()}
+// Home-screen web apps cache hard on iOS. This forces a genuinely fresh
+// copy so "Check for update" actually does something.
+function hardRefresh(){
+  const u=new URL(location.href);
+  u.searchParams.set('r',Date.now());
+  location.replace(u.toString());
+}
 
 async function afterAuth(){
   const {data:{user}}=await db.auth.getUser();
@@ -192,6 +226,7 @@ async function afterAuth(){
   document.getElementById('top-sub').textContent=(p.role==='employer'?'Business beta account':'Member beta account');
   document.getElementById('acc-name').textContent=p.first_name||p.business_name||'You';
   document.getElementById('acc-meta').textContent=`${p.role} · ${me.email}`;
+  document.getElementById('ver-line').textContent=BUILD;
   buildNav();
   navTo(p.role==='employer'?'v-listings':'v-jobs');
 }
@@ -239,7 +274,8 @@ async function applyJob(jobId){
 }
 async function loadMine(){
   const el=document.getElementById('mine-list');
-  const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area)').eq('worker_id',me.id).order('applied_at',{ascending:false});
+  await expireStale();
+  const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area,hours), shifts(id,checked_in_at,checked_out_at,completed)').eq('worker_id',me.id).order('applied_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
   if(!data.length){el.innerHTML='<div class="card"><p class="sub">No applications yet — go to Jobs and tap apply.</p></div>';return}
   el.innerHTML=data.map(a=>{
@@ -251,9 +287,61 @@ async function loadMine(){
       <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${got?'g':a.status==='declined'?'r':'a'}">${a.status.toUpperCase()}</span></div>
       <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · £${Number(a.jobs?.pay_per_hour||0).toFixed(2)}/hr · ${esc(a.jobs?.area||'')}</p>
       ${got?`<p style="margin-top:8px;font-size:13.5px"><b>🎉 You've got it.</b> Turn up ${esc(a.jobs?.when_text||'on the day')} at ${esc(a.jobs?.area||'the address given')}. You'll be paid when the shift ends.</p>`:''}
+      ${got?shiftControls(a):''}
+      ${got?`<div style="height:8px"></div><button class="btn small ghost" onclick="openChat(${a.id},'${jsq(a.jobs?.title)}','the employer')">💬 Message the employer</button>`:''}
       ${a.status==='applied'?'<p class="sub" style="margin-top:6px">Waiting on the employer — they have 24 hrs to answer.</p>':''}
       ${a.status==='declined'?'<p class="sub" style="margin-top:6px">Not this one. Keep going — new shifts land daily.</p>':''}
+      ${a.status==='auto_rematched'?'<p class="sub" style="margin-top:6px">No answer within 24 hrs, so we closed it for you. You\'re free to take other work.</p>':''}
     </div>`}).join('');
+}
+
+// ---- SHIFT CHECK-IN --------------------------------------------------
+// Tapping in and out is what will eventually release the wage. It's also
+// a safety record: someone knows where you went and when you left.
+function shiftControls(a){
+  const s=(a.shifts&&a.shifts.length)?a.shifts[0]:null;
+  if(s&&s.checked_out_at){
+    const mins=Math.round((new Date(s.checked_out_at)-new Date(s.checked_in_at))/60000);
+    const hrs=(mins/60).toFixed(1);
+    const owed=(Number(a.jobs?.pay_per_hour||0)*(mins/60)).toFixed(2);
+    return `<div class="card" style="box-shadow:none;background:var(--green-light);margin:10px 0 0;padding:10px 12px">
+      <b style="font-size:13.5px">✅ Shift finished — ${hrs} hrs</b>
+      <p class="sub" style="margin-top:2px">£${owed} earned. In the live version this is paid out now.</p></div>`;
+  }
+  if(s&&s.checked_in_at){
+    return `<div style="margin-top:10px"><p class="sub" style="margin-bottom:6px">Checked in at ${fmtTime(s.checked_in_at)} — tap when you finish.</p>
+      <button class="btn small" onclick="checkOut(${a.id})">Shift finished</button></div>`;
+  }
+  return `<div style="margin-top:10px"><button class="btn small ghost" onclick="checkIn(${a.id})">📍 I've arrived — check in</button></div>`;
+}
+function fmtTime(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+async function checkIn(appId){
+  const {data:ex}=await db.from('shifts').select('id').eq('application_id',appId).maybeSingle();
+  const now=new Date().toISOString();
+  const {error}= ex ? await db.from('shifts').update({checked_in_at:now}).eq('id',ex.id)
+                    : await db.from('shifts').insert({application_id:appId,checked_in_at:now});
+  if(error){toast(error.message);return}
+  toast('📍 Checked in — have a good shift');
+  loadMine();
+}
+async function checkOut(appId){
+  const {data:s}=await db.from('shifts').select('id').eq('application_id',appId).maybeSingle();
+  if(!s){toast('Check in first');return}
+  const {error}=await db.from('shifts').update({checked_out_at:new Date().toISOString(),completed:true}).eq('id',s.id);
+  if(error){toast(error.message);return}
+  toast('✅ Shift logged — nice work');
+  loadMine();
+}
+
+// ---- THE 24-HOUR PROMISE ---------------------------------------------
+// We tell people they'll get an answer within a day. Nothing enforced it,
+// so an ignored application just sat there forever. Now anything older
+// than 24 hrs with no answer closes itself, and the person is told plainly
+// so they can go and take other work instead of waiting on nothing.
+async function expireStale(){
+  const cutoff=new Date(Date.now()-24*60*60*1000).toISOString();
+  await db.from('applications').update({status:'auto_rematched',answered_at:new Date().toISOString()})
+    .eq('worker_id',me.id).eq('status','applied').lt('applied_at',cutoff);
 }
 
 async function postJob(){
@@ -287,7 +375,8 @@ async function loadListings(){
           <div><b style="font-size:13.5px">${esc(a.profiles?.first_name||'Applicant')}</b>
           <p class="sub">${a.profiles?.shifts_completed||0} shifts done${a.profiles?.rating?' · '+a.profiles.rating+'★':''}</p></div>
           ${a.status==='applied'&&j.status==='live'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted',${j.id})">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined',${j.id})">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${a.status.toUpperCase()}</span>`}
-        </div>`).join(''):'<p class="sub">No applicants yet.</p>'}</div>
+        </div>
+        ${a.status==='accepted'?`<button class="btn small ghost" onclick="openChat(${a.id},'${jsq(j.title)}','${jsq(a.profiles?.first_name||'Worker')}')">💬 Message ${esc(a.profiles?.first_name||'them')}</button>`:''}`).join(''):'<p class="sub">No applicants yet.</p>'}</div>
       ${j.status==='live'?`<div style="margin-top:10px"><button class="btn small ghost" onclick="unlistJob(${j.id})">Unlist this job (deposit returned)</button></div>`:''}
     </div>`}).join('');
 }
@@ -316,6 +405,53 @@ async function unlistJob(jobId){
 }
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+// For dropping text safely inside an inline onclick="...'HERE'..."
+function jsq(s){return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/\n/g,' ')}
+
+// ---- CHAT ------------------------------------------------------------
+// Once someone is hired they need to be able to ask "which door?" without
+// handing over their phone number to a stranger.
+let chatApp=null, chatTimer=null;
+function openChat(appId,title,who){
+  chatApp=appId;
+  document.getElementById('chat-title').textContent=title||'Job';
+  document.getElementById('chat-who').textContent=who||'';
+  document.getElementById('chat-list').innerHTML='<div class="spinner">Loading messages…</div>';
+  show('v-chat');
+  loadMessages();
+  clearInterval(chatTimer);
+  chatTimer=setInterval(loadMessages,5000); // light polling; realtime later
+}
+function closeChat(){
+  clearInterval(chatTimer);chatTimer=null;chatApp=null;
+  navTo(myProfile.role==='employer'?'v-listings':'v-mine');
+}
+async function loadMessages(){
+  if(!chatApp)return;
+  const {data,error}=await db.from('messages').select('*').eq('application_id',chatApp).order('sent_at',{ascending:true});
+  const el=document.getElementById('chat-list');
+  if(error){el.innerHTML='<p class="sub">Could not load messages.</p>';return}
+  if(!data.length){el.innerHTML='<div class="card"><p class="sub">No messages yet. Say hello — a quick word before the day makes it far less daunting for both sides.</p></div>';return}
+  el.innerHTML=data.map(m=>{
+    const mine=m.sender_id===me.id;
+    return `<div style="display:flex;justify-content:${mine?'flex-end':'flex-start'};margin-bottom:8px">
+      <div style="max-width:80%;padding:9px 12px;border-radius:14px;font-size:14px;
+        background:${mine?'var(--green)':'#fff'};color:${mine?'#fff':'inherit'};
+        ${mine?'':'border:1px solid var(--line)'}">
+        ${esc(m.body)}
+        <div style="font-size:10.5px;opacity:.7;margin-top:3px">${fmtTime(m.sent_at)}</div>
+      </div></div>`}).join('');
+  el.scrollIntoView({block:'end'});
+}
+async function sendMessage(){
+  const box=document.getElementById('chat-input');
+  const body=box.value.trim();
+  if(!body||!chatApp)return;
+  box.value='';
+  const {error}=await db.from('messages').insert({application_id:chatApp,sender_id:me.id,body});
+  if(error){toast(error.message);box.value=body;return}
+  loadMessages();
+}
 
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await afterAuth();})();
 </script>

@@ -1,0 +1,35 @@
+name: Keep Supabase awake
+
+# Supabase switches off free projects that sit idle — that is what took the
+# beta down on 5 Aug 2026, mid-test. This pings the database once a day so
+# it is never marked inactive. Costs nothing.
+#
+# The key below is the PUBLISHABLE key. It is already public inside
+# index.html and is safe in a browser; it is not the service-role key and
+# must never be replaced with one.
+#
+# Replace this with Supabase Pro before real users depend on the app —
+# a cron job is a patch, not a guarantee.
+
+on:
+  schedule:
+    - cron: '17 9 * * *'   # 09:17 UTC daily. An odd minute on purpose, so it
+                           # isn't queued behind everyone's on-the-hour jobs.
+  workflow_dispatch:        # also runnable by hand from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the database
+        run: |
+          URL="https://kixhtpdjurrnaseesnfl.supabase.co/rest/v1/jobs?select=id&limit=1"
+          KEY="sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx"
+          CODE=$(curl -s -o /tmp/out.txt -w "%{http_code}" --max-time 30 -H "apikey: $KEY" "$URL")
+          echo "HTTP $CODE"
+          cat /tmp/out.txt || true
+          if [ "$CODE" != "200" ]; then
+            echo "::error::Supabase did not answer 200 — the project may be paused. Resume it in the dashboard."
+            exit 1
+          fi
+          echo "Database is awake."

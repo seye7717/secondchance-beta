@@ -160,9 +160,28 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 
   <!-- ACCOUNT -->
   <div id="v-account" class="hidden">
+    <!-- Worker profile. An employer deciding whether to hire a stranger
+         needs more than a first name. Kept short on purpose — signing up
+         stays a two-minute job, this is the optional bit that helps. -->
+    <div class="card hidden" id="profile-card">
+      <h2 style="font-size:17px;margin-bottom:2px">Your profile</h2>
+      <p class="sub">Employers see this. The more you fill in, the easier it is for them to say yes.</p>
+      <label>Area you can get to easily</label>
+      <input id="pf-area" placeholder="e.g. E1, Whitechapel">
+      <label style="margin-top:10px;display:block">What you can do</label>
+      <div id="pf-skills" class="role-pick" style="grid-template-columns:1fr 1fr 1fr;gap:8px"></div>
+      <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:600">
+        <input type="checkbox" id="pf-nfa" style="width:20px;height:20px;flex:0 0 20px">
+        I have no fixed address right now
+      </label>
+      <p class="sub" style="margin-top:4px">This is never shown to employers. It just means we won't ask you for one.</p>
+      <div style="height:14px"></div>
+      <button class="btn" id="btn-profile" onclick="saveProfile()">Save profile</button>
+    </div>
     <div class="card">
       <h2 style="font-size:17px" id="acc-name">—</h2>
       <p class="sub" id="acc-meta">—</p>
+      <p class="sub" id="acc-stats" style="margin-top:6px"></p>
       <div style="height:14px"></div>
       <button class="btn ghost" onclick="signOut()">Sign out</button>
     </div>
@@ -186,8 +205,8 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v0.4';
-const BUILD_FULL='v0.4 · 6 Aug 2026 · visible errors + field validation + password reset';
+const BUILD='v0.5';
+const BUILD_FULL='v0.5 · 6 Aug 2026 · worker profiles + two-way ratings';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 const db=supabase.createClient(SB_URL,SB_KEY);
@@ -315,6 +334,7 @@ async function afterAuth(){
   document.getElementById('acc-name').textContent=p.first_name||p.business_name||'You';
   document.getElementById('acc-meta').textContent=`${p.role} · ${me.email}`;
   document.getElementById('ver-line').textContent=BUILD_FULL;
+  renderProfileCard(p);
   buildNav();
   navTo(p.role==='employer'?'v-listings':'v-jobs');
 }
@@ -363,7 +383,7 @@ async function applyJob(jobId){
 async function loadMine(){
   const el=document.getElementById('mine-list');
   await expireStale();
-  const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area,hours), shifts(id,checked_in_at,checked_out_at,completed)').eq('worker_id',me.id).order('applied_at',{ascending:false});
+  const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area,hours), shifts(id,checked_in_at,checked_out_at,completed,worker_rating,employer_rating)').eq('worker_id',me.id).order('applied_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
   if(!data.length){el.innerHTML='<div class="card"><p class="sub">No applications yet — go to Jobs and tap apply.</p></div>';return}
   el.innerHTML=data.map(a=>{
@@ -383,6 +403,76 @@ async function loadMine(){
     </div>`}).join('');
 }
 
+// ---- WORKER PROFILE ---------------------------------------------------
+// Deliberately a short list of plain, honest job types. No CV, no essay.
+const SKILLS=['Cleaning','Kitchen','Warehouse','Removals','Gardening','Retail',
+              'Labouring','Events','Care','Driving','Security','Painting'];
+let pickedSkills=new Set();
+function renderProfileCard(p){
+  const card=document.getElementById('profile-card');
+  if(p.role!=='worker'){card.classList.add('hidden');return}
+  card.classList.remove('hidden');
+  document.getElementById('pf-area').value=p.area||'';
+  document.getElementById('pf-nfa').checked=!!p.no_fixed_address;
+  pickedSkills=new Set(p.skills||[]);
+  const wrap=document.getElementById('pf-skills');
+  wrap.innerHTML=SKILLS.map(s=>`<div data-s="${s}" class="${pickedSkills.has(s)?'on':''}" onclick="toggleSkill('${s}')" style="font-size:13px;padding:10px 6px">${s}</div>`).join('');
+  const stats=document.getElementById('acc-stats');
+  stats.textContent=`${p.shifts_completed||0} shift${(p.shifts_completed||0)===1?'':'s'} completed${p.rating?' · '+p.rating+'★':''}`;
+}
+function toggleSkill(s){
+  pickedSkills.has(s)?pickedSkills.delete(s):pickedSkills.add(s);
+  const el=document.querySelector(`#pf-skills div[data-s="${s}"]`);
+  if(el)el.classList.toggle('on',pickedSkills.has(s));
+}
+async function saveProfile(){
+  const btn=document.getElementById('btn-profile');
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Saving…';
+  const {error}=await db.from('profiles').update({
+    area:document.getElementById('pf-area').value.trim(),
+    no_fixed_address:document.getElementById('pf-nfa').checked,
+    skills:[...pickedSkills]
+  }).eq('id',me.id);
+  btn.disabled=false;btn.textContent=label;
+  if(error){toast(error.message);return}
+  toast('✓ Profile saved — employers can see this now');
+  const {data:p}=await db.from('profiles').select('*').eq('id',me.id).single();
+  if(p){myProfile=p;renderProfileCard(p)}
+}
+
+// ---- RATINGS ----------------------------------------------------------
+// Both sides rate after a finished shift. This is what turns "0 shifts
+// done" into a reason for the next employer to say yes.
+function stars(appId,which){
+  return `<div style="margin-top:8px"><p class="sub" style="margin-bottom:4px">${which==='worker'?'How did they do?':'How was the employer?'}</p>
+    ${[1,2,3,4,5].map(n=>`<button onclick="rate(${appId},'${which}',${n})" style="width:auto;display:inline-block;border:none;background:none;font-size:24px;padding:0 4px;cursor:pointer">☆</button>`).join('')}</div>`;
+}
+async function rate(appId,which,score){
+  const col=which==='worker'?'worker_rating':'employer_rating';
+  const {data:s}=await db.from('shifts').select('id').eq('application_id',appId).maybeSingle();
+  if(!s){toast('No shift to rate yet');return}
+  const {error}=await db.from('shifts').update({[col]:score}).eq('id',s.id);
+  if(error){toast(error.message);return}
+  toast('Thanks — rated '+score+'★');
+  if(which==='employer')await refreshMyStats();   // worker rated the employer
+  myProfile.role==='employer'?loadListings():loadMine();
+}
+// A worker can read their own shifts, so their own client keeps their
+// headline stats current. Move this to a database trigger before launch —
+// client-side maths is fine for a closed beta, not for real money.
+async function refreshMyStats(){
+  if(!me||myProfile.role!=='worker')return;
+  const {data:apps}=await db.from('applications').select('id').eq('worker_id',me.id);
+  if(!apps||!apps.length)return;
+  const ids=apps.map(a=>a.id);
+  const {data:sh}=await db.from('shifts').select('completed,worker_rating').in('application_id',ids);
+  if(!sh)return;
+  const done=sh.filter(s=>s.completed).length;
+  const rated=sh.map(s=>s.worker_rating).filter(v=>v!=null);
+  const avg=rated.length?Math.round((rated.reduce((a,b)=>a+b,0)/rated.length)*10)/10:null;
+  await db.from('profiles').update({shifts_completed:done,rating:avg}).eq('id',me.id);
+}
+
 // ---- SHIFT CHECK-IN --------------------------------------------------
 // Tapping in and out is what will eventually release the wage. It's also
 // a safety record: someone knows where you went and when you left.
@@ -394,7 +484,8 @@ function shiftControls(a){
     const owed=(Number(a.jobs?.pay_per_hour||0)*(mins/60)).toFixed(2);
     return `<div class="card" style="box-shadow:none;background:var(--green-light);margin:10px 0 0;padding:10px 12px">
       <b style="font-size:13.5px">✅ Shift finished — ${hrs} hrs</b>
-      <p class="sub" style="margin-top:2px">£${owed} earned. In the live version this is paid out now.</p></div>`;
+      <p class="sub" style="margin-top:2px">£${owed} earned. In the live version this is paid out now.</p>
+      ${s.employer_rating?`<p class="sub" style="margin-top:6px">You rated this employer ${s.employer_rating}★</p>`:stars(a.id,'employer')}</div>`;
   }
   if(s&&s.checked_in_at){
     return `<div style="margin-top:10px"><p class="sub" style="margin-bottom:6px">Checked in at ${fmtTime(s.checked_in_at)} — tap when you finish.</p>
@@ -417,6 +508,7 @@ async function checkOut(appId){
   if(!s){toast('Check in first');return}
   const {error}=await db.from('shifts').update({checked_out_at:new Date().toISOString(),completed:true}).eq('id',s.id);
   if(error){toast(error.message);return}
+  await refreshMyStats();          // that shift now counts towards your record
   toast('✅ Shift logged — nice work');
   loadMine();
 }
@@ -449,7 +541,7 @@ async function loadListings(){
   const {data:jobs,error}=await db.from('jobs').select('*').eq('employer_id',me.id).order('created_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
   if(!jobs.length){el.innerHTML='<div class="card"><p class="sub">No listings yet — tap Post to create your first job.</p></div>';return}
-  const {data:apps}=await db.from('applications').select('*, profiles:worker_id(first_name,rating,shifts_completed)').in('job_id',jobs.map(j=>j.id));
+  const {data:apps}=await db.from('applications').select('*, profiles:worker_id(first_name,rating,shifts_completed,area,skills), shifts(id,completed,worker_rating)').in('job_id',jobs.map(j=>j.id));
   el.innerHTML=jobs.map(j=>{
     const ja=(apps||[]).filter(a=>a.job_id===j.id);
     const waiting=ja.filter(a=>a.status==='applied').length;
@@ -460,11 +552,17 @@ async function loadListings(){
       ${waiting?`<p class="sub" style="margin-top:4px"><b>${waiting} waiting on your answer</b> — they were promised one within 24 hrs.</p>`:''}
       <div style="margin-top:8px">${ja.length?ja.map(a=>`
         <div class="row between" style="padding:8px 0;border-top:1px solid var(--line)">
-          <div><b style="font-size:13.5px">${esc(a.profiles?.first_name||'Applicant')}</b>
-          <p class="sub">${a.profiles?.shifts_completed||0} shifts done${a.profiles?.rating?' · '+a.profiles.rating+'★':''}</p></div>
+          <div style="flex:1;padding-right:8px"><b style="font-size:13.5px">${esc(a.profiles?.first_name||'Applicant')}</b>
+          <p class="sub">${a.profiles?.shifts_completed||0} shift${(a.profiles?.shifts_completed||0)===1?'':'s'} done${a.profiles?.rating?' · '+a.profiles.rating+'★':' · new to Second Chance'}${a.profiles?.area?' · '+esc(a.profiles.area):''}</p>
+          ${(a.profiles?.skills&&a.profiles.skills.length)?`<p class="sub" style="margin-top:3px">Can do: ${a.profiles.skills.map(esc).join(', ')}</p>`:''}</div>
           ${a.status==='applied'&&j.status==='live'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted',${j.id})">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined',${j.id})">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${a.status.toUpperCase()}</span>`}
         </div>
-        ${a.status==='accepted'?`<button class="btn small ghost" onclick="openChat(${a.id},'${jsq(j.title)}','${jsq(a.profiles?.first_name||'Worker')}')">💬 Message ${esc(a.profiles?.first_name||'them')}</button>`:''}`).join(''):'<p class="sub">No applicants yet.</p>'}</div>
+        ${a.status==='accepted'?`<button class="btn small ghost" onclick="openChat(${a.id},'${jsq(j.title)}','${jsq(a.profiles?.first_name||'Worker')}')">💬 Message ${esc(a.profiles?.first_name||'them')}</button>`:''}
+        ${(a.status==='accepted'&&a.shifts&&a.shifts.length&&a.shifts[0].completed)
+           ? (a.shifts[0].worker_rating
+              ? `<p class="sub" style="margin-top:6px">You rated ${esc(a.profiles?.first_name||'them')} ${a.shifts[0].worker_rating}★</p>`
+              : stars(a.id,'worker'))
+           : ''}`).join(''):'<p class="sub">No applicants yet.</p>'}</div>
       ${j.status==='live'?`<div style="margin-top:10px"><button class="btn small ghost" onclick="unlistJob(${j.id})">Unlist this job (deposit returned)</button></div>`:''}
     </div>`}).join('');
 }

@@ -201,20 +201,39 @@ async function loadJobs(){
   const {data:jobs,error}=await db.from('jobs').select('*, profiles(first_name,business_name)').eq('status','live').order('created_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load jobs.</p>';return}
   if(!jobs.length){el.innerHTML='<div class="card"><b>No live jobs yet.</b><p class="sub" style="margin-top:4px">This is a brand-new beta — jobs appear here the moment an employer posts one.</p></div>';return}
-  const {data:apps}=await db.from('applications').select('job_id').eq('worker_id',me.id);
-  const applied=new Set((apps||[]).map(a=>a.job_id));
-  el.innerHTML=jobs.map(j=>`
+  // Read the STATUS of my applications, not just which jobs I applied to —
+  // otherwise a hired worker still sees "Applied", which is the most
+  // confusing possible moment to get it wrong.
+  const {data:apps}=await db.from('applications').select('job_id,status').eq('worker_id',me.id);
+  const myApp=new Map((apps||[]).map(a=>[a.job_id,a.status]));
+  el.innerHTML=jobs.map(j=>{
+    const st=myApp.get(j.id);
+    const total=(Number(j.pay_per_hour)*Number(j.hours)).toFixed(2);
+    let action;
+    if(st==='accepted')      action='<span class="tag g">🎉 You got this one — see Mine</span>';
+    else if(st==='declined') action='<span class="tag r">Not this time</span>';
+    else if(st)              action='<span class="tag a">✓ Applied — answer within 24 hrs</span>';
+    else                     action=`<button class="btn small" id="ap-${j.id}" onclick="applyJob(${j.id})">⚡ One-tap apply</button>`;
+    return `
     <div class="card">
       <div class="row between"><b style="font-size:15px">${esc(j.title)}</b><span class="pay">£${Number(j.pay_per_hour).toFixed(2)}/hr</span></div>
       <p class="sub" style="margin-top:3px">${esc(j.profiles?.business_name||j.profiles?.first_name||'Employer')} · ${esc(j.area||'')} · ${esc(j.when_text)}</p>
+      <p style="margin-top:6px;font-size:13.5px"><b>£${total} for the day</b> <span class="sub">(${j.hours} hrs)</span></p>
       <p class="sub" style="margin-top:6px">${esc(j.description||'')}</p>
       <div style="margin-top:8px"><span class="tag g">🔒 PAY GUARANTEED (BETA)</span>${j.same_day_pay?'<span class="tag g">SAME-DAY PAY</span>':''}${j.no_experience?'<span class="tag b">NO EXPERIENCE</span>':''}</div>
-      <div style="margin-top:10px">${applied.has(j.id)?'<span class="tag a">✓ Applied — answer within 24 hrs</span>':`<button class="btn small" onclick="applyJob(${j.id})">⚡ One-tap apply</button>`}</div>
-    </div>`).join('');
+      <div style="margin-top:10px">${action}</div>
+    </div>`}).join('');
 }
 async function applyJob(jobId){
+  // Lock the button immediately — a slow connection used to let someone
+  // tap three times and get three failures back.
+  const btn=document.getElementById('ap-'+jobId);
+  if(btn){if(btn.disabled)return;btn.disabled=true;btn.textContent='Sending…';}
   const {error}=await db.from('applications').insert({job_id:jobId,worker_id:me.id});
-  if(error){toast(error.message.includes('duplicate')?'Already applied ✓':error.message);return}
+  if(error){
+    if(btn){btn.disabled=false;btn.textContent='⚡ One-tap apply';}
+    toast(error.message.includes('duplicate')?'Already applied ✓':error.message);return;
+  }
   toast('⚡ Applied! The employer has 24 hrs to answer.');
   loadJobs();
 }
@@ -223,11 +242,18 @@ async function loadMine(){
   const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area)').eq('worker_id',me.id).order('applied_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
   if(!data.length){el.innerHTML='<div class="card"><p class="sub">No applications yet — go to Jobs and tap apply.</p></div>';return}
-  el.innerHTML=data.map(a=>`
-    <div class="card">
-      <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${a.status==='accepted'?'g':a.status==='declined'?'r':'a'}">${a.status.toUpperCase()}</span></div>
+  el.innerHTML=data.map(a=>{
+    // When someone gets the job, say so like it matters. This screen is the
+    // whole point of the app for the person reading it.
+    const got=a.status==='accepted';
+    return `
+    <div class="card"${got?' style="border:1.5px solid var(--green)"':''}>
+      <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${got?'g':a.status==='declined'?'r':'a'}">${a.status.toUpperCase()}</span></div>
       <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · £${Number(a.jobs?.pay_per_hour||0).toFixed(2)}/hr · ${esc(a.jobs?.area||'')}</p>
-    </div>`).join('');
+      ${got?`<p style="margin-top:8px;font-size:13.5px"><b>🎉 You've got it.</b> Turn up ${esc(a.jobs?.when_text||'on the day')} at ${esc(a.jobs?.area||'the address given')}. You'll be paid when the shift ends.</p>`:''}
+      ${a.status==='applied'?'<p class="sub" style="margin-top:6px">Waiting on the employer — they have 24 hrs to answer.</p>':''}
+      ${a.status==='declined'?'<p class="sub" style="margin-top:6px">Not this one. Keep going — new shifts land daily.</p>':''}
+    </div>`}).join('');
 }
 
 async function postJob(){
@@ -250,21 +276,42 @@ async function loadListings(){
   const {data:apps}=await db.from('applications').select('*, profiles:worker_id(first_name,rating,shifts_completed)').in('job_id',jobs.map(j=>j.id));
   el.innerHTML=jobs.map(j=>{
     const ja=(apps||[]).filter(a=>a.job_id===j.id);
+    const waiting=ja.filter(a=>a.status==='applied').length;
+    const tagCls=j.status==='live'?'g':j.status==='filled'?'b':'a';
     return `<div class="card">
-      <div class="row between"><b>${esc(j.title)}</b><span class="tag ${j.status==='live'?'g':'a'}">${j.status.toUpperCase()}</span></div>
-      <p class="sub" style="margin-top:3px">${esc(j.when_text)} · £${Number(j.pay_per_hour).toFixed(2)}/hr · <span class="tag b">🔒 £${(j.pay_per_hour*j.hours).toFixed(2)} held (beta)</span></p>
+      <div class="row between"><b>${esc(j.title)}</b><span class="tag ${tagCls}">${j.status.toUpperCase()}</span></div>
+      <p class="sub" style="margin-top:3px">${esc(j.when_text)} · £${Number(j.pay_per_hour).toFixed(2)}/hr · <span class="tag b">🔒 £${(j.pay_per_hour*j.hours).toFixed(2)} ${j.status==='unlisted'?'refunded':'held'} (beta)</span></p>
+      ${waiting?`<p class="sub" style="margin-top:4px"><b>${waiting} waiting on your answer</b> — they were promised one within 24 hrs.</p>`:''}
       <div style="margin-top:8px">${ja.length?ja.map(a=>`
         <div class="row between" style="padding:8px 0;border-top:1px solid var(--line)">
           <div><b style="font-size:13.5px">${esc(a.profiles?.first_name||'Applicant')}</b>
           <p class="sub">${a.profiles?.shifts_completed||0} shifts done${a.profiles?.rating?' · '+a.profiles.rating+'★':''}</p></div>
-          ${a.status==='applied'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted')">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined')">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${a.status.toUpperCase()}</span>`}
+          ${a.status==='applied'&&j.status==='live'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted',${j.id})">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined',${j.id})">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${a.status.toUpperCase()}</span>`}
         </div>`).join(''):'<p class="sub">No applicants yet.</p>'}</div>
+      ${j.status==='live'?`<div style="margin-top:10px"><button class="btn small ghost" onclick="unlistJob(${j.id})">Unlist this job (deposit returned)</button></div>`:''}
     </div>`}).join('');
 }
-async function answerApp(appId,status){
+async function answerApp(appId,status,jobId){
   const {error}=await db.from('applications').update({status,answered_at:new Date().toISOString()}).eq('id',appId);
   if(error){toast(error.message);return}
-  toast(status==='accepted'?'🎉 Hired — worker notified':'Answered.');
+  if(status==='accepted'&&jobId){
+    // The shift is gone — take it out of the feed so nobody else applies
+    // for work that no longer exists.
+    await db.from('jobs').update({status:'filled'}).eq('id',jobId);
+    // And answer everyone else now rather than leaving them hanging.
+    // A silent no is the thing this app exists to stop.
+    await db.from('applications').update({status:'declined',answered_at:new Date().toISOString()})
+      .eq('job_id',jobId).eq('status','applied');
+  }
+  toast(status==='accepted'?'🎉 Hired — job closed, others told':'Answered.');
+  loadListings();
+}
+async function unlistJob(jobId){
+  const {error}=await db.from('jobs').update({status:'unlisted'}).eq('id',jobId);
+  if(error){toast(error.message);return}
+  await db.from('applications').update({status:'declined',answered_at:new Date().toISOString()})
+    .eq('job_id',jobId).eq('status','applied');
+  toast('Job unlisted — deposit returned (simulated in beta)');
   loadListings();
 }
 

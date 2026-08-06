@@ -57,6 +57,13 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
 input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 .fielderr{color:var(--red);font-size:12.5px;font-weight:600;margin:7px 0 0;line-height:1.35}
 .fielderr.hidden{display:none}
+/* Losing signal is normal for our users. Say so, don't fail silently. */
+#offline-bar{background:#8a2b20;color:#fff;text-align:center;padding:7px 12px;font-size:12.5px;font-weight:700}
+#offline-bar.hidden{display:none}
+/* Unread dot on the tab bar. */
+.nav div{position:relative}
+.badge{position:absolute;top:4px;right:calc(50% - 22px);background:var(--red);color:#fff;font-size:10px;font-weight:800;
+  min-width:17px;height:17px;line-height:17px;border-radius:9px;text-align:center;font-style:normal;padding:0 4px}
 #toast.show{opacity:1}
 .role-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
 .role-pick div{border:2px solid var(--line);border-radius:14px;padding:16px 10px;text-align:center;cursor:pointer;font-weight:700;font-size:14px;background:var(--card)}
@@ -71,6 +78,7 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
      signed in or not. Quickest way to tell on your phone whether an update
      landed or whether iOS is serving a cached copy. -->
 <div class="beta-bar">🔒 <span id="ver-top">…</span> · PRIVATE BETA — test data only, no real money</div>
+<div id="offline-bar" class="hidden">📴 No signal — we'll keep your place. Nothing is lost.</div>
 
 <div class="top"><h1>🌱 Second Chance</h1><div class="sub" id="top-sub">Real jobs. Real pay. A real way back.</div></div>
 
@@ -128,11 +136,13 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
       <label>Job title</label><input id="p-title" placeholder="e.g. Kitchen Porter">
       <label>Pay per hour (£) — London Living Wage minimum</label><input id="p-pay" type="number" step="0.10" value="13.20">
       <label>Hours</label><input id="p-hours" type="number" step="0.5" value="6">
-      <label>When</label><input id="p-when" placeholder="e.g. Friday 12:00–18:00">
+      <label>Date of the shift</label><input id="p-date" type="date">
+      <p class="fielderr hidden" id="e-p-date"></p>
+      <label>Times</label><input id="p-when" placeholder="e.g. 12:00–18:00">
       <label>Area</label><input id="p-area" placeholder="e.g. E1, Whitechapel">
       <label>Description</label><textarea id="p-desc" rows="3" placeholder="Keep it simple."></textarea>
       <div style="height:14px"></div>
-      <button class="btn blue" onclick="postJob()">🔒 Publish (deposit simulated in beta)</button>
+      <button class="btn blue" id="btn-publish" onclick="postJob()">🔒 Publish (deposit simulated in beta)</button>
     </div>
   </div>
 
@@ -205,8 +215,8 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v0.5';
-const BUILD_FULL='v0.5 · 6 Aug 2026 · worker profiles + two-way ratings';
+const BUILD='v0.6';
+const BUILD_FULL='v0.6 · 6 Aug 2026 · dated shifts, badges, offline, withdraw';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 const db=supabase.createClient(SB_URL,SB_KEY);
@@ -225,7 +235,61 @@ function buildNav(){
   nav.innerHTML=items.map(i=>`<div data-v="${i[0]}" onclick="navTo('${i[0]}')"><span>${i[1]}</span>${i[2]}</div>`).join('');
   nav.classList.remove('hidden');
 }
-function navTo(v){show(v);if(v==='v-jobs')loadJobs();if(v==='v-mine')loadMine();if(v==='v-listings')loadListings();}
+function navTo(v){
+  // Leaving a chat by tapping the bottom bar used to leave the 5-second
+  // message poll running for the rest of the session — burning battery and
+  // mobile data our users can't spare.
+  if(chatTimer&&v!=='v-chat'){clearInterval(chatTimer);chatTimer=null;chatApp=null;}
+  show(v);
+  if(v==='v-jobs')loadJobs();
+  if(v==='v-mine')loadMine();
+  if(v==='v-listings')loadListings();
+  if(v==='v-account'&&myProfile)renderProfileCard(myProfile);
+  refreshBadges();
+}
+
+// ---- CONNECTION ------------------------------------------------------
+// Signal drops. Say so plainly instead of showing "Failed to fetch".
+function wireConnection(){
+  const bar=document.getElementById('offline-bar');
+  const paint=()=>bar.classList.toggle('hidden',navigator.onLine);
+  window.addEventListener('online',()=>{paint();toast('Back online');refreshBadges();});
+  window.addEventListener('offline',paint);
+  paint();
+}
+
+// ---- BADGES ----------------------------------------------------------
+// A small dot on the tab, so you know something happened without us
+// needing to email or text you. Read state is kept on the device.
+const seenKey=k=>'sc_seen_'+k+'_'+(me?me.id:'anon');
+function markSeen(k){try{localStorage.setItem(seenKey(k),new Date().toISOString())}catch(e){}}
+function lastSeen(k){try{return localStorage.getItem(seenKey(k))||'1970-01-01'}catch(e){return '1970-01-01'}}
+async function refreshBadges(){
+  if(!me||!myProfile)return;
+  let n=0;
+  try{
+    if(myProfile.role==='worker'){
+      const {data:apps}=await db.from('applications').select('id,status,answered_at').eq('worker_id',me.id);
+      const since=lastSeen('mine');
+      n=(apps||[]).filter(a=>a.answered_at&&a.answered_at>since&&a.status!=='applied').length;
+      setBadge('v-mine',n);
+    }else{
+      const {data:jobs}=await db.from('jobs').select('id').eq('employer_id',me.id);
+      if(jobs&&jobs.length){
+        const {data:apps}=await db.from('applications').select('id,applied_at,status').in('job_id',jobs.map(j=>j.id)).eq('status','applied');
+        setBadge('v-listings',(apps||[]).length);
+      }
+    }
+  }catch(e){/* offline — badges are not worth an error */}
+}
+function setBadge(view,count){
+  const el=document.querySelector(`#nav div[data-v="${view}"]`);
+  if(!el)return;
+  let b=el.querySelector('.badge');
+  if(!count){if(b)b.remove();return}
+  if(!b){b=document.createElement('i');b.className='badge';el.appendChild(b)}
+  b.textContent=count>9?'9+':count;
+}
 
 async function signUp(){
   const name=document.getElementById('a-name').value.trim();
@@ -348,8 +412,13 @@ async function afterAuth(){
 
 async function loadJobs(){
   const el=document.getElementById('jobs-list');
-  const {data:jobs,error}=await db.from('jobs').select('*, profiles(first_name,business_name)').eq('status','live').order('created_at',{ascending:false});
-  if(error){el.innerHTML='<p class="sub">Could not load jobs.</p>';return}
+  // Only jobs that are still live AND haven't already happened. Nothing is
+  // more demoralising than applying for a shift that was last Tuesday.
+  const today=new Date().toISOString().slice(0,10);
+  const {data:jobs,error}=await db.from('jobs').select('*, profiles(first_name,business_name)')
+    .eq('status','live').or(`job_date.gte.${today},job_date.is.null`)
+    .order('job_date',{ascending:true,nullsFirst:false});
+  if(error){el.innerHTML='<div class="card"><b>Couldn\'t load jobs.</b><p class="sub" style="margin-top:4px">'+(navigator.onLine?'Something went wrong at our end. Pull down to try again.':'You\'re offline — check your signal.')+'</p></div>';return}
   if(!jobs.length){el.innerHTML='<div class="card"><b>No live jobs yet.</b><p class="sub" style="margin-top:4px">This is a brand-new beta — jobs appear here the moment an employer posts one.</p></div>';return}
   // Read the STATUS of my applications, not just which jobs I applied to —
   // otherwise a hired worker still sees "Applied", which is the most
@@ -389,6 +458,8 @@ async function applyJob(jobId){
 }
 async function loadMine(){
   const el=document.getElementById('mine-list');
+  markSeen('mine');            // opening the tab counts as reading it
+  setBadge('v-mine',0);
   await expireStale();
   const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area,hours), shifts(id,checked_in_at,checked_out_at,completed,worker_rating,employer_rating)').eq('worker_id',me.id).order('applied_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
@@ -404,7 +475,9 @@ async function loadMine(){
       ${got?`<p style="margin-top:8px;font-size:13.5px"><b>🎉 You've got it.</b> Turn up ${esc(a.jobs?.when_text||'on the day')} at ${esc(a.jobs?.area||'the address given')}. You'll be paid when the shift ends.</p>`:''}
       ${got?shiftControls(a):''}
       ${got?`<div style="height:8px"></div><button class="btn small ghost" onclick="openChat(${a.id},'${jsq(a.jobs?.title)}','the employer')">💬 Message the employer</button>`:''}
-      ${a.status==='applied'?'<p class="sub" style="margin-top:6px">Waiting on the employer — they have 24 hrs to answer.</p>':''}
+      ${a.status==='applied'?`<p class="sub" style="margin-top:6px">Waiting on the employer — they have 24 hrs to answer.</p>
+        <div style="height:8px"></div><button class="btn small ghost" onclick="withdraw(${a.id})">Withdraw this application</button>`:''}
+      ${a.status==='withdrawn'?'<p class="sub" style="margin-top:6px">You withdrew this one.</p>':''}
       ${a.status==='declined'?'<p class="sub" style="margin-top:6px">Not this one. Keep going — new shifts land daily.</p>':''}
       ${a.status==='auto_rematched'?'<p class="sub" style="margin-top:6px">No answer within 24 hrs, so we closed it for you. You\'re free to take other work.</p>':''}
     </div>`}).join('');
@@ -536,11 +609,23 @@ async function postJob(){
   const pay=parseFloat(document.getElementById('p-pay').value);
   const hrs=parseFloat(document.getElementById('p-hours').value);
   const when=document.getElementById('p-when').value.trim();
-  if(!t||!when||!(pay>=12.21)||!(hrs>0)){toast('Fill title, when, hours — pay must be at least £12.21 (London Living Wage)');return}
-  const {error}=await db.from('jobs').insert({employer_id:me.id,title:t,pay_per_hour:pay,hours:hrs,when_text:when,area:document.getElementById('p-area').value.trim(),description:document.getElementById('p-desc').value.trim(),deposit_status:'test_held'});
+  const date=document.getElementById('p-date').value;
+  clearFields(['p-title','p-pay','p-hours','p-when','p-date']);
+  let ok=true,first=null;
+  if(!t){markField('p-title','Give the job a name so people know what it is.');ok=false;first='p-title'}
+  if(!(pay>=12.21)){markField('p-pay','London Living Wage is £12.21/hr. That is the floor here.');ok=false;first=first||'p-pay'}
+  if(!(hrs>0)){markField('p-hours','How many hours is the shift?');ok=false;first=first||'p-hours'}
+  if(!date){markField('p-date','Pick the date. Shifts disappear on their own once the day has passed.');ok=false;first=first||'p-date'}
+  else if(date<new Date().toISOString().slice(0,10)){markField('p-date','That date has already gone by.');ok=false;first=first||'p-date'}
+  if(!when){markField('p-when','What times? e.g. 12:00–18:00');ok=false;first=first||'p-when'}
+  if(!ok){if(first)document.getElementById(first).focus();return}
+  const btn=document.getElementById('btn-publish');
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Publishing…';
+  const {error}=await db.from('jobs').insert({employer_id:me.id,title:t,pay_per_hour:pay,hours:hrs,when_text:when,job_date:date,area:document.getElementById('p-area').value.trim(),description:document.getElementById('p-desc').value.trim(),deposit_status:'test_held'});
+  btn.disabled=false;btn.textContent=label;
   if(error){toast(error.message);return}
   toast('🔒 £'+(pay*hrs).toFixed(2)+' deposit simulated & job is LIVE');
-  ['p-title','p-when','p-area','p-desc'].forEach(i=>document.getElementById(i).value='');
+  ['p-title','p-when','p-area','p-desc','p-date'].forEach(i=>document.getElementById(i).value='');
   navTo('v-listings');
 }
 async function loadListings(){
@@ -588,7 +673,16 @@ async function answerApp(appId,status,jobId){
   toast(status==='accepted'?'🎉 Hired — job closed, others told':'Answered.');
   loadListings();
 }
+async function withdraw(appId){
+  if(!confirm('Withdraw this application? The employer will no longer see you for this shift.'))return;
+  const {error}=await db.from('applications').update({status:'withdrawn',answered_at:new Date().toISOString()}).eq('id',appId);
+  if(error){toast(error.message);return}
+  toast('Withdrawn — you\'re free to apply elsewhere');
+  loadMine();
+}
 async function unlistJob(jobId){
+  // One mis-tap used to cancel a job and everyone waiting on it.
+  if(!confirm('Unlist this job?\n\nAnyone still waiting on an answer will be told it\'s no longer going ahead, and the deposit is returned.'))return;
   const {error}=await db.from('jobs').update({status:'unlisted'}).eq('id',jobId);
   if(error){toast(error.message);return}
   await db.from('applications').update({status:'declined',answered_at:new Date().toISOString()})
@@ -649,6 +743,7 @@ async function sendMessage(){
 // Stamp the version straight away — before any sign-in — so the banner is
 // never showing a placeholder.
 document.getElementById('ver-top').textContent=BUILD;
+wireConnection();
 
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await afterAuth();})();
 </script>

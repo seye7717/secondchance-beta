@@ -54,7 +54,10 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
 </head>
 <body>
 <div class="wrap">
-<div class="beta-bar">🔒 PRIVATE BETA — real accounts, test data only, no real money</div>
+<!-- Version sits right next to the padlock so it's visible on every screen,
+     signed in or not. Quickest way to tell on your phone whether an update
+     landed or whether iOS is serving a cached copy. -->
+<div class="beta-bar">🔒 <span id="ver-top">…</span> · PRIVATE BETA — test data only, no real money</div>
 
 <div class="top"><h1>🌱 Second Chance</h1><div class="sub" id="top-sub">Real jobs. Real pay. A real way back.</div></div>
 
@@ -163,7 +166,8 @@ label{font-size:12px;font-weight:700;color:var(--ink-soft);display:block;margin:
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v0.3 · 6 Aug 2026 · chat + check-in + 24hr rule';
+const BUILD='v0.3';
+const BUILD_FULL='v0.3 · 6 Aug 2026 · chat + check-in + 24hr rule';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 const db=supabase.createClient(SB_URL,SB_KEY);
@@ -226,7 +230,7 @@ async function afterAuth(){
   document.getElementById('top-sub').textContent=(p.role==='employer'?'Business beta account':'Member beta account');
   document.getElementById('acc-name').textContent=p.first_name||p.business_name||'You';
   document.getElementById('acc-meta').textContent=`${p.role} · ${me.email}`;
-  document.getElementById('ver-line').textContent=BUILD;
+  document.getElementById('ver-line').textContent=BUILD_FULL;
   buildNav();
   navTo(p.role==='employer'?'v-listings':'v-jobs');
 }
@@ -452,6 +456,10 @@ async function sendMessage(){
   if(error){toast(error.message);box.value=body;return}
   loadMessages();
 }
+
+// Stamp the version straight away — before any sign-in — so the banner is
+// never showing a placeholder.
+document.getElementById('ver-top').textContent=BUILD;
 
 (async()=>{const {data:{session}}=await db.auth.getSession();if(session)await afterAuth();})();
 </script>

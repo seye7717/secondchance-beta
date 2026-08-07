@@ -24,6 +24,10 @@ body.emp input:focus,body.emp textarea:focus{border-color:var(--blue)}
 body.emp .tag.g{background:var(--blue-light);color:var(--blue)}
 body.emp .role-pick div.on{border-color:var(--blue);background:var(--blue-light)}
 body.emp .card[style*="--green-light"]{background:var(--blue-light) !important}
+.dot{display:inline-block;width:8px;height:8px;border-radius:4px;margin:0 3px;background:var(--line)}
+.dot.on{background:var(--green)}
+body.emp .dot.on{background:var(--blue)}
+body.emp a{color:var(--blue) !important}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);min-height:100dvh}
 .wrap{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
@@ -388,8 +392,10 @@ function paintTour(){
   document.getElementById('tour-title').textContent=title;
   document.getElementById('tour-body').textContent=body;
   document.getElementById('tour-next').textContent=tourStep===tourList.length-1?'Start using it':'Next';
+  // Class, not an inline colour — otherwise the employer theme can't
+  // recolour it and the dots stay green on the blue side.
   document.getElementById('tour-dots').innerHTML=tourList.map((_,i)=>
-    `<span style="display:inline-block;width:8px;height:8px;border-radius:4px;margin:0 3px;background:${i===tourStep?'var(--green)':'var(--line)'}"></span>`).join('');
+    `<span class="dot${i===tourStep?' on':''}"></span>`).join('');
 }
 function tourNext(){
   if(tourStep<tourList.length-1){tourStep++;paintTour();return}

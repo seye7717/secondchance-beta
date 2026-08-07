@@ -97,7 +97,7 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 <div class="beta-bar">🔒 <span id="ver-top">…</span> · PRIVATE BETA — test data only, no real money</div>
 <div id="offline-bar" class="hidden">📴 No signal — we'll keep your place. Nothing is lost.</div>
 
-<div class="top"><h1>🌱 Second Chance</h1><div class="sub" id="top-sub">Real jobs. Real pay. A real way back.</div></div>
+<div class="top"><h1>🌱 Second Chance</h1><div class="sub" id="top-sub"><span id="tagline">Real jobs. Real pay. A real way back.</span></div></div>
 
 <div class="content">
 
@@ -107,29 +107,32 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 
   <!-- AUTH -->
   <div id="v-auth">
+    <!-- Language first. Someone who can't read English can't find a
+         language switcher that's written in English three screens deep. -->
+    <div id="lang-row" style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:10px"></div>
     <div class="card">
-      <h2 style="font-size:18px;margin-bottom:4px">Join the beta</h2>
-      <p class="sub">Two minutes. No documents, no CV, no life story.</p>
-      <label>I am here to…</label>
+      <h2 style="font-size:18px;margin-bottom:4px" id="join-title">Join the beta</h2>
+      <p class="sub" id="join-sub">Two minutes. No documents, no CV, no life story.</p>
+      <label id="lbl-hereto">I am here to…</label>
       <div class="role-pick">
         <div id="rp-worker" class="on" onclick="pickRole('worker')"><em>💼</em>Find work</div>
         <div id="rp-employer" onclick="pickRole('employer')"><em>🏢</em>Hire people</div>
       </div>
-      <label>First name (or business name)</label>
+      <label id="lbl-name">First name (or business name)</label>
       <input id="a-name" placeholder="e.g. Danny">
       <p class="fielderr hidden" id="e-a-name"></p>
-      <label>Email</label>
+      <label id="lbl-email">Email</label>
       <input id="a-email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
       <p class="fielderr hidden" id="e-a-email"></p>
-      <label>Password</label>
-      <input id="a-pass" type="password" placeholder="8+ characters" autocomplete="current-password">
+      <label id="lbl-pass">Password</label>
+      <input id="a-pass" type="password" placeholder="8+" autocomplete="current-password">
       <p class="fielderr hidden" id="e-a-pass"></p>
       <div id="auth-err" class="err hidden"></div>
       <div style="height:14px"></div>
       <button class="btn" id="btn-signup" onclick="signUp()">Create account</button>
       <div style="height:12px"></div>
-      <p class="sub" style="text-align:center">Already have an account?
-        <a href="#" onclick="showSignin();return false" style="color:var(--green);font-weight:700">Sign in</a></p>
+      <p class="sub" style="text-align:center"><span id="have-acc">Already have an account?</span>
+        <a href="#" id="link-signin" onclick="showSignin();return false" style="color:var(--green);font-weight:700">Sign in</a></p>
     </div>
   </div>
 
@@ -137,37 +140,37 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
        form that's asking you to start again. -->
   <div id="v-signin" class="hidden">
     <div class="card">
-      <h2 style="font-size:18px;margin-bottom:4px">Welcome back</h2>
-      <p class="sub">Just your email and password.</p>
-      <label>Email</label>
+      <h2 style="font-size:18px;margin-bottom:4px" id="wb-title">Welcome back</h2>
+      <p class="sub" id="wb-sub">Just your email and password.</p>
+      <label id="lbl-si-email">Email</label>
       <input id="si-email" type="email" placeholder="you@example.com" autocomplete="username" inputmode="email">
       <p class="fielderr hidden" id="e-si-email"></p>
-      <label>Password</label>
-      <input id="si-pass" type="password" placeholder="Your password" autocomplete="current-password">
+      <label id="lbl-si-pass">Password</label>
+      <input id="si-pass" type="password" autocomplete="current-password">
       <p class="fielderr hidden" id="e-si-pass"></p>
       <div id="signin-err" class="err hidden"></div>
       <div style="height:14px"></div>
       <button class="btn" id="btn-signin" onclick="signIn()">Sign in</button>
       <div style="height:10px"></div>
-      <p class="sub" style="text-align:center">Forgotten it?
-        <a href="#" onclick="resetPassword();return false" style="color:var(--green);font-weight:700">Email me a reset link</a></p>
+      <p class="sub" style="text-align:center"><span id="si-forgot">Forgotten it?</span>
+        <a href="#" id="si-reset" onclick="resetPassword();return false" style="color:var(--green);font-weight:700">Email me a reset link</a></p>
       <div style="height:6px"></div>
-      <p class="sub" style="text-align:center">No account yet?
-        <a href="#" onclick="showJoin();return false" style="color:var(--green);font-weight:700">Create one</a></p>
+      <p class="sub" style="text-align:center"><span id="si-noacc">No account yet?</span>
+        <a href="#" id="si-create" onclick="showJoin();return false" style="color:var(--green);font-weight:700">Create one</a></p>
     </div>
   </div>
 
   <!-- WORKER: JOBS -->
   <div id="v-jobs" class="hidden">
     <div class="card" style="background:var(--green-light);box-shadow:none;padding:10px 14px">
-      <b style="font-size:12.5px">⚡ Pay guaranteed by design · answered within 24 hrs</b>
+      <b style="font-size:12.5px" id="banner-line">⚡ Pay guaranteed by design · answered within 24 hrs</b>
     </div>
     <div id="jobs-list"><div class="spinner">Loading real jobs…</div></div>
   </div>
 
   <!-- WORKER: MY APPLICATIONS -->
   <div id="v-mine" class="hidden">
-    <h2 style="font-size:17px;margin-bottom:10px">My applications</h2>
+    <h2 style="font-size:17px;margin-bottom:10px" id="mine-title">My applications</h2>
     <div id="mine-list"><div class="spinner">Loading…</div></div>
   </div>
 
@@ -204,14 +207,14 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
     <div class="card" style="padding:12px 14px">
       <div class="row between">
         <div><b id="chat-title" style="font-size:15px">—</b><p class="sub" id="chat-who">—</p></div>
-        <button class="btn small ghost" style="width:auto;padding:8px 12px" onclick="closeChat()">Back</button>
+        <button class="btn small ghost" style="width:auto;padding:8px 12px" onclick="closeChat()" id="btn-back">Back</button>
       </div>
     </div>
     <div id="chat-list" style="min-height:120px"><div class="spinner">Loading messages…</div></div>
     <div class="card" style="padding:10px">
       <textarea id="chat-input" rows="2" placeholder="Ask anything — which door, what to wear, who to look for…" style="margin:0"></textarea>
       <div style="height:8px"></div>
-      <button class="btn" onclick="sendMessage()">Send</button>
+      <button class="btn" id="btn-send" onclick="sendMessage()">Send</button>
     </div>
   </div>
 
@@ -235,7 +238,7 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
       <div id="tour-dots" style="margin:18px 0 14px"></div>
       <button class="btn" id="tour-next" onclick="tourNext()">Next</button>
       <div style="height:8px"></div>
-      <button class="btn ghost" onclick="tourFinish()">Skip</button>
+      <button class="btn ghost" id="tour-skip" onclick="tourFinish()">Skip</button>
     </div>
   </div>
 
@@ -252,17 +255,17 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
          needs more than a first name. Kept short on purpose — signing up
          stays a two-minute job, this is the optional bit that helps. -->
     <div class="card hidden" id="profile-card">
-      <h2 style="font-size:17px;margin-bottom:2px">Your profile</h2>
-      <p class="sub">Employers see this. The more you fill in, the easier it is for them to say yes.</p>
-      <label>Area you can get to easily</label>
+      <h2 style="font-size:17px;margin-bottom:2px" id="pf-title">Your profile</h2>
+      <p class="sub" id="pf-sub">Employers see this. The more you fill in, the easier it is for them to say yes.</p>
+      <label id="lbl-pf-area">Area you can get to easily</label>
       <input id="pf-area" placeholder="e.g. E1, Whitechapel">
-      <label style="margin-top:10px;display:block">What you can do</label>
+      <label style="margin-top:10px;display:block" id="lbl-pf-skills">What you can do</label>
       <div id="pf-skills" class="role-pick" style="grid-template-columns:1fr 1fr 1fr;gap:8px"></div>
       <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:600">
         <input type="checkbox" id="pf-nfa" style="width:20px;height:20px;flex:0 0 20px">
-        I have no fixed address right now
+        <span id="nfa-text">I have no fixed address right now</span>
       </label>
-      <p class="sub" style="margin-top:4px">This is never shown to employers. It just means we won't ask you for one.</p>
+      <p class="sub" style="margin-top:4px" id="nfa-sub">This is never shown to employers. It just means we won't ask you for one.</p>
       <div style="height:14px"></div>
       <button class="btn" id="btn-profile" onclick="saveProfile()">Save profile</button>
     </div>
@@ -292,9 +295,11 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
       <p class="sub" id="acc-meta">—</p>
       <p class="sub" id="acc-stats" style="margin-top:6px"></p>
       <div style="height:14px"></div>
-      <button class="btn ghost" onclick="replayTour()">How this works</button>
+      <label id="lbl-lang" style="display:block;margin-bottom:6px">Language</label>
+      <select id="lang-select" onchange="setLang(this.value)" style="margin-bottom:12px"></select>
+      <button class="btn ghost" id="btn-how" onclick="replayTour()">How this works</button>
       <div style="height:8px"></div>
-      <button class="btn ghost" onclick="signOut()">Sign out</button>
+      <button class="btn ghost" id="btn-signout" onclick="signOut()">Sign out</button>
     </div>
     <!-- Version stamp: so you can tell on your phone whether the update
          actually landed, or whether you're looking at a cached old build. -->
@@ -313,11 +318,84 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 <div id="toast"></div>
 
 <script>
+// ============================= LANGUAGES ==============================
+// Six languages chosen from CHAIN London rough-sleeping data + Tower
+// Hamlets demographics, not guesswork. Rules:
+//  - every string a WORKER sees goes through t()
+//  - anything missing falls back to English, never a raw key
+//  - Arabic flips the whole layout right-to-left
+//  - these are careful drafts: OSCA (Somali), Praxis/ELM (Arabic, Bengali)
+//    should read them before real users do. A wrong word about money or
+//    safety is worse than English.
+const LANGS={en:'English',bn:'বাংলা',ro:'Română',ti:'ትግርኛ',pl:'Polski',ar:'العربية',so:'Soomaali'};
+const RTL=['ar'];
+let LANG='en';
+try{LANG=localStorage.getItem('sc_lang')||'en'}catch(e){}
+function t(k){
+  const d=STRINGS[LANG]||{};
+  return d[k]!==undefined?d[k]:(STRINGS.en[k]!==undefined?STRINGS.en[k]:k);
+}
+function setLang(l){
+  if(!LANGS[l])return;
+  LANG=l;
+  try{localStorage.setItem('sc_lang',l)}catch(e){}
+  document.documentElement.lang=l;
+  document.documentElement.dir=RTL.includes(l)?'rtl':'ltr';
+  applyStatic();
+  if(typeof myProfile!=='undefined'&&myProfile){
+    buildNav();
+    const cur=[...document.querySelectorAll('.content>div[id^=v-]')].find(d=>!d.classList.contains('hidden'));
+    if(cur&&cur.id!=='v-tour')navTo(cur.id);
+    if(cur&&cur.id==='v-tour')paintTour();
+  }
+}
+// Rewrites the fixed parts of the page in the chosen language.
+function applyStatic(){
+  const put=(id,key,attr)=>{const e=document.getElementById(id);if(e){if(attr)e.setAttribute(attr,t(key));else e.textContent=t(key)}};
+  const sel=(q,key)=>{const e=document.querySelector(q);if(e)e.textContent=t(key)};
+  put('tagline','tagline');
+  put('join-title','join_title');put('join-sub','join_sub');
+  put('lbl-hereto','here_to');
+  sel('#rp-worker em + span, #rp-worker > span','find_work');
+  const rw=document.querySelector('#rp-worker');if(rw)rw.childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.trim())n.textContent=t('find_work')});
+  const rh=document.querySelector('#rp-employer');if(rh)rh.childNodes.forEach(n=>{if(n.nodeType===3&&n.textContent.trim())n.textContent=t('hire_people')});
+  put('lbl-name','first_name');put('lbl-email','email');put('lbl-pass','password');
+  put('btn-signup','create_acc');
+  put('have-acc','have_acc');put('link-signin','sign_in');
+  put('wb-title','wb_title');put('wb-sub','wb_sub');
+  put('lbl-si-email','email');put('lbl-si-pass','password');
+  put('btn-signin','sign_in');
+  put('si-forgot','forgot');put('si-reset','reset_link');
+  put('si-noacc','no_acc');put('si-create','create_one');
+  put('banner-line','banner');
+  put('mine-title','my_apps');
+  put('pf-title','profile_t');put('pf-sub','profile_s');
+  put('lbl-pf-area','area_l');put('lbl-pf-skills','cando');
+  put('nfa-text','nfa');put('nfa-sub','nfa_s');
+  put('btn-profile','save_profile');
+  put('btn-how','how_works');put('btn-signout','sign_out');
+  put('lbl-lang','language');
+  put('offline-bar','offline');
+  put('tour-next', tourStep===((tourList&&tourList.length)||4)-1 ? 'start':'next');
+  put('tour-skip','skip');
+  put('chat-input','chat_ph','placeholder');put('btn-send','send');put('btn-back','back');
+}
+// ---- The strings themselves. English is the source of truth. ----------
+const STRINGS={
+en:{tagline:'Real jobs. Real pay. A real way back.',join_title:'Join the beta',join_sub:'Two minutes. No documents, no CV, no life story.',here_to:'I am here to…',find_work:'Find work',hire_people:'Hire people',first_name:'First name (or business name)',email:'Email',password:'Password',create_acc:'Create account',have_acc:'Already have an account?',sign_in:'Sign in',wb_title:'Welcome back',wb_sub:'Just your email and password.',forgot:'Forgotten it?',reset_link:'Email me a reset link',no_acc:'No account yet?',create_one:'Create one',nav_jobs:'Jobs',nav_mine:'Mine',nav_account:'Account',banner:'⚡ Pay guaranteed by design · answered within 24 hrs',no_jobs_t:'No live jobs yet.',no_jobs_b:'This is a brand-new beta — jobs appear here the moment an employer posts one.',apply:'⚡ One-tap apply',sending:'Sending…',applied:'✓ Applied — answer within 24 hrs',got_one:'🎉 You got this one — see Mine',not_time:'Not this time',for_day:'for the day',hrs:'hrs',my_apps:'My applications',youve_got:"🎉 You've got it. Turn up",at:'at',be_paid:"You'll be paid when the shift ends.",waiting_emp:'Waiting on the employer — they have 24 hrs to answer.',not_this:'Not this one. Keep going — new shifts land daily.',auto_closed:"No answer within 24 hrs, so we closed it for you. You're free to take other work.",withdraw:'Withdraw this application',checkin:"📍 I've arrived — check in",checkin_done:'Checked in at',tap_finish:'tap when you finish.',finish:'Shift finished',shift_done:'✅ Shift finished',earned:'earned. In the live version this is paid out now.',msg_emp:'💬 Message the employer',directions:'🚇 Directions',map:'🗺️ Map',profile_t:'Your profile',profile_s:'Employers see this. The more you fill in, the easier it is for them to say yes.',area_l:'Area you can get to easily',cando:'What you can do',nfa:'I have no fixed address right now',nfa_s:"This is never shown to employers. It just means we won't ask you for one.",save_profile:'Save profile',how_works:'How this works',sign_out:'Sign out',language:'Language',offline:"📴 No signal — we'll keep your place. Nothing is lost.",next:'Next',skip:'Skip',start:'Start using it',send:'Send',back:'Back',chat_ph:'Ask anything — which door, what to wear, who to look for…',checked:'✓ CHECKED',st_waiting:'WAITING',st_hired:'HIRED',st_no:'NOT THIS TIME',st_withdrawn:'WITHDRAWN',st_closed:'CLOSED — NO ANSWER',w1t:'Real shifts, near you',w1b:'Paid work for one day at a time. Nothing here is a trial, an interview, or an unpaid favour.',w2t:'No CV. No documents.',w2b:'Tap once to apply. You get an answer within 24 hours — and if nobody answers, we close it so you can go elsewhere.',w3t:'The money is already there',w3b:"A business has to put the full wage aside before their job can appear. If the money isn't there, you never see the job.",w4t:'Turn up, tap, get paid',w4b:"Tap when you arrive and when you finish. That's your record of the work, and it's what releases your pay.",sk_Cleaning:'Cleaning',sk_Kitchen:'Kitchen',sk_Warehouse:'Warehouse',sk_Removals:'Removals',sk_Gardening:'Gardening',sk_Retail:'Retail',sk_Labouring:'Labouring',sk_Events:'Events',sk_Care:'Care',sk_Driving:'Driving',sk_Security:'Security',sk_Painting:'Painting'},
+bn:{tagline:'সত্যিকারের কাজ। সত্যিকারের মজুরি। ফিরে আসার সত্যিকারের পথ।',join_title:'বেটায় যোগ দিন',join_sub:'দুই মিনিট। কোনো কাগজপত্র নেই, সিভি নেই, জীবনকাহিনি নেই।',here_to:'আমি এসেছি…',find_work:'কাজ খুঁজতে',hire_people:'লোক নিয়োগ দিতে',first_name:'নাম (বা ব্যবসার নাম)',email:'ইমেইল',password:'পাসওয়ার্ড',create_acc:'অ্যাকাউন্ট খুলুন',have_acc:'আগে থেকেই অ্যাকাউন্ট আছে?',sign_in:'সাইন ইন',wb_title:'আবার স্বাগতম',wb_sub:'শুধু আপনার ইমেইল আর পাসওয়ার্ড।',forgot:'ভুলে গেছেন?',reset_link:'রিসেট লিংক ইমেইল করুন',no_acc:'অ্যাকাউন্ট নেই?',create_one:'একটি খুলুন',nav_jobs:'কাজ',nav_mine:'আমার',nav_account:'অ্যাকাউন্ট',banner:'⚡ মজুরি আগে থেকেই জমা · ২৪ ঘণ্টার মধ্যে উত্তর',no_jobs_t:'এখনো কোনো কাজ নেই।',no_jobs_b:'এটি একদম নতুন বেটা — নিয়োগকর্তা কাজ দিলেই এখানে দেখা যাবে।',apply:'⚡ এক ট্যাপে আবেদন',sending:'পাঠানো হচ্ছে…',applied:'✓ আবেদন করা হয়েছে — ২৪ ঘণ্টার মধ্যে উত্তর',got_one:'🎉 কাজটি আপনি পেয়েছেন — "আমার" দেখুন',not_time:'এবার নয়',for_day:'পুরো দিনের জন্য',hrs:'ঘণ্টা',my_apps:'আমার আবেদনগুলো',youve_got:'🎉 কাজটি আপনার। যাবেন',at:'ঠিকানা',be_paid:'শিফট শেষ হলেই মজুরি পাবেন।',waiting_emp:'নিয়োগকর্তার উত্তরের অপেক্ষায় — তাদের হাতে ২৪ ঘণ্টা আছে।',not_this:'এটা হলো না। থামবেন না — প্রতিদিন নতুন কাজ আসে।',auto_closed:'২৪ ঘণ্টায় উত্তর আসেনি, তাই আমরা এটি বন্ধ করেছি। আপনি অন্য কাজ নিতে পারেন।',withdraw:'আবেদন তুলে নিন',checkin:'📍 পৌঁছেছি — চেক ইন',checkin_done:'চেক ইন হয়েছে',tap_finish:'শেষ হলে ট্যাপ করুন।',finish:'শিফট শেষ',shift_done:'✅ শিফট শেষ',earned:'আয় হয়েছে। চালু সংস্করণে এটি এখনই দেওয়া হবে।',msg_emp:'💬 নিয়োগকর্তাকে বার্তা দিন',directions:'🚇 পথনির্দেশ',map:'🗺️ মানচিত্র',profile_t:'আপনার প্রোফাইল',profile_s:'নিয়োগকর্তারা এটি দেখেন। যত বেশি পূরণ করবেন, হ্যাঁ বলা তত সহজ।',area_l:'যে এলাকায় সহজে যেতে পারেন',cando:'আপনি যা করতে পারেন',nfa:'এখন আমার কোনো স্থায়ী ঠিকানা নেই',nfa_s:'এটি নিয়োগকর্তাদের দেখানো হয় না। শুধু আমরা ঠিকানা চাইব না।',save_profile:'প্রোফাইল সংরক্ষণ',how_works:'এটি কীভাবে কাজ করে',sign_out:'সাইন আউট',language:'ভাষা',offline:'📴 নেটওয়ার্ক নেই — আপনার সব ঠিক আছে। কিছুই হারায়নি।',next:'পরবর্তী',skip:'এড়িয়ে যান',start:'শুরু করুন',send:'পাঠান',back:'ফিরে যান',chat_ph:'যা খুশি জিজ্ঞেস করুন — কোন দরজা, কী পরবেন, কাকে খুঁজবেন…',checked:'✓ যাচাইকৃত',st_waiting:'অপেক্ষমাণ',st_hired:'নিয়োগ হয়েছে',st_no:'এবার নয়',st_withdrawn:'তুলে নেওয়া',st_closed:'বন্ধ — উত্তর নেই',w1t:'আপনার কাছেই সত্যিকারের শিফট',w1b:'একদিনের মজুরির কাজ। এখানে কিছুই পরীক্ষা, ইন্টারভিউ বা বিনা পয়সার কাজ নয়।',w2t:'সিভি নেই। কাগজপত্র নেই।',w2b:'এক ট্যাপে আবেদন। ২৪ ঘণ্টার মধ্যে উত্তর — কেউ উত্তর না দিলে আমরা বন্ধ করে দিই, যাতে আপনি অন্য কোথাও যেতে পারেন।',w3t:'টাকা আগে থেকেই রাখা আছে',w3b:'কাজ দেখানোর আগেই ব্যবসাকে পুরো মজুরি জমা রাখতে হয়। টাকা না থাকলে কাজটি আপনি দেখবেনই না।',w4t:'আসুন, ট্যাপ করুন, মজুরি নিন',w4b:'পৌঁছে ও শেষ করে ট্যাপ করুন। এটিই আপনার কাজের প্রমাণ, আর এটিই মজুরি ছাড় করে।',sk_Cleaning:'পরিষ্কার',sk_Kitchen:'রান্নাঘর',sk_Warehouse:'গুদাম',sk_Removals:'মালপত্র সরানো',sk_Gardening:'বাগান',sk_Retail:'দোকান',sk_Labouring:'শ্রমিকের কাজ',sk_Events:'অনুষ্ঠান',sk_Care:'সেবা',sk_Driving:'গাড়ি চালানো',sk_Security:'নিরাপত্তা',sk_Painting:'রং করা'},
+ro:{tagline:'Muncă adevărată. Bani adevărați. Un drum adevărat înapoi.',join_title:'Intră în beta',join_sub:'Două minute. Fără acte, fără CV, fără povestea vieții.',here_to:'Am venit să…',find_work:'Caut muncă',hire_people:'Angajez oameni',first_name:'Prenume (sau numele firmei)',email:'Email',password:'Parolă',create_acc:'Creează cont',have_acc:'Ai deja cont?',sign_in:'Intră în cont',wb_title:'Bine ai revenit',wb_sub:'Doar emailul și parola.',forgot:'Ai uitat-o?',reset_link:'Trimite-mi link de resetare',no_acc:'Nu ai cont?',create_one:'Creează unul',nav_jobs:'Joburi',nav_mine:'Ale mele',nav_account:'Cont',banner:'⚡ Plata garantată prin sistem · răspuns în 24 de ore',no_jobs_t:'Încă nu sunt joburi active.',no_jobs_b:'Beta abia a pornit — joburile apar aici imediat ce un angajator postează.',apply:'⚡ Aplică cu o atingere',sending:'Se trimite…',applied:'✓ Aplicat — răspuns în 24 de ore',got_one:'🎉 L-ai primit — vezi „Ale mele”',not_time:'Nu de data asta',for_day:'pe zi',hrs:'ore',my_apps:'Aplicările mele',youve_got:'🎉 E al tău. Prezintă-te',at:'la',be_paid:'Ești plătit când se termină tura.',waiting_emp:'Așteptăm angajatorul — are 24 de ore să răspundă.',not_this:'Nu a fost să fie. Mergi mai departe — apar ture noi zilnic.',auto_closed:'Niciun răspuns în 24 de ore, așa că am închis-o noi. Ești liber să iei altă muncă.',withdraw:'Retrage aplicarea',checkin:'📍 Am ajuns — check-in',checkin_done:'Check-in la',tap_finish:'atinge când termini.',finish:'Tura s-a terminat',shift_done:'✅ Tură încheiată',earned:'câștigați. În versiunea live banii se plătesc acum.',msg_emp:'💬 Scrie-i angajatorului',directions:'🚇 Indicații',map:'🗺️ Hartă',profile_t:'Profilul tău',profile_s:'Angajatorii văd asta. Cu cât completezi mai mult, cu atât spun „da” mai ușor.',area_l:'Zona în care ajungi ușor',cando:'Ce știi să faci',nfa:'Momentan nu am adresă stabilă',nfa_s:'Angajatorii nu văd asta niciodată. Înseamnă doar că nu îți cerem adresă.',save_profile:'Salvează profilul',how_works:'Cum funcționează',sign_out:'Ieși din cont',language:'Limba',offline:'📴 Fără semnal — îți păstrăm locul. Nu se pierde nimic.',next:'Înainte',skip:'Sari peste',start:'Începe',send:'Trimite',back:'Înapoi',chat_ph:'Întreabă orice — ce ușă, cum să te îmbraci, pe cine să cauți…',checked:'✓ VERIFICAT',st_waiting:'ÎN AȘTEPTARE',st_hired:'ANGAJAT',st_no:'NU DE DATA ASTA',st_withdrawn:'RETRAS',st_closed:'ÎNCHIS — FĂRĂ RĂSPUNS',w1t:'Ture adevărate, aproape de tine',w1b:'Muncă plătită, cu ziua. Nimic de aici nu e probă, interviu sau muncă neplătită.',w2t:'Fără CV. Fără acte.',w2b:'Aplici cu o atingere. Primești răspuns în 24 de ore — iar dacă nimeni nu răspunde, o închidem noi ca să poți merge în altă parte.',w3t:'Banii sunt deja puși deoparte',w3b:'Firma trebuie să depună salariul întreg înainte ca jobul să apară. Dacă banii nu există, jobul nu apare deloc.',w4t:'Vii, atingi, ești plătit',w4b:'Atingi când ajungi și când termini. Asta e dovada muncii tale și asta îți eliberează banii.',sk_Cleaning:'Curățenie',sk_Kitchen:'Bucătărie',sk_Warehouse:'Depozit',sk_Removals:'Mutări',sk_Gardening:'Grădinărit',sk_Retail:'Magazin',sk_Labouring:'Muncă necalificată',sk_Events:'Evenimente',sk_Care:'Îngrijire',sk_Driving:'Șofat',sk_Security:'Pază',sk_Painting:'Zugrăvit'},
+pl:{tagline:'Prawdziwa praca. Prawdziwa zapłata. Prawdziwa droga powrotu.',join_title:'Dołącz do bety',join_sub:'Dwie minuty. Bez dokumentów, bez CV, bez historii życia.',here_to:'Jestem tu, aby…',find_work:'Znaleźć pracę',hire_people:'Zatrudnić ludzi',first_name:'Imię (lub nazwa firmy)',email:'Email',password:'Hasło',create_acc:'Załóż konto',have_acc:'Masz już konto?',sign_in:'Zaloguj się',wb_title:'Witaj z powrotem',wb_sub:'Tylko email i hasło.',forgot:'Nie pamiętasz?',reset_link:'Wyślij link do resetu',no_acc:'Nie masz konta?',create_one:'Załóż je',nav_jobs:'Praca',nav_mine:'Moje',nav_account:'Konto',banner:'⚡ Zapłata gwarantowana z góry · odpowiedź w 24 godz.',no_jobs_t:'Na razie brak ofert.',no_jobs_b:'To zupełnie nowa beta — oferty pojawią się, gdy tylko pracodawca coś doda.',apply:'⚡ Aplikuj jednym dotknięciem',sending:'Wysyłanie…',applied:'✓ Zgłoszono — odpowiedź w 24 godz.',got_one:'🎉 Masz tę pracę — zobacz „Moje”',not_time:'Nie tym razem',for_day:'za dzień',hrs:'godz.',my_apps:'Moje zgłoszenia',youve_got:'🎉 Praca jest Twoja. Przyjdź',at:'adres',be_paid:'Zapłata po zakończeniu zmiany.',waiting_emp:'Czekamy na pracodawcę — ma 24 godziny na odpowiedź.',not_this:'Nie tym razem. Nie poddawaj się — codziennie są nowe zmiany.',auto_closed:'Brak odpowiedzi w 24 godziny, więc zamknęliśmy zgłoszenie. Możesz brać inną pracę.',withdraw:'Wycofaj zgłoszenie',checkin:'📍 Jestem na miejscu — melduj',checkin_done:'Zameldowano o',tap_finish:'dotknij po skończeniu.',finish:'Zmiana skończona',shift_done:'✅ Zmiana zaliczona',earned:'zarobione. W wersji na żywo wypłata następuje teraz.',msg_emp:'💬 Napisz do pracodawcy',directions:'🚇 Dojazd',map:'🗺️ Mapa',profile_t:'Twój profil',profile_s:'Pracodawcy to widzą. Im więcej uzupełnisz, tym łatwiej powiedzą „tak”.',area_l:'Okolica, do której łatwo dojedziesz',cando:'Co potrafisz',nfa:'Nie mam teraz stałego adresu',nfa_s:'Pracodawcy tego nie widzą. Po prostu nie zapytamy o adres.',save_profile:'Zapisz profil',how_works:'Jak to działa',sign_out:'Wyloguj',language:'Język',offline:'📴 Brak zasięgu — nic nie przepadło. Twoje miejsce czeka.',next:'Dalej',skip:'Pomiń',start:'Zaczynamy',send:'Wyślij',back:'Wstecz',chat_ph:'Pytaj o wszystko — które drzwi, w co się ubrać, kogo szukać…',checked:'✓ SPRAWDZONY',st_waiting:'OCZEKUJE',st_hired:'ZATRUDNIONY',st_no:'NIE TYM RAZEM',st_withdrawn:'WYCOFANE',st_closed:'ZAMKNIĘTE — BRAK ODPOWIEDZI',w1t:'Prawdziwe zmiany, blisko Ciebie',w1b:'Płatna praca na dniówki. Nic tu nie jest próbą, rozmową ani przysługą za darmo.',w2t:'Bez CV. Bez dokumentów.',w2b:'Jedno dotknięcie i zgłoszenie wysłane. Odpowiedź w 24 godziny — a jeśli nikt nie odpowie, zamykamy sprawę, żebyś mógł szukać dalej.',w3t:'Pieniądze już czekają',w3b:'Firma musi odłożyć całą wypłatę, zanim jej oferta się pojawi. Jeśli pieniędzy nie ma, oferty nie zobaczysz.',w4t:'Przyjdź, dotknij, odbierz zapłatę',w4b:'Dotknij po przyjściu i po skończeniu. To Twój dowód pracy i to on uruchamia wypłatę.',sk_Cleaning:'Sprzątanie',sk_Kitchen:'Kuchnia',sk_Warehouse:'Magazyn',sk_Removals:'Przeprowadzki',sk_Gardening:'Ogród',sk_Retail:'Sklep',sk_Labouring:'Prace fizyczne',sk_Events:'Eventy',sk_Care:'Opieka',sk_Driving:'Kierowca',sk_Security:'Ochrona',sk_Painting:'Malowanie'},
+ar:{tagline:'عمل حقيقي. أجر حقيقي. طريق حقيقي للعودة.',join_title:'انضم إلى النسخة التجريبية',join_sub:'دقيقتان. بلا أوراق، بلا سيرة ذاتية، بلا قصة حياة.',here_to:'أنا هنا من أجل…',find_work:'البحث عن عمل',hire_people:'توظيف عمال',first_name:'الاسم الأول (أو اسم النشاط التجاري)',email:'البريد الإلكتروني',password:'كلمة المرور',create_acc:'إنشاء حساب',have_acc:'لديك حساب بالفعل؟',sign_in:'تسجيل الدخول',wb_title:'مرحباً بعودتك',wb_sub:'بريدك الإلكتروني وكلمة المرور فقط.',forgot:'نسيتها؟',reset_link:'أرسل لي رابط إعادة التعيين',no_acc:'ليس لديك حساب؟',create_one:'أنشئ حساباً',nav_jobs:'الوظائف',nav_mine:'طلباتي',nav_account:'الحساب',banner:'⚡ الأجر مضمون مسبقاً · الرد خلال ٢٤ ساعة',no_jobs_t:'لا توجد وظائف حالياً.',no_jobs_b:'هذه نسخة تجريبية جديدة — تظهر الوظائف هنا فور نشر صاحب العمل لها.',apply:'⚡ تقديم بلمسة واحدة',sending:'جارٍ الإرسال…',applied:'✓ تم التقديم — الرد خلال ٢٤ ساعة',got_one:'🎉 حصلت عليها — انظر "طلباتي"',not_time:'ليس هذه المرة',for_day:'لليوم كاملاً',hrs:'ساعات',my_apps:'طلباتي',youve_got:'🎉 الوظيفة لك. احضر',at:'في',be_paid:'ستستلم أجرك فور انتهاء الوردية.',waiting_emp:'بانتظار صاحب العمل — أمامه ٢٤ ساعة للرد.',not_this:'ليست هذه. واصل — وظائف جديدة تصل يومياً.',auto_closed:'لا رد خلال ٢٤ ساعة، فأغلقنا الطلب. أنت حر في قبول عمل آخر.',withdraw:'سحب الطلب',checkin:'📍 وصلت — تسجيل الحضور',checkin_done:'سُجّل الحضور في',tap_finish:'اضغط عند الانتهاء.',finish:'انتهت الوردية',shift_done:'✅ اكتملت الوردية',earned:'مكتسبة. في النسخة الفعلية تُدفع الآن.',msg_emp:'💬 راسل صاحب العمل',directions:'🚇 الاتجاهات',map:'🗺️ الخريطة',profile_t:'ملفك الشخصي',profile_s:'أصحاب العمل يرون هذا. كلما أكملت أكثر، سهُل عليهم القبول.',area_l:'المنطقة التي تصلها بسهولة',cando:'ما الذي تجيده',nfa:'ليس لدي عنوان ثابت حالياً',nfa_s:'لا يظهر هذا لأصحاب العمل أبداً. فقط لن نطلب منك عنواناً.',save_profile:'حفظ الملف',how_works:'كيف يعمل التطبيق',sign_out:'تسجيل الخروج',language:'اللغة',offline:'📴 لا إشارة — مكانك محفوظ. لم يضِع شيء.',next:'التالي',skip:'تخطّ',start:'ابدأ الاستخدام',send:'إرسال',back:'رجوع',chat_ph:'اسأل عن أي شيء — أي باب، ماذا تلبس، عمن تسأل…',checked:'✓ موثّق',st_waiting:'قيد الانتظار',st_hired:'تم التوظيف',st_no:'ليس هذه المرة',st_withdrawn:'مسحوب',st_closed:'أُغلق — لا رد',w1t:'ورديات حقيقية قريبة منك',w1b:'عمل مدفوع يوماً بيوم. لا شيء هنا تجربة أو مقابلة أو عمل بلا أجر.',w2t:'بلا سيرة ذاتية. بلا أوراق.',w2b:'لمسة واحدة للتقديم. تصلك الإجابة خلال ٢٤ ساعة — وإن لم يرد أحد، نغلق الطلب لتذهب إلى غيره.',w3t:'المال محجوز مسبقاً',w3b:'على صاحب العمل إيداع الأجر كاملاً قبل ظهور وظيفته. إن لم يكن المال موجوداً، فلن ترى الوظيفة أصلاً.',w4t:'احضر، اضغط، استلم أجرك',w4b:'اضغط عند الوصول وعند الانتهاء. هذا سجل عملك، وهو ما يحرر أجرك.',sk_Cleaning:'تنظيف',sk_Kitchen:'مطبخ',sk_Warehouse:'مستودع',sk_Removals:'نقل أثاث',sk_Gardening:'بستنة',sk_Retail:'بيع بالتجزئة',sk_Events:'فعاليات',sk_Care:'رعاية',sk_Driving:'قيادة',sk_Security:'أمن',sk_Labouring:'عمالة',sk_Painting:'دهان'},
+so:{tagline:'Shaqo dhab ah. Mushahar dhab ah. Waddo dhab ah oo dib loogu soo laabto.',join_title:'Ku biir tijaabada',join_sub:'Laba daqiiqo. Dukumenti malaha, CV malaha, sheeko nolol malaha.',here_to:'Waxaan halkan u imid…',find_work:'Shaqo raadin',hire_people:'Shaqaale qorasho',first_name:'Magaca (ama magaca ganacsiga)',email:'Iimayl',password:'Furaha sirta',create_acc:'Samee akoon',have_acc:'Hore akoon ma u leedahay?',sign_in:'Gal',wb_title:'Soo dhawoow mar kale',wb_sub:'Kaliya iimaylkaaga iyo furahaaga.',forgot:'Ma ilowday?',reset_link:'Ii soo dir link cusboonaysiin',no_acc:'Akoon malahaysid?',create_one:'Mid samee',nav_jobs:'Shaqooyin',nav_mine:'Kayga',nav_account:'Akoon',banner:'⚡ Mushaharku waa dammaanad · jawaab 24 saacadood gudahood',no_jobs_t:'Weli shaqo ma jirto.',no_jobs_b:'Tani waa tijaabo cusub — shaqooyinku halkan ayay ka soo muuqdaan isla marka loo-shaqeeye uu dhejiyo.',apply:'⚡ Hal taabasho ku codso',sending:'Waa la dirayaa…',applied:'✓ Waa la codsaday — jawaab 24 saacadood gudahood',got_one:'🎉 Waad heshay — eeg "Kayga"',not_time:'Markan maaha',for_day:'maalinta oo dhan',hrs:'saacadood',my_apps:'Codsiyadayda',youve_got:'🎉 Waa taada. Imow',at:'goobta',be_paid:'Waxaad mushahar heli doontaa marka wardiyadu dhammaato.',waiting_emp:'Waxaan sugaynaa loo-shaqeeyaha — wuxuu haystaa 24 saacadood.',not_this:'Tani maaha. Sii wad — shaqooyin cusub ayaa maalin kasta yimaada.',auto_closed:'Jawaab lama helin 24 saacadood gudahood, markaa waan xirnay. Xor baad u tahay shaqo kale.',withdraw:'Codsiga ka noqo',checkin:'📍 Waan imid — is diiwaangeli',checkin_done:'Waa la diiwaangeliyay',tap_finish:'taabo markaad dhammayso.',finish:'Wardiyadu way dhammaatay',shift_done:'✅ Wardiyadu waa dhammaatay',earned:'la kasbaday. Nooca tooska ah hadda ayaa la bixiyaa.',msg_emp:'💬 Farriin u dir loo-shaqeeyaha',directions:'🚇 Jihooyin',map:'🗺️ Khariidad',profile_t:'Profile-kaaga',profile_s:'Loo-shaqeeyayaashu way arkaan. Inta aad buuxiso ayay u fududahay inay "haa" yiraahdaan.',area_l:'Aagga aad si fudud u gaari karto',cando:'Waxa aad qaban karto',nfa:'Hadda ciwaan joogto ah malihi',nfa_s:'Tan waligeed looma muujiyo loo-shaqeeyayaasha. Waxay kaliya tahay inaanan ku waydiin ciwaan.',save_profile:'Kaydi profile-ka',how_works:'Sida ay u shaqayso',sign_out:'Ka bax',language:'Luqadda',offline:'📴 Shabakad malaha — meeshaadu way taagan tahay. Waxba ma lumin.',next:'Xiga',skip:'Ka bood',start:'Bilow isticmaalka',send:'Dir',back:'Noqo',chat_ph:'Wax kasta waydii — albaabkee, maxaad xiranaysaa, yaad raadinaysaa…',checked:'✓ LA HUBIYAY',st_waiting:'SUGITAAN',st_hired:'WAA LA QORAY',st_no:'MARKAN MAAHA',st_withdrawn:'WAA LAGA NOQDAY',st_closed:'WAA LA XIRAY — JAWAAB MALEH',w1t:'Wardiyo dhab ah, kuu dhow',w1b:'Shaqo mushahar leh, maalin maalin. Waxba halkan kama jiraan tijaabo, wareysi, ama shaqo lacag la\'aan ah.',w2t:'CV malaha. Dukumenti malaha.',w2b:'Hal taabasho ku codso. Jawaab waxaad helaysaa 24 saacadood gudahood — haddii aan cidna jawaabin, waan xiraynaa si aad meel kale u tagto.',w3t:'Lacagtu horay ayay u taallaa',w3b:'Ganacsigu waa inuu dhigaa mushaharka oo dhan ka hor inta shaqadiisu soo muuqan. Haddii lacagtu jirin, shaqada ma arki doontid.',w4t:'Imow, taabo, mushahar qaado',w4b:'Taabo markaad timaado iyo markaad dhammayso. Kaasi waa diiwaankaaga shaqada, waana waxa mushaharkaaga sii daaya.',sk_Cleaning:'Nadiifin',sk_Kitchen:'Jiko',sk_Warehouse:'Bakhaar',sk_Removals:'Guurin',sk_Gardening:'Beero',sk_Retail:'Dukaan',sk_Labouring:'Shaqo adag',sk_Events:'Munaasabado',sk_Care:'Daryeel',sk_Driving:'Wadis',sk_Security:'Ammaan',sk_Painting:'Rinji'},
+ti:{tagline:'ናይ ብሓቂ ስራሕ። ናይ ብሓቂ ደሞዝ። ናይ ብሓቂ መንገዲ ምምላስ።',join_title:'ኣብ ቤታ ተጸንበር',join_sub:'ክልተ ደቒቕ። ሰነድ የለን፣ CV የለን፣ ታሪኽ ህይወት የለን።',here_to:'ኣብዚ ዝመጻእኩ…',find_work:'ስራሕ ክደሊ',hire_people:'ሰራሕተኛታት ክቖጽር',first_name:'ስም (ወይ ስም ትካል)',email:'ኢመይል',password:'መሕለፊ ቃል',create_acc:'ሕሳብ ክፈት',have_acc:'ሕሳብ ኣለካ ድዩ?',sign_in:'እቶ',wb_title:'እንቋዕ ተመለስካ',wb_sub:'ኢመይልካን መሕለፊ ቃልካን ጥራይ።',forgot:'ረሲዕካዮ ዲኻ?',reset_link:'ናይ ምቕያር ሊንክ ስደደለይ',no_acc:'ሕሳብ የብልካን ድዩ?',create_one:'ሓደ ክፈት',nav_jobs:'ስራሕቲ',nav_mine:'ናተይ',nav_account:'ሕሳብ',banner:'⚡ ደሞዝ ብቕድሚኡ ውሑስ · መልሲ ኣብ ውሽጢ 24 ሰዓታት',no_jobs_t:'ገና ስራሕ የለን።',no_jobs_b:'እዚ ሓድሽ ቤታ እዩ — ወሃብ ስራሕ ምስ ዝልጥፍ ኣብዚ ይረኣዩ።',apply:'⚡ ብሓደ ምትንካፍ ኣመልክት',sending:'ይለኣኽ ኣሎ…',applied:'✓ ኣመልኪትካ — መልሲ ኣብ ውሽጢ 24 ሰዓታት',got_one:'🎉 ረኺብካያ — "ናተይ" ርአ',not_time:'ሎሚ ኣይኮነን',for_day:'ንመዓልቲ',hrs:'ሰዓታት',my_apps:'ናተይ ምልክታታት',youve_got:'🎉 ናትካ እያ። ምጻእ',at:'ኣብ',be_paid:'ስራሕ ምስ ተወደአ ደሞዝካ ትቕበል።',waiting_emp:'ወሃብ ስራሕ ንጽበ ኣለና — 24 ሰዓታት ኣለዎ።',not_this:'እዚኣ ኣይኮነትን። ቀጽል — ሓደስቲ ስራሕቲ መዓልታዊ ይመጹ።',auto_closed:'ኣብ 24 ሰዓታት መልሲ ስለ ዘይነበረ ዓጺናዮ። ካልእ ስራሕ ክትወስድ ነጻ ኢኻ።',withdraw:'ምልክታ ስሓብ',checkin:'📍 በጺሐ — ተመዝገብ',checkin_done:'ተመዝጊቡ ኣብ',tap_finish:'ምስ ወዳእካ ተንክፍ።',finish:'ስራሕ ተወዲኡ',shift_done:'✅ ስራሕ ተወዲኡ',earned:'ተረኺቡ። ኣብቲ ቀጥታዊ ሕታም ሕጂ ይኽፈል።',msg_emp:'💬 ንወሃብ ስራሕ ጽሓፍ',directions:'🚇 ኣንፈት',map:'🗺️ ካርታ',profile_t:'ፕሮፋይልካ',profile_s:'ወሃብቲ ስራሕ ይርእይዎ። ብዙሕ ምስ እትመልእ፣ "እወ" ምባል ይቐልል።',area_l:'ብቐሊሉ እትበጽሖ ከባቢ',cando:'እትኽእሎ ነገር',nfa:'ሕጂ ቀዋሚ ኣድራሻ የብለይን',nfa_s:'እዚ ንወሃብቲ ስራሕ ኣይረአን። ኣድራሻ ኣይንሓተካን ማለት ጥራይ እዩ።',save_profile:'ፕሮፋይል ዓቅብ',how_works:'ከመይ ከም ዝሰርሕ',sign_out:'ውጻእ',language:'ቋንቋ',offline:'📴 መስመር የለን — ቦታኻ ተዓቂቡ ኣሎ። ዝጠፍአ የለን።',next:'ቀጻሊ',skip:'ዝለል',start:'ጀምር',send:'ስደድ',back:'ተመለስ',chat_ph:'ዝኾነ ሕተት — ኣየናይ ማዕጾ፣ እንታይ ክትክደን፣ ንመን ክትደሊ…',checked:'✓ ተረጋጊጹ',st_waiting:'ይጽበ',st_hired:'ተቖጺሩ',st_no:'ሎሚ ኣይኮነን',st_withdrawn:'ተሳሒቡ',st_closed:'ተዓጽዩ — መልሲ የለን',w1t:'ናይ ብሓቂ ስራሕቲ፣ ጥቓኻ',w1b:'ዝኽፈል ስራሕ፣ መዓልቲ ብመዓልቲ። ኣብዚ ዘሎ ዋላ ሓደ ፈተነ፣ ቃለ-መጠይቕ ወይ ብዘይ ክፍሊት ኣይኮነን።',w2t:'CV የለን። ሰነድ የለን።',w2b:'ብሓደ ምትንካፍ ኣመልክት። ኣብ ውሽጢ 24 ሰዓታት መልሲ ትረክብ — ማንም እንተ ዘይመለሰ፣ ንሕና ንዓጽዎ እሞ ናብ ካልእ ክትከይድ ትኽእል።',w3t:'ገንዘብ ድሮ ተቐሚጡ ኣሎ',w3b:'ትካል ቅድሚ ስራሑ ምርኣዩ ምሉእ ደሞዝ ከቐምጥ ኣለዎ። ገንዘብ እንተ ዘየለ፣ ስራሕ ፈጺምካ ኣይትርእን።',w4t:'ምጻእ፣ ተንክፍ፣ ተኸፈል',w4b:'ምስ በጻሕካን ምስ ወዳእካን ተንክፍ። እዚ ናይ ስራሕካ መዝገብ እዩ፣ ንሱ ድማ ደሞዝካ የፍትሕ።',sk_Cleaning:'ጽሬት',sk_Kitchen:'ክሽነ',sk_Warehouse:'መኽዘን',sk_Removals:'ምግዓዝ',sk_Gardening:'ጀርዲን',sk_Retail:'ድኳን',sk_Labouring:'ጉልበታዊ ስራሕ',sk_Events:'ኣጋጣሚታት',sk_Care:'ክንክን',sk_Driving:'ምዝዋር',sk_Security:'ጸጥታ',sk_Painting:'ቀለም'}
+};
+
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v1.1';
-const BUILD_FULL='v1.1 · 7 Aug 2026 · photos of the workplace';
+const BUILD='v1.2';
+const BUILD_FULL='v1.2 · 7 Aug 2026 · 7 languages, RTL Arabic';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -346,8 +424,8 @@ function isAdmin(){return me&&ADMINS.includes((me.email||'').toLowerCase())}
 function buildNav(){
   const nav=document.getElementById('nav');
   const items=myProfile.role==='employer'
-    ?[['v-post','➕','Post'],['v-listings','📋','Listings'],['v-account','⚙️','Account']]
-    :[['v-jobs','💼','Jobs'],['v-mine','📋','Mine'],['v-account','⚙️','Account']];
+    ?[['v-post','➕','Post'],['v-listings','📋','Listings'],['v-account','⚙️',t('nav_account')]]
+    :[['v-jobs','💼',t('nav_jobs')],['v-mine','📋',t('nav_mine')],['v-account','⚙️',t('nav_account')]];
   if(isAdmin())items.splice(items.length-1,0,['v-admin','🛡️','Review']);
   nav.innerHTML=items.map(i=>`<div data-v="${i[0]}" onclick="navTo('${i[0]}')"><span>${i[1]}</span>${i[2]}</div>`).join('');
   nav.classList.remove('hidden');
@@ -369,11 +447,11 @@ function navTo(v){
 // ---- FIRST RUN TOUR ---------------------------------------------------
 // Short, plain, and skippable. No jargon, no scrolling, one idea a screen.
 const TOURS={
-  worker:[
-    ['💼','Real shifts, near you','Paid work for one day at a time. Nothing here is a trial, an interview, or an unpaid favour.'],
-    ['⚡','No CV. No documents.','Tap once to apply. You get an answer within 24 hours — and if nobody answers, we close it so you can go elsewhere.'],
-    ['🔒','The money is already there','A business has to put the full wage aside before their job can appear. If the money isn\'t there, you never see the job.'],
-    ['📍','Turn up, tap, get paid','Tap when you arrive and when you finish. That\'s your record of the work, and it\'s what releases your pay.']
+  worker:()=>[
+    ['💼',t('w1t'),t('w1b')],
+    ['⚡',t('w2t'),t('w2b')],
+    ['🔒',t('w3t'),t('w3b')],
+    ['📍',t('w4t'),t('w4b')]
   ],
   employer:[
     ['➕','Post a shift in a minute','Say what the job is, when, and what it pays. London Living Wage is the floor.'],
@@ -386,7 +464,7 @@ let tourStep=0, tourList=[];
 const tourKey=()=>'sc_tour_'+(myProfile?myProfile.role:'x');
 function maybeTour(){
   try{ if(localStorage.getItem(tourKey()))return false; }catch(e){ return false; }
-  tourList=TOURS[myProfile.role]||TOURS.worker;
+  tourList=(typeof TOURS[myProfile.role]==='function')?TOURS[myProfile.role]():(TOURS[myProfile.role]||TOURS.worker());
   tourStep=0;paintTour();show('v-tour');
   return true;
 }
@@ -395,7 +473,7 @@ function paintTour(){
   document.getElementById('tour-icon').textContent=icon;
   document.getElementById('tour-title').textContent=title;
   document.getElementById('tour-body').textContent=body;
-  document.getElementById('tour-next').textContent=tourStep===tourList.length-1?'Start using it':'Next';
+  document.getElementById('tour-next').textContent=tourStep===tourList.length-1?t('start'):t('next');
   // Class, not an inline colour — otherwise the employer theme can't
   // recolour it and the dots stay green on the blue side.
   document.getElementById('tour-dots').innerHTML=tourList.map((_,i)=>
@@ -406,7 +484,7 @@ function tourNext(){
   tourFinish();
 }
 function replayTour(){
-  tourList=TOURS[myProfile.role]||TOURS.worker;
+  tourList=(typeof TOURS[myProfile.role]==='function')?TOURS[myProfile.role]():(TOURS[myProfile.role]||TOURS.worker());
   tourStep=0;paintTour();show('v-tour');
 }
 function tourFinish(){
@@ -470,9 +548,9 @@ function directionsLinks(dest){
   const d=encodeURIComponent(dest);
   return `<div class="row" style="gap:8px;margin-top:8px">
     <a class="btn small ghost" style="text-decoration:none;text-align:center" target="_blank" rel="noopener"
-       href="https://citymapper.com/directions?endcoord=&endname=${d}&endaddress=${d}">🚇 Directions</a>
+       href="https://citymapper.com/directions?endcoord=&endname=${d}&endaddress=${d}">${t('directions')}</a>
     <a class="btn small ghost" style="text-decoration:none;text-align:center" target="_blank" rel="noopener"
-       href="https://www.google.com/maps/dir/?api=1&destination=${d}">🗺️ Map</a>
+       href="https://www.google.com/maps/dir/?api=1&destination=${d}">${t('map')}</a>
   </div>`;
 }
 
@@ -702,6 +780,9 @@ async function afterAuth(){
   document.getElementById('acc-name').textContent=p.first_name||p.business_name||'You';
   document.getElementById('acc-meta').textContent=`${p.role} · ${me.email}`;
   document.getElementById('ver-line').textContent=BUILD_FULL;
+  const ls=document.getElementById('lang-select');
+  if(ls&&!ls.options.length)ls.innerHTML=Object.entries(LANGS).map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
+  if(ls)ls.value=LANG;
   // Whole business side goes dark blue, so an employer never feels like
   // they're using the worker app with different words in it.
   document.body.classList.toggle('emp',p.role==='employer');
@@ -728,7 +809,7 @@ async function loadJobs(){
     .eq('status','live').or(`job_date.gte.${today},job_date.is.null`)
     .order('job_date',{ascending:true,nullsFirst:false});
   if(error){el.innerHTML='<div class="card"><b>Couldn\'t load jobs.</b><p class="sub" style="margin-top:4px">'+(navigator.onLine?'Something went wrong at our end. Pull down to try again.':'You\'re offline — check your signal.')+'</p></div>';return}
-  if(!jobs.length){el.innerHTML='<div class="card"><b>No live jobs yet.</b><p class="sub" style="margin-top:4px">This is a brand-new beta — jobs appear here the moment an employer posts one.</p></div>';return}
+  if(!jobs.length){el.innerHTML='<div class="card"><b>'+t('no_jobs_t')+'</b><p class="sub" style="margin-top:4px">'+t('no_jobs_b')+'</p></div>';return}
   // Read the STATUS of my applications, not just which jobs I applied to —
   // otherwise a hired worker still sees "Applied", which is the most
   // confusing possible moment to get it wrong.
@@ -738,19 +819,19 @@ async function loadJobs(){
     const st=myApp.get(j.id);
     const total=(Number(j.pay_per_hour)*Number(j.hours)).toFixed(2);
     let action;
-    if(st==='accepted')      action='<span class="tag g">🎉 You got this one — see Mine</span>';
-    else if(st==='declined') action='<span class="tag r">Not this time</span>';
-    else if(st)              action='<span class="tag a">✓ Applied — answer within 24 hrs</span>';
-    else                     action=`<button class="btn small" id="ap-${j.id}" onclick="applyJob(${j.id})">⚡ One-tap apply</button>`;
+    if(st==='accepted')      action='<span class="tag g">'+t('got_one')+'</span>';
+    else if(st==='declined') action='<span class="tag r">'+t('not_time')+'</span>';
+    else if(st)              action='<span class="tag a">'+t('applied')+'</span>';
+    else                     action=`<button class="btn small" id="ap-${j.id}" onclick="applyJob(${j.id})">${t('apply')}</button>`;
     const pic=photoUrl(j.photo_path);
     return `
     <div class="card">
       ${pic?`<img src="${pic}" alt="The place you'd be working" loading="lazy"
         style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px;background:var(--line)">`:''}
       <div class="row between"><b style="font-size:15px">${esc(j.title)}</b><span class="pay">£${Number(j.pay_per_hour).toFixed(2)}/hr</span></div>
-      <p class="sub" style="margin-top:3px">${esc(j.profiles?.business_name||j.profiles?.first_name||'Employer')}${j.profiles?.verified?' <span class="tag g" style="margin-left:4px">✓ CHECKED</span>':''} · ${esc(j.area||'')} · ${esc(j.when_text)}</p>
+      <p class="sub" style="margin-top:3px">${esc(j.profiles?.business_name||j.profiles?.first_name||'Employer')}${j.profiles?.verified?' <span class="tag g" style="margin-left:4px">'+t('checked')+'</span>':''} · ${esc(j.area||'')} · ${esc(j.when_text)}</p>
       ${j.profiles?.business_address?`<p class="sub">📍 ${esc(j.profiles.business_address)}</p>`:''}
-      <p style="margin-top:6px;font-size:13.5px"><b>£${total} for the day</b> <span class="sub">(${j.hours} hrs)</span></p>
+      <p style="margin-top:6px;font-size:13.5px"><b>£${total} ${t('for_day')}</b> <span class="sub">(${j.hours} ${t('hrs')})</span></p>
       <p class="sub" style="margin-top:6px">${esc(j.description||'')}</p>
       <div style="margin-top:8px"><span class="tag g">🔒 PAY GUARANTEED (BETA)</span>${j.same_day_pay?'<span class="tag g">SAME-DAY PAY</span>':''}${j.no_experience?'<span class="tag b">NO EXPERIENCE</span>':''}</div>
       <div style="margin-top:10px">${action}</div>
@@ -760,13 +841,13 @@ async function applyJob(jobId){
   // Lock the button immediately — a slow connection used to let someone
   // tap three times and get three failures back.
   const btn=document.getElementById('ap-'+jobId);
-  if(btn){if(btn.disabled)return;btn.disabled=true;btn.textContent='Sending…';}
+  if(btn){if(btn.disabled)return;btn.disabled=true;btn.textContent=t('sending');}
   const {error}=await db.from('applications').insert({job_id:jobId,worker_id:me.id});
   if(error){
-    if(btn){btn.disabled=false;btn.textContent='⚡ One-tap apply';}
+    if(btn){btn.disabled=false;btn.textContent=t('apply');}
     toast(error.message.includes('duplicate')?'Already applied ✓':error.message);return;
   }
-  toast('⚡ Applied! The employer has 24 hrs to answer.');
+  toast(t('applied'));
   loadJobs();
 }
 async function loadMine(){
@@ -785,15 +866,15 @@ async function loadMine(){
     <div class="card"${got?' style="border:1.5px solid var(--green)"':''}>
       <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${got?'g':a.status==='declined'?'r':'a'}">${words(a.status)}</span></div>
       <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · £${Number(a.jobs?.pay_per_hour||0).toFixed(2)}/hr · ${esc(a.jobs?.area||'')}</p>
-      ${got?`<p style="margin-top:8px;font-size:13.5px"><b>🎉 You've got it.</b> Turn up ${esc(a.jobs?.when_text||'on the day')} at ${esc(a.jobs?.area||'the address given')}. You'll be paid when the shift ends.</p>`:''}
+      ${got?`<p style="margin-top:8px;font-size:13.5px"><b>${t('youve_got')}</b> ${esc(a.jobs?.when_text||'')} — ${esc(a.jobs?.area||'')}. ${t('be_paid')}</p>`:''}
       ${got?directionsLinks(a.jobs?.area||''):''}
       ${got?shiftControls(a):''}
-      ${got?`<div style="height:8px"></div><button class="btn small ghost" onclick="openChat(${a.id},'${jsq(a.jobs?.title)}','the employer')">💬 Message the employer</button>`:''}
-      ${a.status==='applied'?`<p class="sub" style="margin-top:6px">Waiting on the employer — they have 24 hrs to answer.</p>
-        <div style="height:8px"></div><button class="btn small ghost" onclick="withdraw(${a.id})">Withdraw this application</button>`:''}
+      ${got?`<div style="height:8px"></div><button class="btn small ghost" onclick="openChat(${a.id},'${jsq(a.jobs?.title)}','')">${t('msg_emp')}</button>`:''}
+      ${a.status==='applied'?`<p class="sub" style="margin-top:6px">${t('waiting_emp')}</p>
+        <div style="height:8px"></div><button class="btn small ghost" onclick="withdraw(${a.id})">${t('withdraw')}</button>`:''}
       ${a.status==='withdrawn'?'<p class="sub" style="margin-top:6px">You withdrew this one.</p>':''}
-      ${a.status==='declined'?'<p class="sub" style="margin-top:6px">Not this one. Keep going — new shifts land daily.</p>':''}
-      ${a.status==='auto_rematched'?'<p class="sub" style="margin-top:6px">No answer within 24 hrs, so we closed it for you. You\'re free to take other work.</p>':''}
+      ${a.status==='declined'?'<p class="sub" style="margin-top:6px">'+t('not_this')+'</p>':''}
+      ${a.status==='auto_rematched'?'<p class="sub" style="margin-top:6px">'+t('auto_closed')+'</p>':''}
     </div>`}).join('');
 }
 
@@ -848,7 +929,7 @@ function renderProfileCard(p){
   document.getElementById('pf-nfa').checked=!!p.no_fixed_address;
   pickedSkills=new Set(p.skills||[]);
   const wrap=document.getElementById('pf-skills');
-  wrap.innerHTML=SKILLS.map(s=>`<div data-s="${s}" class="${pickedSkills.has(s)?'on':''}" onclick="toggleSkill('${s}')" style="font-size:13px;padding:10px 6px">${s}</div>`).join('');
+  wrap.innerHTML=SKILLS.map(s=>`<div data-s="${s}" class="${pickedSkills.has(s)?'on':''}" onclick="toggleSkill('${s}')" style="font-size:13px;padding:10px 6px">${t('sk_'+s)}</div>`).join('');
   const stats=document.getElementById('acc-stats');
   stats.textContent=`${p.shifts_completed||0} shift${(p.shifts_completed||0)===1?'':'s'} completed${p.rating?' · '+p.rating+'★':''}`;
 }
@@ -908,15 +989,15 @@ function shiftControls(a){
     const hrs=(mins/60).toFixed(1);
     const owed=(Number(a.jobs?.pay_per_hour||0)*(mins/60)).toFixed(2);
     return `<div class="card" style="box-shadow:none;background:var(--green-light);margin:10px 0 0;padding:10px 12px">
-      <b style="font-size:13.5px">✅ Shift finished — ${hrs} hrs</b>
-      <p class="sub" style="margin-top:2px">£${owed} earned. In the live version this is paid out now.</p>
+      <b style="font-size:13.5px">${t('shift_done')} — ${hrs} ${t('hrs')}</b>
+      <p class="sub" style="margin-top:2px">£${owed} ${t('earned')}</p>
       ${s.employer_rating?`<p class="sub" style="margin-top:6px">You rated this employer ${s.employer_rating}★</p>`:stars(a.id,'employer')}</div>`;
   }
   if(s&&s.checked_in_at){
-    return `<div style="margin-top:10px"><p class="sub" style="margin-bottom:6px">Checked in at ${fmtTime(s.checked_in_at)} — tap when you finish.</p>
-      <button class="btn small" onclick="checkOut(${a.id})">Shift finished</button></div>`;
+    return `<div style="margin-top:10px"><p class="sub" style="margin-bottom:6px">${t('checkin_done')} ${fmtTime(s.checked_in_at)} — ${t('tap_finish')}</p>
+      <button class="btn small" onclick="checkOut(${a.id})">${t('finish')}</button></div>`;
   }
-  return `<div style="margin-top:10px"><button class="btn small ghost" onclick="checkIn(${a.id})">📍 I've arrived — check in</button></div>`;
+  return `<div style="margin-top:10px"><button class="btn small ghost" onclick="checkIn(${a.id})">${t('checkin')}</button></div>`;
 }
 function fmtTime(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
 async function checkIn(appId){
@@ -1071,7 +1152,8 @@ const STATUS_WORDS={pending_review:'IN REVIEW',live:'LIVE',filled:'FILLED',
   unlisted:'UNLISTED',completed:'DONE',expired:'EXPIRED',
   applied:'WAITING',accepted:'HIRED',declined:'NOT THIS TIME',
   withdrawn:'WITHDRAWN',auto_rematched:'CLOSED — NO ANSWER'};
-const words=s=>STATUS_WORDS[s]||String(s||'').replace(/_/g,' ').toUpperCase();
+const TSTATUS={applied:'st_waiting',accepted:'st_hired',declined:'st_no',withdrawn:'st_withdrawn',auto_rematched:'st_closed'};
+const words=s=>TSTATUS[s]?t(TSTATUS[s]):(STATUS_WORDS[s]||String(s||'').replace(/_/g,' ').toUpperCase());
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // For dropping text safely inside an inline onclick="...'HERE'..."
@@ -1126,6 +1208,16 @@ async function sendMessage(){
 // never showing a placeholder.
 document.getElementById('ver-top').textContent=BUILD;
 wireConnection();
+// Paint the language pills and apply the saved language before anything else.
+(function(){
+  const row=document.getElementById('lang-row');
+  if(row)row.innerHTML=Object.entries(LANGS).map(([code,name])=>
+    `<button onclick="setLang('${code}')" style="width:auto;border:1.5px solid var(--line);background:var(--card);
+      border-radius:20px;padding:7px 13px;font-size:13px;font-weight:700;cursor:pointer;color:var(--ink)">${name}</button>`).join('');
+  document.documentElement.lang=LANG;
+  document.documentElement.dir=RTL.includes(LANG)?'rtl':'ltr';
+  applyStatic();
+})();
 
 // Restore the session before showing anything. Without this the sign-in
 // form flashes up for a moment on every open, which reads as "signed out"

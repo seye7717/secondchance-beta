@@ -217,6 +217,20 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
     <div id="admin-list"><div class="spinner">Loading…</div></div>
   </div>
 
+  <!-- FIRST RUN — four screens, shown once. Someone should understand this
+       app without anyone standing next to them explaining it. -->
+  <div id="v-tour" class="hidden">
+    <div class="card" style="text-align:center;padding:24px 18px">
+      <div id="tour-icon" style="font-size:46px;line-height:1">🌱</div>
+      <h2 id="tour-title" style="font-size:20px;margin:12px 0 6px">—</h2>
+      <p id="tour-body" class="sub" style="font-size:14.5px;line-height:1.5">—</p>
+      <div id="tour-dots" style="margin:18px 0 14px"></div>
+      <button class="btn" id="tour-next" onclick="tourNext()">Next</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" onclick="tourFinish()">Skip</button>
+    </div>
+  </div>
+
   <!-- ADMIN: new businesses waiting to be checked. Only Seye sees this. -->
   <div id="v-admin" class="hidden">
     <h2 style="font-size:17px;margin-bottom:4px">Businesses waiting on you</h2>
@@ -270,6 +284,8 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
       <p class="sub" id="acc-meta">—</p>
       <p class="sub" id="acc-stats" style="margin-top:6px"></p>
       <div style="height:14px"></div>
+      <button class="btn ghost" onclick="replayTour()">How this works</button>
+      <div style="height:8px"></div>
       <button class="btn ghost" onclick="signOut()">Sign out</button>
     </div>
     <!-- Version stamp: so you can tell on your phone whether the update
@@ -292,8 +308,8 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v0.9';
-const BUILD_FULL='v0.9 · 7 Aug 2026 · verification enforced in the database';
+const BUILD='v1.0';
+const BUILD_FULL='v1.0 · 7 Aug 2026 · first-run tutorial + directions to the job';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -340,6 +356,66 @@ function navTo(v){
   if(v==='v-account'&&myProfile)renderProfileCard(myProfile);
   if(v==='v-admin')loadAdmin();
   refreshBadges();
+}
+
+// ---- FIRST RUN TOUR ---------------------------------------------------
+// Short, plain, and skippable. No jargon, no scrolling, one idea a screen.
+const TOURS={
+  worker:[
+    ['💼','Real shifts, near you','Paid work for one day at a time. Nothing here is a trial, an interview, or an unpaid favour.'],
+    ['⚡','No CV. No documents.','Tap once to apply. You get an answer within 24 hours — and if nobody answers, we close it so you can go elsewhere.'],
+    ['🔒','The money is already there','A business has to put the full wage aside before their job can appear. If the money isn\'t there, you never see the job.'],
+    ['📍','Turn up, tap, get paid','Tap when you arrive and when you finish. That\'s your record of the work, and it\'s what releases your pay.']
+  ],
+  employer:[
+    ['➕','Post a shift in a minute','Say what the job is, when, and what it pays. London Living Wage is the floor.'],
+    ['🔒','You put the wage aside first','That\'s the whole reason people trust this. Your money is held, not spent, and comes back if nobody takes the shift.'],
+    ['👤','See who you\'re hiring','Area, what they can do, shifts completed and their rating from other businesses.'],
+    ['⏱️','Answer within 24 hours','People are arranging their week around your reply. We hold you to it — unanswered applications close themselves.']
+  ]
+};
+let tourStep=0, tourList=[];
+const tourKey=()=>'sc_tour_'+(myProfile?myProfile.role:'x');
+function maybeTour(){
+  try{ if(localStorage.getItem(tourKey()))return false; }catch(e){ return false; }
+  tourList=TOURS[myProfile.role]||TOURS.worker;
+  tourStep=0;paintTour();show('v-tour');
+  return true;
+}
+function paintTour(){
+  const [icon,title,body]=tourList[tourStep];
+  document.getElementById('tour-icon').textContent=icon;
+  document.getElementById('tour-title').textContent=title;
+  document.getElementById('tour-body').textContent=body;
+  document.getElementById('tour-next').textContent=tourStep===tourList.length-1?'Start using it':'Next';
+  document.getElementById('tour-dots').innerHTML=tourList.map((_,i)=>
+    `<span style="display:inline-block;width:8px;height:8px;border-radius:4px;margin:0 3px;background:${i===tourStep?'var(--green)':'var(--line)'}"></span>`).join('');
+}
+function tourNext(){
+  if(tourStep<tourList.length-1){tourStep++;paintTour();return}
+  tourFinish();
+}
+function replayTour(){
+  tourList=TOURS[myProfile.role]||TOURS.worker;
+  tourStep=0;paintTour();show('v-tour');
+}
+function tourFinish(){
+  try{localStorage.setItem(tourKey(),'1')}catch(e){}
+  navTo(myProfile.role==='employer'?'v-listings':'v-jobs');
+}
+
+// ---- DIRECTIONS -------------------------------------------------------
+// Knowing the address is not the same as knowing how to get there with no
+// data and no money. Citymapper first, because this is London.
+function directionsLinks(dest){
+  if(!dest)return '';
+  const d=encodeURIComponent(dest);
+  return `<div class="row" style="gap:8px;margin-top:8px">
+    <a class="btn small ghost" style="text-decoration:none;text-align:center" target="_blank" rel="noopener"
+       href="https://citymapper.com/directions?endcoord=&endname=${d}&endaddress=${d}">🚇 Directions</a>
+    <a class="btn small ghost" style="text-decoration:none;text-align:center" target="_blank" rel="noopener"
+       href="https://www.google.com/maps/dir/?api=1&destination=${d}">🗺️ Map</a>
+  </div>`;
 }
 
 // ---- ADMIN REVIEW QUEUE ----------------------------------------------
@@ -580,6 +656,8 @@ async function afterAuth(){
     if(fresh){myProfile=fresh;renderProfileCard(fresh)}
   }
   buildNav();
+  // Show the four-screen tour once, then never again.
+  if(maybeTour())return;
   navTo(p.role==='employer'?'v-listings':'v-jobs');
 }
 
@@ -647,6 +725,7 @@ async function loadMine(){
       <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${got?'g':a.status==='declined'?'r':'a'}">${words(a.status)}</span></div>
       <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · £${Number(a.jobs?.pay_per_hour||0).toFixed(2)}/hr · ${esc(a.jobs?.area||'')}</p>
       ${got?`<p style="margin-top:8px;font-size:13.5px"><b>🎉 You've got it.</b> Turn up ${esc(a.jobs?.when_text||'on the day')} at ${esc(a.jobs?.area||'the address given')}. You'll be paid when the shift ends.</p>`:''}
+      ${got?directionsLinks(a.jobs?.area||''):''}
       ${got?shiftControls(a):''}
       ${got?`<div style="height:8px"></div><button class="btn small ghost" onclick="openChat(${a.id},'${jsq(a.jobs?.title)}','the employer')">💬 Message the employer</button>`:''}
       ${a.status==='applied'?`<p class="sub" style="margin-top:6px">Waiting on the employer — they have 24 hrs to answer.</p>

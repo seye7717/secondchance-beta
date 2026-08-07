@@ -87,6 +87,7 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 .role-pick div.on{border-color:var(--green);background:var(--green-light)}
 .role-pick div em{display:block;font-style:normal;font-size:26px;margin-bottom:6px}
 .spinner{text-align:center;padding:30px;color:var(--ink-soft);font-size:13px}
+
 /* Full-screen tour. First impression should not be a small card floating
    over a dead background. */
 #v-tour{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:center;
@@ -126,10 +127,81 @@ body.emp #v-tour .btn{color:var(--blue-dark)}
 .stat span{font-size:10.5px;letter-spacing:.3px;opacity:.85;text-transform:uppercase}
 .freepill{display:inline-block;margin-top:10px;background:var(--amber);color:#3a2a05;font-size:11.5px;
   font-weight:800;border-radius:9px;padding:4px 10px}
+
+/* ===== Ported from the original demo (v1.0) ===== */
+:root{--purple:#7c5cbf;--amber-dark:#d9861e}
+.info{display:inline-flex;width:19px;height:19px;border-radius:50%;background:var(--line);color:var(--ink-soft);font-size:11.5px;font-weight:800;align-items:center;justify-content:center;cursor:pointer;margin-left:6px;vertical-align:middle;flex-shrink:0}
+.sheet-wrap{position:fixed;inset:0;background:rgba(10,20,15,.45);z-index:300;display:none;align-items:flex-end;justify-content:center}
+.sheet-wrap.open{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:520px;border-radius:26px 26px 0 0;padding:10px 18px calc(env(safe-area-inset-bottom,0px) + 28px);max-height:78%;overflow-y:auto;animation:sheetUp .28s ease}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.grabber{width:44px;height:5px;border-radius:3px;background:var(--line);margin:6px auto 14px}
+.mile{display:flex;gap:12px;margin-bottom:2px}
+.mile .rail{display:flex;flex-direction:column;align-items:center}
+.mile .knob{width:26px;height:26px;border-radius:50%;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0}
+.mile.done .knob{background:var(--green);color:#fff}
+.mile .stem{width:3px;flex:1;background:var(--line);min-height:22px}
+.mile.done .stem{background:var(--green)}
+.mile .mtxt{padding-bottom:16px}
+.mile .mtxt b{font-size:13.5px}
+.mile .mtxt p{font-size:12px;color:var(--ink-soft)}
+body.emp .mile.done .knob{background:var(--blue)}
+body.emp .mile.done .stem{background:var(--blue)}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;padding:13px 0;gap:10px}
+.switch{width:48px;height:28px;border-radius:20px;background:var(--line);position:relative;cursor:pointer;transition:.2s;flex-shrink:0}
+.switch::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);transition:.2s}
+.switch.on{background:var(--green)}
+.switch.on::after{left:23px}
+body.emp .switch.on{background:var(--blue)}
+.top-back{display:flex;align-items:center;gap:8px;padding:2px 0 10px;font-weight:700;font-size:14px;color:var(--green);cursor:pointer;width:auto;background:none;border:none}
+body.emp .top-back{color:var(--blue)}
+/* Wallet */
+.wallet-hero{background:linear-gradient(140deg,#123b2c,var(--green));border-radius:20px;color:#fff;padding:20px;margin-bottom:12px}
+.wallet-hero .bal{font-size:34px;font-weight:800;margin:6px 0 2px}
+.wallet-actions{display:flex;gap:10px;margin-top:16px}
+.wallet-actions .wbtn{flex:1;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;padding:10px 4px;border-radius:12px;font-size:12px;font-weight:700;cursor:pointer;text-align:center}
+.txn{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;gap:10px}
+.txn:last-child{border:none}
+.txn .amt{font-weight:800;color:var(--green);white-space:nowrap}
+.pot{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.pot:last-child{border:none}
+.pot .em{width:42px;height:42px;border-radius:12px;background:var(--green-light);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.progress{height:8px;background:var(--line);border-radius:6px;overflow:hidden}
+.progress>div{height:100%;background:var(--green);border-radius:6px;transition:width .5s ease}
+/* Supporters (orange, exactly the demo's feel) */
+.don-hero{background:linear-gradient(140deg,var(--amber-dark),var(--amber));border-radius:20px;color:#fff;padding:22px;margin-bottom:14px;text-align:center}
+.don-amts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}
+.don-amt{padding:13px 4px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800;font-size:15px;text-align:center;cursor:pointer;color:var(--ink)}
+.don-amt.on{border-color:var(--amber);background:var(--amber-light);color:var(--amber-dark)}
+.impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.impact{background:var(--card);border-radius:14px;box-shadow:0 3px 14px rgba(20,40,30,.07);padding:14px;text-align:center}
+.impact b{font-size:22px;color:var(--amber-dark);display:block}
+.impact span{font-size:11px;color:var(--ink-soft);font-weight:600}
+.helping{font-size:26px;letter-spacing:2px;line-height:1.3}
+/* Splash overlay with quote */
+#splash{position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#fff;background:linear-gradient(160deg,var(--green-dark) 0%,var(--green) 55%,#2c7a5c 100%);transition:opacity .6s ease;padding:40px 30px}
+#splash.gone{opacity:0;pointer-events:none}
+.logo-mark{width:86px;height:86px;border-radius:26px;background:rgba(255,255,255,.12);display:flex;align-items:center;justify-content:center;font-size:44px;margin:0 auto 18px;border:1.5px solid rgba(255,255,255,.25)}
+#splash h1{font-size:30px;margin-bottom:6px}
+#splash-quote{font-size:14.5px;opacity:.9;line-height:1.55;max-width:300px;margin-top:14px}
+/* Ava tab */
+.nav div.ava-tab{color:var(--purple)}
+.nav div.ava-tab .nem{font-size:22px}
+/* Dark mode */
+body.dark{--bg:#141816;--card:#1e2622;--ink:#e8ede9;--ink-soft:#9aa59e;--line:#33403a;
+  --green-light:#1d3a2e;--amber-light:#3a2f18;--blue-light:#1c2f42}
+body.dark .beta-bar{background:#000}
+body.dark .don-amt{background:var(--card)}
+body.dark #toast{background:#2c3630}
+
 </style>
 </head>
 <body>
 <div class="wrap">
+<div id="splash"><div class="logo-mark">🌱</div><h1>Second Chance</h1>
+  <div style="opacity:.85;font-size:14px">Real jobs. Real pay. A real way back.</div>
+  <div id="splash-quote"></div></div>
+<div class="sheet-wrap" id="sheet-wrap" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet-body"></div></div>
 <!-- Version sits right next to the padlock so it's visible on every screen,
      signed in or not. Quickest way to tell on your phone whether an update
      landed or whether iOS is serving a cached copy. -->
@@ -173,6 +245,8 @@ body.emp #v-tour .btn{color:var(--blue-dark)}
       <div style="height:12px"></div>
       <p class="sub" style="text-align:center"><span id="have-acc">Already have an account?</span>
         <a href="#" id="link-signin" onclick="showSignin();return false" style="color:var(--green);font-weight:700">Sign in</a></p>
+      <div style="height:8px"></div>
+      <p class="sub" style="text-align:center"><a href="#" onclick="openSupport('v-auth');return false" style="color:var(--amber-dark);font-weight:700">I'm here to support &amp; donate ❤️</a></p>
     </div>
   </div>
 
@@ -238,7 +312,7 @@ body.emp #v-tour .btn{color:var(--blue-dark)}
       <span class="freepill" id="dash-free"></span>
     </div>
     <div class="card" style="background:var(--green-light);box-shadow:none;padding:10px 14px">
-      <b style="font-size:12.5px" id="banner-line">⚡ Pay guaranteed by design · answered within 24 hrs</b>
+      <b style="font-size:12.5px"><span id="banner-line">⚡ Pay guaranteed by design · answered within 24 hrs</span><span class="info" onclick="info('escrow')">?</span></b>
     </div>
     <div id="jobs-list"><div class="spinner">Loading real jobs…</div></div>
   </div>
@@ -253,7 +327,7 @@ body.emp #v-tour .btn{color:var(--blue-dark)}
   <div id="v-post" class="hidden">
     <div class="card">
       <h2 style="font-size:17px">Post a job</h2>
-      <p class="sub" style="margin-top:4px">Free. In the live version, wages are deposited here — in beta this is simulated.</p>
+      <p class="sub" style="margin-top:4px">Free. In the live version, wages are deposited here — in beta this is simulated. <span class="info" onclick="info('deposit')">?</span></p>
       <label>Job title</label><input id="p-title" placeholder="e.g. Kitchen Porter">
       <label>Pay per hour (£) — London Living Wage minimum</label><input id="p-pay" type="number" step="0.10" value="13.20">
       <label>Hours</label><input id="p-hours" type="number" step="0.5" value="6">
@@ -319,6 +393,72 @@ body.emp #v-tour .btn{color:var(--blue-dark)}
     <button class="btn ghost" id="tour-skip" onclick="tourFinish()">Skip</button>
   </div>
 
+  <!-- WALLET -->
+  <div id="v-wallet" class="hidden">
+    <div class="wallet-hero">
+      <div style="font-size:12px;opacity:.8">AVAILABLE BALANCE</div>
+      <div class="bal" id="wal-bal">£0.00</div>
+      <div style="font-size:12px;opacity:.85">⚡ Same-day pay <span class="info" style="background:rgba(255,255,255,.25);color:#fff" onclick="info('samedaypay')">?</span></div>
+      <div class="wallet-actions">
+        <div class="wbtn" onclick="cashOut()">⚡ Cash out</div>
+        <div class="wbtn" onclick="openSavings()">🏦 Save</div>
+        <div class="wbtn" onclick="openPlan()">⚙️ Plan</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row between"><b style="font-size:14px">Savings pot <span class="info" onclick="info('pots')">?</span></b><span class="tag g">Your money, any time</span></div>
+      <div id="pot-area"></div>
+    </div>
+    <div class="card">
+      <b style="font-size:14px">Recent activity</b>
+      <div id="txns" style="margin-top:6px"></div>
+    </div>
+  </div>
+
+  <!-- SUPPORTERS -->
+  <div id="v-support" class="hidden">
+    <button class="top-back" onclick="leaveSupport()">‹ Back</button>
+    <h2 style="font-size:20px;margin-bottom:4px">Supporters</h2>
+    <p class="sub" style="margin-bottom:14px">Donations sponsor memberships for people who can't pay. <b>100% goes to members</b> — our running costs are covered by subscriptions, never by your giving.</p>
+    <div class="don-hero">
+      <div style="font-size:13px;opacity:.9">FOUNDING SUPPORTERS FUND</div>
+      <div style="font-size:32px;font-weight:800;margin:4px 0">£0</div>
+      <div style="font-size:12.5px;opacity:.9">Goal: <b>100 sponsored memberships</b> before launch day</div>
+    </div>
+    <div class="impact-grid">
+      <div class="impact"><b>100</b><span>MEMBERSHIPS — OUR LAUNCH GOAL</span></div>
+      <div class="impact"><b>£15</b><span>= ONE PERSON'S FULL MONTH</span></div>
+    </div>
+    <div class="card">
+      <b style="font-size:15px">Make a donation <span class="info" onclick="info('donate')">?</span></b>
+      <div class="don-amts">
+        <div class="don-amt" onclick="pickDon(this,5)">£5</div>
+        <div class="don-amt on" onclick="pickDon(this,15)">£15</div>
+        <div class="don-amt" onclick="pickDon(this,50)">£50</div>
+        <div class="don-amt" onclick="pickDon(this,100)">£100</div>
+      </div>
+      <div class="card center" style="background:var(--amber-light);box-shadow:none;margin-bottom:10px;text-align:center">
+        <div class="sub" style="font-weight:800;color:var(--amber-dark);font-size:11px;letter-spacing:.5px">YOU ARE HELPING</div>
+        <div class="helping" id="don-people">🧍</div>
+        <b id="don-impact-n" style="font-size:15px">1 person</b>
+        <p class="sub" id="don-impact-txt" style="margin-top:4px">£15 = one member's full monthly membership.</p>
+      </div>
+      <div class="toggle-row" style="padding-top:4px"><div><b style="font-size:13.5px">Make it monthly</b><div class="sub">Steady funding changes more lives</div></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="toggle-row" style="padding-top:0"><div><b style="font-size:13.5px">Add Gift Aid (UK)</b><div class="sub">+25% at no cost to you</div></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
+      <button class="btn" style="background:var(--amber);color:#3a2400" onclick="donate()">❤️ Donate <span id="don-btn-amt">£15</span></button>
+    </div>
+    <div class="card" style="background:var(--amber-light);box-shadow:none">
+      <b style="font-size:13.5px">📖 Real stories will live here</b>
+      <p class="sub" style="margin-top:4px">After launch, this space belongs to real members and their real words — shared only with their permission. We will never invent a story to move you. The need is moving enough.</p>
+    </div>
+  </div>
+
+  <!-- CV BUILDER -->
+  <div id="v-cv" class="hidden">
+    <button class="top-back" onclick="cvBack()">‹ Back</button>
+    <div id="cv-body"></div>
+  </div>
+
   <!-- ADMIN: new businesses waiting to be checked. Only Seye sees this. -->
   <div id="v-admin" class="hidden">
     <h2 style="font-size:17px;margin-bottom:4px">Businesses waiting on you</h2>
@@ -340,7 +480,7 @@ body.emp #v-tour .btn{color:var(--blue-dark)}
       <div id="pf-skills" class="role-pick" style="grid-template-columns:1fr 1fr 1fr;gap:8px"></div>
       <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:600">
         <input type="checkbox" id="pf-nfa" style="width:20px;height:20px;flex:0 0 20px">
-        <span id="nfa-text">I have no fixed address right now</span>
+        <span id="nfa-text">I have no fixed address right now</span><span class="info" onclick="event.preventDefault();info('nfa2')">?</span>
       </label>
       <p class="sub" style="margin-top:4px" id="nfa-sub">This is never shown to employers. It just means we won't ask you for one.</p>
       <div style="height:14px"></div>
@@ -374,7 +514,20 @@ body.emp #v-tour .btn{color:var(--blue-dark)}
       <div style="height:14px"></div>
       <label id="lbl-lang" style="display:block;margin-bottom:6px">Language</label>
       <select id="lang-select" onchange="setLang(this.value)" style="margin-bottom:12px"></select>
-      <button class="btn ghost" id="btn-how" onclick="replayTour()">How this works</button>
+      <div class="toggle-row"><div><b style="font-size:14px">🌙 Dark mode</b><div class="sub">Easier on the eyes and the battery</div></div><div class="switch" id="sw-dark" onclick="toggleDark()"></div></div>
+      <label style="display:block;margin-bottom:6px;margin-top:8px">Phone number (optional)</label>
+      <input id="set-phone" type="tel" inputmode="tel" placeholder="For employers to call about a shift">
+      <div class="toggle-row" style="padding-top:8px"><div><b style="font-size:14px">📞 Show my number to employers</b><div class="sub">Only ever on jobs you're hired for — never before</div></div><div class="switch" id="sw-phone" onclick="this.classList.toggle('on')"></div></div>
+      <button class="btn small" style="margin-bottom:14px" onclick="savePhone()">Save phone settings</button>
+      <div class="divider" style="height:1px;background:var(--line);margin:6px 0 14px"></div>
+      <button class="btn ghost" id="btn-cv" onclick="openCV()">📄 Build my CV</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="btn-how" onclick="replayTour()">🔁 Replay the tutorial</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="btn-deep" onclick="howItWorks()">💡 How Second Chance works</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" id="btn-portal" onclick="portalSheet()">🔀 Switch portal</button>
+      <div style="height:8px"></div>
       <div style="height:8px"></div>
       <button class="btn ghost" id="btn-signout" onclick="signOut()">Sign out</button>
     </div>
@@ -460,20 +613,20 @@ function applyStatic(){
 }
 // ---- The strings themselves. English is the source of truth. ----------
 const STRINGS={
-en:{"reset_first":"Type your email above first, then tap the reset link.","bad_email":"That doesn't look like an email address.","reset_sent":"\ud83d\udce7 Reset link sent to","reset_wait":"you can send another in {s}s","reset_again_in":"Send again in {s}s","reset_check_spam":"not there? Check your spam folder.","pw_short":"Passwords need at least 8 characters. Yours has {n}.","pw_saved":"\u2713 New password saved \u2014 you are signed in","np_title":"Choose a new password","np_sub":"You followed the reset link \u2014 now set the new one.","np_label":"New password","np_save":"Save password","earned_week":"earned this week","applications":"applications","rating":"rating","free_month":"\u2605 Free month \u00b7 {n} days left","area_unset":"Add your area in Account",tagline:'Real jobs. Real pay. A real way back.',join_title:'Join the beta',join_sub:'Two minutes. No documents, no CV, no life story.',here_to:'I am here to…',find_work:'Find work',hire_people:'Hire people',first_name:'First name (or business name)',email:'Email',password:'Password',create_acc:'Create account',have_acc:'Already have an account?',sign_in:'Sign in',wb_title:'Welcome back',wb_sub:'Just your email and password.',forgot:'Forgotten it?',reset_link:'Email me a reset link',no_acc:'No account yet?',create_one:'Create one',nav_jobs:'Jobs',nav_mine:'Mine',nav_account:'Account',banner:'⚡ Pay guaranteed by design · answered within 24 hrs',no_jobs_t:'No live jobs yet.',no_jobs_b:'This is a brand-new beta — jobs appear here the moment an employer posts one.',apply:'⚡ One-tap apply',sending:'Sending…',applied:'✓ Applied — answer within 24 hrs',got_one:'🎉 You got this one — see Mine',not_time:'Not this time',for_day:'for the day',hrs:'hrs',my_apps:'My applications',youve_got:"🎉 You've got it. Turn up",at:'at',be_paid:"You'll be paid when the shift ends.",waiting_emp:'Waiting on the employer — they have 24 hrs to answer.',not_this:'Not this one. Keep going — new shifts land daily.',auto_closed:"No answer within 24 hrs, so we closed it for you. You're free to take other work.",withdraw:'Withdraw this application',checkin:"📍 I've arrived — check in",checkin_done:'Checked in at',tap_finish:'tap when you finish.',finish:'Shift finished',shift_done:'✅ Shift finished',earned:'earned. In the live version this is paid out now.',msg_emp:'💬 Message the employer',directions:'🚇 Directions',map:'🗺️ Map',profile_t:'Your profile',profile_s:'Employers see this. The more you fill in, the easier it is for them to say yes.',area_l:'Area you can get to easily',cando:'What you can do',nfa:'I have no fixed address right now',nfa_s:"This is never shown to employers. It just means we won't ask you for one.",save_profile:'Save profile',how_works:'How this works',sign_out:'Sign out',language:'Language',offline:"📴 No signal — we'll keep your place. Nothing is lost.",next:'Next',skip:'Skip',start:'Start using it',send:'Send',back:'Back',chat_ph:'Ask anything — which door, what to wear, who to look for…',checked:'✓ CHECKED',st_waiting:'WAITING',st_hired:'HIRED',st_no:'NOT THIS TIME',st_withdrawn:'WITHDRAWN',st_closed:'CLOSED — NO ANSWER',w1t:'Real shifts, near you',w1b:'Paid work for one day at a time. Nothing here is a trial, an interview, or an unpaid favour.',w2t:'No CV. No documents.',w2b:'Tap once to apply. You get an answer within 24 hours — and if nobody answers, we close it so you can go elsewhere.',w3t:'The money is already there',w3b:"A business has to put the full wage aside before their job can appear. If the money isn't there, you never see the job.",w4t:'Turn up, tap, get paid',w4b:"Tap when you arrive and when you finish. That's your record of the work, and it's what releases your pay.",sk_Cleaning:'Cleaning',sk_Kitchen:'Kitchen',sk_Warehouse:'Warehouse',sk_Removals:'Removals',sk_Gardening:'Gardening',sk_Retail:'Retail',sk_Labouring:'Labouring',sk_Events:'Events',sk_Care:'Care',sk_Driving:'Driving',sk_Security:'Security',sk_Painting:'Painting'},
-bn:{"reset_first":"\u0986\u0997\u09c7 \u0989\u09aa\u09b0\u09c7 \u0986\u09aa\u09a8\u09be\u09b0 \u0987\u09ae\u09c7\u0987\u09b2 \u09b2\u09bf\u0996\u09c1\u09a8, \u09a4\u09be\u09b0\u09aa\u09b0 \u09b0\u09bf\u09b8\u09c7\u099f \u09b2\u09bf\u0982\u0995\u09c7 \u099f\u09cd\u09af\u09be\u09aa \u0995\u09b0\u09c1\u09a8\u0964","bad_email":"\u098f\u099f\u09bf \u0987\u09ae\u09c7\u0987\u09b2 \u09a0\u09bf\u0995\u09be\u09a8\u09be\u09b0 \u09ae\u09a4\u09cb \u09a6\u09c7\u0996\u09be\u099a\u09cd\u099b\u09c7 \u09a8\u09be\u0964","reset_sent":"\ud83d\udce7 \u09b0\u09bf\u09b8\u09c7\u099f \u09b2\u09bf\u0982\u0995 \u09aa\u09be\u09a0\u09be\u09a8\u09cb \u09b9\u09af\u09bc\u09c7\u099b\u09c7","reset_wait":"{s} \u09b8\u09c7\u0995\u09c7\u09a8\u09cd\u09a1 \u09aa\u09b0\u09c7 \u0986\u09ac\u09be\u09b0 \u09aa\u09be\u09a0\u09be\u09a4\u09c7 \u09aa\u09be\u09b0\u09ac\u09c7\u09a8","reset_again_in":"{s} \u09b8\u09c7\u0995\u09c7\u09a8\u09cd\u09a1 \u09aa\u09b0\u09c7 \u0986\u09ac\u09be\u09b0 \u09aa\u09be\u09a0\u09be\u09a8","reset_check_spam":"\u09aa\u09be\u09a8\u09a8\u09bf? \u09b8\u09cd\u09aa\u09cd\u09af\u09be\u09ae \u09ab\u09cb\u09b2\u09cd\u09a1\u09be\u09b0 \u09a6\u09c7\u0996\u09c1\u09a8\u0964","pw_short":"\u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1\u09c7 \u0995\u09ae\u09aa\u0995\u09cd\u09b7\u09c7 \u09ee \u0985\u0995\u09cd\u09b7\u09b0 \u09b2\u09be\u0997\u09ac\u09c7\u0964 \u0986\u09aa\u09a8\u09be\u09b0\u099f\u09bf\u09a4\u09c7 {n}\u099f\u09bf\u0964","pw_saved":"\u2713 \u09a8\u09a4\u09c1\u09a8 \u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09bf\u09a4 \u2014 \u0986\u09aa\u09a8\u09bf \u09b8\u09be\u0987\u09a8 \u0987\u09a8 \u09b9\u09af\u09bc\u09c7\u099b\u09c7\u09a8","np_title":"\u09a8\u09a4\u09c1\u09a8 \u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u09a6\u09bf\u09a8","np_sub":"\u0986\u09aa\u09a8\u09bf \u09b0\u09bf\u09b8\u09c7\u099f \u09b2\u09bf\u0982\u0995 \u0996\u09c1\u09b2\u09c7\u099b\u09c7\u09a8 \u2014 \u098f\u0996\u09a8 \u09a8\u09a4\u09c1\u09a8\u099f\u09bf \u09a6\u09bf\u09a8\u0964","np_label":"\u09a8\u09a4\u09c1\u09a8 \u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1","np_save":"\u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09a3","earned_week":"\u098f\u0987 \u09b8\u09aa\u09cd\u09a4\u09be\u09b9\u09c7\u09b0 \u0986\u09af\u09bc","applications":"\u0986\u09ac\u09c7\u09a6\u09a8","rating":"\u09b0\u09c7\u099f\u09bf\u0982","free_month":"\u2605 \u09ab\u09cd\u09b0\u09bf \u09ae\u09be\u09b8 \u00b7 {n} \u09a6\u09bf\u09a8 \u09ac\u09be\u0995\u09bf","area_unset":"\u0985\u09cd\u09af\u09be\u0995\u09be\u0989\u09a8\u09cd\u099f\u09c7 \u0986\u09aa\u09a8\u09be\u09b0 \u098f\u09b2\u09be\u0995\u09be \u09a6\u09bf\u09a8",tagline:'সত্যিকারের কাজ। সত্যিকারের মজুরি। ফিরে আসার সত্যিকারের পথ।',join_title:'বেটায় যোগ দিন',join_sub:'দুই মিনিট। কোনো কাগজপত্র নেই, সিভি নেই, জীবনকাহিনি নেই।',here_to:'আমি এসেছি…',find_work:'কাজ খুঁজতে',hire_people:'লোক নিয়োগ দিতে',first_name:'নাম (বা ব্যবসার নাম)',email:'ইমেইল',password:'পাসওয়ার্ড',create_acc:'অ্যাকাউন্ট খুলুন',have_acc:'আগে থেকেই অ্যাকাউন্ট আছে?',sign_in:'সাইন ইন',wb_title:'আবার স্বাগতম',wb_sub:'শুধু আপনার ইমেইল আর পাসওয়ার্ড।',forgot:'ভুলে গেছেন?',reset_link:'রিসেট লিংক ইমেইল করুন',no_acc:'অ্যাকাউন্ট নেই?',create_one:'একটি খুলুন',nav_jobs:'কাজ',nav_mine:'আমার',nav_account:'অ্যাকাউন্ট',banner:'⚡ মজুরি আগে থেকেই জমা · ২৪ ঘণ্টার মধ্যে উত্তর',no_jobs_t:'এখনো কোনো কাজ নেই।',no_jobs_b:'এটি একদম নতুন বেটা — নিয়োগকর্তা কাজ দিলেই এখানে দেখা যাবে।',apply:'⚡ এক ট্যাপে আবেদন',sending:'পাঠানো হচ্ছে…',applied:'✓ আবেদন করা হয়েছে — ২৪ ঘণ্টার মধ্যে উত্তর',got_one:'🎉 কাজটি আপনি পেয়েছেন — "আমার" দেখুন',not_time:'এবার নয়',for_day:'পুরো দিনের জন্য',hrs:'ঘণ্টা',my_apps:'আমার আবেদনগুলো',youve_got:'🎉 কাজটি আপনার। যাবেন',at:'ঠিকানা',be_paid:'শিফট শেষ হলেই মজুরি পাবেন।',waiting_emp:'নিয়োগকর্তার উত্তরের অপেক্ষায় — তাদের হাতে ২৪ ঘণ্টা আছে।',not_this:'এটা হলো না। থামবেন না — প্রতিদিন নতুন কাজ আসে।',auto_closed:'২৪ ঘণ্টায় উত্তর আসেনি, তাই আমরা এটি বন্ধ করেছি। আপনি অন্য কাজ নিতে পারেন।',withdraw:'আবেদন তুলে নিন',checkin:'📍 পৌঁছেছি — চেক ইন',checkin_done:'চেক ইন হয়েছে',tap_finish:'শেষ হলে ট্যাপ করুন।',finish:'শিফট শেষ',shift_done:'✅ শিফট শেষ',earned:'আয় হয়েছে। চালু সংস্করণে এটি এখনই দেওয়া হবে।',msg_emp:'💬 নিয়োগকর্তাকে বার্তা দিন',directions:'🚇 পথনির্দেশ',map:'🗺️ মানচিত্র',profile_t:'আপনার প্রোফাইল',profile_s:'নিয়োগকর্তারা এটি দেখেন। যত বেশি পূরণ করবেন, হ্যাঁ বলা তত সহজ।',area_l:'যে এলাকায় সহজে যেতে পারেন',cando:'আপনি যা করতে পারেন',nfa:'এখন আমার কোনো স্থায়ী ঠিকানা নেই',nfa_s:'এটি নিয়োগকর্তাদের দেখানো হয় না। শুধু আমরা ঠিকানা চাইব না।',save_profile:'প্রোফাইল সংরক্ষণ',how_works:'এটি কীভাবে কাজ করে',sign_out:'সাইন আউট',language:'ভাষা',offline:'📴 নেটওয়ার্ক নেই — আপনার সব ঠিক আছে। কিছুই হারায়নি।',next:'পরবর্তী',skip:'এড়িয়ে যান',start:'শুরু করুন',send:'পাঠান',back:'ফিরে যান',chat_ph:'যা খুশি জিজ্ঞেস করুন — কোন দরজা, কী পরবেন, কাকে খুঁজবেন…',checked:'✓ যাচাইকৃত',st_waiting:'অপেক্ষমাণ',st_hired:'নিয়োগ হয়েছে',st_no:'এবার নয়',st_withdrawn:'তুলে নেওয়া',st_closed:'বন্ধ — উত্তর নেই',w1t:'আপনার কাছেই সত্যিকারের শিফট',w1b:'একদিনের মজুরির কাজ। এখানে কিছুই পরীক্ষা, ইন্টারভিউ বা বিনা পয়সার কাজ নয়।',w2t:'সিভি নেই। কাগজপত্র নেই।',w2b:'এক ট্যাপে আবেদন। ২৪ ঘণ্টার মধ্যে উত্তর — কেউ উত্তর না দিলে আমরা বন্ধ করে দিই, যাতে আপনি অন্য কোথাও যেতে পারেন।',w3t:'টাকা আগে থেকেই রাখা আছে',w3b:'কাজ দেখানোর আগেই ব্যবসাকে পুরো মজুরি জমা রাখতে হয়। টাকা না থাকলে কাজটি আপনি দেখবেনই না।',w4t:'আসুন, ট্যাপ করুন, মজুরি নিন',w4b:'পৌঁছে ও শেষ করে ট্যাপ করুন। এটিই আপনার কাজের প্রমাণ, আর এটিই মজুরি ছাড় করে।',sk_Cleaning:'পরিষ্কার',sk_Kitchen:'রান্নাঘর',sk_Warehouse:'গুদাম',sk_Removals:'মালপত্র সরানো',sk_Gardening:'বাগান',sk_Retail:'দোকান',sk_Labouring:'শ্রমিকের কাজ',sk_Events:'অনুষ্ঠান',sk_Care:'সেবা',sk_Driving:'গাড়ি চালানো',sk_Security:'নিরাপত্তা',sk_Painting:'রং করা'},
-ro:{"reset_first":"Scrie mai \u00eent\u00e2i emailul sus, apoi apas\u0103 linkul de resetare.","bad_email":"Nu pare o adres\u0103 de email.","reset_sent":"\ud83d\udce7 Link de resetare trimis la","reset_wait":"po\u021bi retrimite \u00een {s}s","reset_again_in":"Retrimite \u00een {s}s","reset_check_spam":"nu a venit? Verific\u0103 folderul spam.","pw_short":"Parola are nevoie de minim 8 caractere. A ta are {n}.","pw_saved":"\u2713 Parol\u0103 nou\u0103 salvat\u0103 \u2014 e\u0219ti conectat","np_title":"Alege o parol\u0103 nou\u0103","np_sub":"Ai urmat linkul de resetare \u2014 acum seteaz-o pe cea nou\u0103.","np_label":"Parol\u0103 nou\u0103","np_save":"Salveaz\u0103 parola","earned_week":"c\u00e2\u0219tigat s\u0103pt. asta","applications":"aplic\u0103ri","rating":"rating","free_month":"\u2605 Lun\u0103 gratuit\u0103 \u00b7 {n} zile r\u0103mase","area_unset":"Adaug\u0103 zona ta \u00een Cont",tagline:'Muncă adevărată. Bani adevărați. Un drum adevărat înapoi.',join_title:'Intră în beta',join_sub:'Două minute. Fără acte, fără CV, fără povestea vieții.',here_to:'Am venit să…',find_work:'Caut muncă',hire_people:'Angajez oameni',first_name:'Prenume (sau numele firmei)',email:'Email',password:'Parolă',create_acc:'Creează cont',have_acc:'Ai deja cont?',sign_in:'Intră în cont',wb_title:'Bine ai revenit',wb_sub:'Doar emailul și parola.',forgot:'Ai uitat-o?',reset_link:'Trimite-mi link de resetare',no_acc:'Nu ai cont?',create_one:'Creează unul',nav_jobs:'Joburi',nav_mine:'Ale mele',nav_account:'Cont',banner:'⚡ Plata garantată prin sistem · răspuns în 24 de ore',no_jobs_t:'Încă nu sunt joburi active.',no_jobs_b:'Beta abia a pornit — joburile apar aici imediat ce un angajator postează.',apply:'⚡ Aplică cu o atingere',sending:'Se trimite…',applied:'✓ Aplicat — răspuns în 24 de ore',got_one:'🎉 L-ai primit — vezi „Ale mele”',not_time:'Nu de data asta',for_day:'pe zi',hrs:'ore',my_apps:'Aplicările mele',youve_got:'🎉 E al tău. Prezintă-te',at:'la',be_paid:'Ești plătit când se termină tura.',waiting_emp:'Așteptăm angajatorul — are 24 de ore să răspundă.',not_this:'Nu a fost să fie. Mergi mai departe — apar ture noi zilnic.',auto_closed:'Niciun răspuns în 24 de ore, așa că am închis-o noi. Ești liber să iei altă muncă.',withdraw:'Retrage aplicarea',checkin:'📍 Am ajuns — check-in',checkin_done:'Check-in la',tap_finish:'atinge când termini.',finish:'Tura s-a terminat',shift_done:'✅ Tură încheiată',earned:'câștigați. În versiunea live banii se plătesc acum.',msg_emp:'💬 Scrie-i angajatorului',directions:'🚇 Indicații',map:'🗺️ Hartă',profile_t:'Profilul tău',profile_s:'Angajatorii văd asta. Cu cât completezi mai mult, cu atât spun „da” mai ușor.',area_l:'Zona în care ajungi ușor',cando:'Ce știi să faci',nfa:'Momentan nu am adresă stabilă',nfa_s:'Angajatorii nu văd asta niciodată. Înseamnă doar că nu îți cerem adresă.',save_profile:'Salvează profilul',how_works:'Cum funcționează',sign_out:'Ieși din cont',language:'Limba',offline:'📴 Fără semnal — îți păstrăm locul. Nu se pierde nimic.',next:'Înainte',skip:'Sari peste',start:'Începe',send:'Trimite',back:'Înapoi',chat_ph:'Întreabă orice — ce ușă, cum să te îmbraci, pe cine să cauți…',checked:'✓ VERIFICAT',st_waiting:'ÎN AȘTEPTARE',st_hired:'ANGAJAT',st_no:'NU DE DATA ASTA',st_withdrawn:'RETRAS',st_closed:'ÎNCHIS — FĂRĂ RĂSPUNS',w1t:'Ture adevărate, aproape de tine',w1b:'Muncă plătită, cu ziua. Nimic de aici nu e probă, interviu sau muncă neplătită.',w2t:'Fără CV. Fără acte.',w2b:'Aplici cu o atingere. Primești răspuns în 24 de ore — iar dacă nimeni nu răspunde, o închidem noi ca să poți merge în altă parte.',w3t:'Banii sunt deja puși deoparte',w3b:'Firma trebuie să depună salariul întreg înainte ca jobul să apară. Dacă banii nu există, jobul nu apare deloc.',w4t:'Vii, atingi, ești plătit',w4b:'Atingi când ajungi și când termini. Asta e dovada muncii tale și asta îți eliberează banii.',sk_Cleaning:'Curățenie',sk_Kitchen:'Bucătărie',sk_Warehouse:'Depozit',sk_Removals:'Mutări',sk_Gardening:'Grădinărit',sk_Retail:'Magazin',sk_Labouring:'Muncă necalificată',sk_Events:'Evenimente',sk_Care:'Îngrijire',sk_Driving:'Șofat',sk_Security:'Pază',sk_Painting:'Zugrăvit'},
-pl:{"reset_first":"Najpierw wpisz email powy\u017cej, potem dotknij link resetu.","bad_email":"To nie wygl\u0105da jak adres email.","reset_sent":"\ud83d\udce7 Link resetu wys\u0142any na","reset_wait":"ponownie za {s}s","reset_again_in":"Wy\u015blij ponownie za {s}s","reset_check_spam":"nie ma? Sprawd\u017a folder spam.","pw_short":"Has\u0142o musi mie\u0107 min. 8 znak\u00f3w. Twoje ma {n}.","pw_saved":"\u2713 Nowe has\u0142o zapisane \u2014 jeste\u015b zalogowany","np_title":"Wybierz nowe has\u0142o","np_sub":"Klikn\u0105\u0142e\u015b link resetu \u2014 teraz ustaw nowe.","np_label":"Nowe has\u0142o","np_save":"Zapisz has\u0142o","earned_week":"zarobione w tym tyg.","applications":"zg\u0142oszenia","rating":"ocena","free_month":"\u2605 Darmowy miesi\u0105c \u00b7 zosta\u0142o {n} dni","area_unset":"Dodaj okolic\u0119 w Koncie",tagline:'Prawdziwa praca. Prawdziwa zapłata. Prawdziwa droga powrotu.',join_title:'Dołącz do bety',join_sub:'Dwie minuty. Bez dokumentów, bez CV, bez historii życia.',here_to:'Jestem tu, aby…',find_work:'Znaleźć pracę',hire_people:'Zatrudnić ludzi',first_name:'Imię (lub nazwa firmy)',email:'Email',password:'Hasło',create_acc:'Załóż konto',have_acc:'Masz już konto?',sign_in:'Zaloguj się',wb_title:'Witaj z powrotem',wb_sub:'Tylko email i hasło.',forgot:'Nie pamiętasz?',reset_link:'Wyślij link do resetu',no_acc:'Nie masz konta?',create_one:'Załóż je',nav_jobs:'Praca',nav_mine:'Moje',nav_account:'Konto',banner:'⚡ Zapłata gwarantowana z góry · odpowiedź w 24 godz.',no_jobs_t:'Na razie brak ofert.',no_jobs_b:'To zupełnie nowa beta — oferty pojawią się, gdy tylko pracodawca coś doda.',apply:'⚡ Aplikuj jednym dotknięciem',sending:'Wysyłanie…',applied:'✓ Zgłoszono — odpowiedź w 24 godz.',got_one:'🎉 Masz tę pracę — zobacz „Moje”',not_time:'Nie tym razem',for_day:'za dzień',hrs:'godz.',my_apps:'Moje zgłoszenia',youve_got:'🎉 Praca jest Twoja. Przyjdź',at:'adres',be_paid:'Zapłata po zakończeniu zmiany.',waiting_emp:'Czekamy na pracodawcę — ma 24 godziny na odpowiedź.',not_this:'Nie tym razem. Nie poddawaj się — codziennie są nowe zmiany.',auto_closed:'Brak odpowiedzi w 24 godziny, więc zamknęliśmy zgłoszenie. Możesz brać inną pracę.',withdraw:'Wycofaj zgłoszenie',checkin:'📍 Jestem na miejscu — melduj',checkin_done:'Zameldowano o',tap_finish:'dotknij po skończeniu.',finish:'Zmiana skończona',shift_done:'✅ Zmiana zaliczona',earned:'zarobione. W wersji na żywo wypłata następuje teraz.',msg_emp:'💬 Napisz do pracodawcy',directions:'🚇 Dojazd',map:'🗺️ Mapa',profile_t:'Twój profil',profile_s:'Pracodawcy to widzą. Im więcej uzupełnisz, tym łatwiej powiedzą „tak”.',area_l:'Okolica, do której łatwo dojedziesz',cando:'Co potrafisz',nfa:'Nie mam teraz stałego adresu',nfa_s:'Pracodawcy tego nie widzą. Po prostu nie zapytamy o adres.',save_profile:'Zapisz profil',how_works:'Jak to działa',sign_out:'Wyloguj',language:'Język',offline:'📴 Brak zasięgu — nic nie przepadło. Twoje miejsce czeka.',next:'Dalej',skip:'Pomiń',start:'Zaczynamy',send:'Wyślij',back:'Wstecz',chat_ph:'Pytaj o wszystko — które drzwi, w co się ubrać, kogo szukać…',checked:'✓ SPRAWDZONY',st_waiting:'OCZEKUJE',st_hired:'ZATRUDNIONY',st_no:'NIE TYM RAZEM',st_withdrawn:'WYCOFANE',st_closed:'ZAMKNIĘTE — BRAK ODPOWIEDZI',w1t:'Prawdziwe zmiany, blisko Ciebie',w1b:'Płatna praca na dniówki. Nic tu nie jest próbą, rozmową ani przysługą za darmo.',w2t:'Bez CV. Bez dokumentów.',w2b:'Jedno dotknięcie i zgłoszenie wysłane. Odpowiedź w 24 godziny — a jeśli nikt nie odpowie, zamykamy sprawę, żebyś mógł szukać dalej.',w3t:'Pieniądze już czekają',w3b:'Firma musi odłożyć całą wypłatę, zanim jej oferta się pojawi. Jeśli pieniędzy nie ma, oferty nie zobaczysz.',w4t:'Przyjdź, dotknij, odbierz zapłatę',w4b:'Dotknij po przyjściu i po skończeniu. To Twój dowód pracy i to on uruchamia wypłatę.',sk_Cleaning:'Sprzątanie',sk_Kitchen:'Kuchnia',sk_Warehouse:'Magazyn',sk_Removals:'Przeprowadzki',sk_Gardening:'Ogród',sk_Retail:'Sklep',sk_Labouring:'Prace fizyczne',sk_Events:'Eventy',sk_Care:'Opieka',sk_Driving:'Kierowca',sk_Security:'Ochrona',sk_Painting:'Malowanie'},
-ar:{"reset_first":"\u0627\u0643\u062a\u0628 \u0628\u0631\u064a\u062f\u0643 \u0623\u0639\u0644\u0627\u0647 \u0623\u0648\u0644\u0627\u064b\u060c \u062b\u0645 \u0627\u0636\u063a\u0637 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646.","bad_email":"\u0647\u0630\u0627 \u0644\u0627 \u064a\u0628\u062f\u0648 \u0639\u0646\u0648\u0627\u0646 \u0628\u0631\u064a\u062f \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a.","reset_sent":"\ud83d\udce7 \u0623\u064f\u0631\u0633\u0644 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646 \u0625\u0644\u0649","reset_wait":"\u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u0625\u0631\u0633\u0627\u0644 \u0645\u062c\u062f\u062f\u0627\u064b \u0628\u0639\u062f {s} \u062b","reset_again_in":"\u0623\u0631\u0633\u0644 \u0645\u062c\u062f\u062f\u0627\u064b \u0628\u0639\u062f {s} \u062b","reset_check_spam":"\u0644\u0645 \u064a\u0635\u0644\u061f \u062a\u0641\u0642\u062f \u0645\u062c\u0644\u062f \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u063a\u064a\u0631 \u0627\u0644\u0645\u0631\u063a\u0648\u0628\u0629.","pw_short":"\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u062a\u062d\u062a\u0627\u062c \u0668 \u0623\u062d\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644. \u0644\u062f\u064a\u0643 {n}.","pw_saved":"\u2713 \u062d\u064f\u0641\u0638\u062a \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u2014 \u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644\u0643","np_title":"\u0627\u062e\u062a\u0631 \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u062c\u062f\u064a\u062f\u0629","np_sub":"\u0627\u062a\u0628\u0639\u062a \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646 \u2014 \u0627\u0644\u0622\u0646 \u0639\u064a\u0651\u0646 \u0627\u0644\u062c\u062f\u064a\u062f\u0629.","np_label":"\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062c\u062f\u064a\u062f\u0629","np_save":"\u062d\u0641\u0638 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631","earned_week":"\u0645\u0643\u0627\u0633\u0628 \u0647\u0630\u0627 \u0627\u0644\u0623\u0633\u0628\u0648\u0639","applications":"\u0627\u0644\u0637\u0644\u0628\u0627\u062a","rating":"\u0627\u0644\u062a\u0642\u064a\u064a\u0645","free_month":"\u2605 \u0634\u0647\u0631 \u0645\u062c\u0627\u0646\u064a \u00b7 \u0628\u0627\u0642\u064d {n} \u064a\u0648\u0645\u0627\u064b","area_unset":"\u0623\u0636\u0641 \u0645\u0646\u0637\u0642\u062a\u0643 \u0641\u064a \u0627\u0644\u062d\u0633\u0627\u0628",tagline:'عمل حقيقي. أجر حقيقي. طريق حقيقي للعودة.',join_title:'انضم إلى النسخة التجريبية',join_sub:'دقيقتان. بلا أوراق، بلا سيرة ذاتية، بلا قصة حياة.',here_to:'أنا هنا من أجل…',find_work:'البحث عن عمل',hire_people:'توظيف عمال',first_name:'الاسم الأول (أو اسم النشاط التجاري)',email:'البريد الإلكتروني',password:'كلمة المرور',create_acc:'إنشاء حساب',have_acc:'لديك حساب بالفعل؟',sign_in:'تسجيل الدخول',wb_title:'مرحباً بعودتك',wb_sub:'بريدك الإلكتروني وكلمة المرور فقط.',forgot:'نسيتها؟',reset_link:'أرسل لي رابط إعادة التعيين',no_acc:'ليس لديك حساب؟',create_one:'أنشئ حساباً',nav_jobs:'الوظائف',nav_mine:'طلباتي',nav_account:'الحساب',banner:'⚡ الأجر مضمون مسبقاً · الرد خلال ٢٤ ساعة',no_jobs_t:'لا توجد وظائف حالياً.',no_jobs_b:'هذه نسخة تجريبية جديدة — تظهر الوظائف هنا فور نشر صاحب العمل لها.',apply:'⚡ تقديم بلمسة واحدة',sending:'جارٍ الإرسال…',applied:'✓ تم التقديم — الرد خلال ٢٤ ساعة',got_one:'🎉 حصلت عليها — انظر "طلباتي"',not_time:'ليس هذه المرة',for_day:'لليوم كاملاً',hrs:'ساعات',my_apps:'طلباتي',youve_got:'🎉 الوظيفة لك. احضر',at:'في',be_paid:'ستستلم أجرك فور انتهاء الوردية.',waiting_emp:'بانتظار صاحب العمل — أمامه ٢٤ ساعة للرد.',not_this:'ليست هذه. واصل — وظائف جديدة تصل يومياً.',auto_closed:'لا رد خلال ٢٤ ساعة، فأغلقنا الطلب. أنت حر في قبول عمل آخر.',withdraw:'سحب الطلب',checkin:'📍 وصلت — تسجيل الحضور',checkin_done:'سُجّل الحضور في',tap_finish:'اضغط عند الانتهاء.',finish:'انتهت الوردية',shift_done:'✅ اكتملت الوردية',earned:'مكتسبة. في النسخة الفعلية تُدفع الآن.',msg_emp:'💬 راسل صاحب العمل',directions:'🚇 الاتجاهات',map:'🗺️ الخريطة',profile_t:'ملفك الشخصي',profile_s:'أصحاب العمل يرون هذا. كلما أكملت أكثر، سهُل عليهم القبول.',area_l:'المنطقة التي تصلها بسهولة',cando:'ما الذي تجيده',nfa:'ليس لدي عنوان ثابت حالياً',nfa_s:'لا يظهر هذا لأصحاب العمل أبداً. فقط لن نطلب منك عنواناً.',save_profile:'حفظ الملف',how_works:'كيف يعمل التطبيق',sign_out:'تسجيل الخروج',language:'اللغة',offline:'📴 لا إشارة — مكانك محفوظ. لم يضِع شيء.',next:'التالي',skip:'تخطّ',start:'ابدأ الاستخدام',send:'إرسال',back:'رجوع',chat_ph:'اسأل عن أي شيء — أي باب، ماذا تلبس، عمن تسأل…',checked:'✓ موثّق',st_waiting:'قيد الانتظار',st_hired:'تم التوظيف',st_no:'ليس هذه المرة',st_withdrawn:'مسحوب',st_closed:'أُغلق — لا رد',w1t:'ورديات حقيقية قريبة منك',w1b:'عمل مدفوع يوماً بيوم. لا شيء هنا تجربة أو مقابلة أو عمل بلا أجر.',w2t:'بلا سيرة ذاتية. بلا أوراق.',w2b:'لمسة واحدة للتقديم. تصلك الإجابة خلال ٢٤ ساعة — وإن لم يرد أحد، نغلق الطلب لتذهب إلى غيره.',w3t:'المال محجوز مسبقاً',w3b:'على صاحب العمل إيداع الأجر كاملاً قبل ظهور وظيفته. إن لم يكن المال موجوداً، فلن ترى الوظيفة أصلاً.',w4t:'احضر، اضغط، استلم أجرك',w4b:'اضغط عند الوصول وعند الانتهاء. هذا سجل عملك، وهو ما يحرر أجرك.',sk_Cleaning:'تنظيف',sk_Kitchen:'مطبخ',sk_Warehouse:'مستودع',sk_Removals:'نقل أثاث',sk_Gardening:'بستنة',sk_Retail:'بيع بالتجزئة',sk_Events:'فعاليات',sk_Care:'رعاية',sk_Driving:'قيادة',sk_Security:'أمن',sk_Labouring:'عمالة',sk_Painting:'دهان'},
-so:{"reset_first":"Marka hore kor ku qor iimaylkaaga, kadib taabo linkiga.","bad_email":"Tani uma eka ciwaan iimayl.","reset_sent":"\ud83d\udce7 Linkiga cusboonaysiinta waa loo diray","reset_wait":"mar kale dir {s}s gudahood","reset_again_in":"Dib u dir {s}s kadib","reset_check_spam":"ma helin? Fiiri spam-ka.","pw_short":"Furuhu wuxuu u baahan yahay ugu yaraan 8 xaraf. Kaagu waa {n}.","pw_saved":"\u2713 Furaha cusub waa la keydiyay \u2014 waad gashay","np_title":"Dooro fure cusub","np_sub":"Waxaad raacday linkiga \u2014 hadda deji kan cusub.","np_label":"Fure cusub","np_save":"Keydi furaha","earned_week":"kasbashada usbuucan","applications":"codsiyo","rating":"qiimayn","free_month":"\u2605 Bil bilaash \u00b7 {n} maalmood ayaa haray","area_unset":"Aaggaaga ku dar Akoonka",tagline:'Shaqo dhab ah. Mushahar dhab ah. Waddo dhab ah oo dib loogu soo laabto.',join_title:'Ku biir tijaabada',join_sub:'Laba daqiiqo. Dukumenti malaha, CV malaha, sheeko nolol malaha.',here_to:'Waxaan halkan u imid…',find_work:'Shaqo raadin',hire_people:'Shaqaale qorasho',first_name:'Magaca (ama magaca ganacsiga)',email:'Iimayl',password:'Furaha sirta',create_acc:'Samee akoon',have_acc:'Hore akoon ma u leedahay?',sign_in:'Gal',wb_title:'Soo dhawoow mar kale',wb_sub:'Kaliya iimaylkaaga iyo furahaaga.',forgot:'Ma ilowday?',reset_link:'Ii soo dir link cusboonaysiin',no_acc:'Akoon malahaysid?',create_one:'Mid samee',nav_jobs:'Shaqooyin',nav_mine:'Kayga',nav_account:'Akoon',banner:'⚡ Mushaharku waa dammaanad · jawaab 24 saacadood gudahood',no_jobs_t:'Weli shaqo ma jirto.',no_jobs_b:'Tani waa tijaabo cusub — shaqooyinku halkan ayay ka soo muuqdaan isla marka loo-shaqeeye uu dhejiyo.',apply:'⚡ Hal taabasho ku codso',sending:'Waa la dirayaa…',applied:'✓ Waa la codsaday — jawaab 24 saacadood gudahood',got_one:'🎉 Waad heshay — eeg "Kayga"',not_time:'Markan maaha',for_day:'maalinta oo dhan',hrs:'saacadood',my_apps:'Codsiyadayda',youve_got:'🎉 Waa taada. Imow',at:'goobta',be_paid:'Waxaad mushahar heli doontaa marka wardiyadu dhammaato.',waiting_emp:'Waxaan sugaynaa loo-shaqeeyaha — wuxuu haystaa 24 saacadood.',not_this:'Tani maaha. Sii wad — shaqooyin cusub ayaa maalin kasta yimaada.',auto_closed:'Jawaab lama helin 24 saacadood gudahood, markaa waan xirnay. Xor baad u tahay shaqo kale.',withdraw:'Codsiga ka noqo',checkin:'📍 Waan imid — is diiwaangeli',checkin_done:'Waa la diiwaangeliyay',tap_finish:'taabo markaad dhammayso.',finish:'Wardiyadu way dhammaatay',shift_done:'✅ Wardiyadu waa dhammaatay',earned:'la kasbaday. Nooca tooska ah hadda ayaa la bixiyaa.',msg_emp:'💬 Farriin u dir loo-shaqeeyaha',directions:'🚇 Jihooyin',map:'🗺️ Khariidad',profile_t:'Profile-kaaga',profile_s:'Loo-shaqeeyayaashu way arkaan. Inta aad buuxiso ayay u fududahay inay "haa" yiraahdaan.',area_l:'Aagga aad si fudud u gaari karto',cando:'Waxa aad qaban karto',nfa:'Hadda ciwaan joogto ah malihi',nfa_s:'Tan waligeed looma muujiyo loo-shaqeeyayaasha. Waxay kaliya tahay inaanan ku waydiin ciwaan.',save_profile:'Kaydi profile-ka',how_works:'Sida ay u shaqayso',sign_out:'Ka bax',language:'Luqadda',offline:'📴 Shabakad malaha — meeshaadu way taagan tahay. Waxba ma lumin.',next:'Xiga',skip:'Ka bood',start:'Bilow isticmaalka',send:'Dir',back:'Noqo',chat_ph:'Wax kasta waydii — albaabkee, maxaad xiranaysaa, yaad raadinaysaa…',checked:'✓ LA HUBIYAY',st_waiting:'SUGITAAN',st_hired:'WAA LA QORAY',st_no:'MARKAN MAAHA',st_withdrawn:'WAA LAGA NOQDAY',st_closed:'WAA LA XIRAY — JAWAAB MALEH',w1t:'Wardiyo dhab ah, kuu dhow',w1b:'Shaqo mushahar leh, maalin maalin. Waxba halkan kama jiraan tijaabo, wareysi, ama shaqo lacag la\'aan ah.',w2t:'CV malaha. Dukumenti malaha.',w2b:'Hal taabasho ku codso. Jawaab waxaad helaysaa 24 saacadood gudahood — haddii aan cidna jawaabin, waan xiraynaa si aad meel kale u tagto.',w3t:'Lacagtu horay ayay u taallaa',w3b:'Ganacsigu waa inuu dhigaa mushaharka oo dhan ka hor inta shaqadiisu soo muuqan. Haddii lacagtu jirin, shaqada ma arki doontid.',w4t:'Imow, taabo, mushahar qaado',w4b:'Taabo markaad timaado iyo markaad dhammayso. Kaasi waa diiwaankaaga shaqada, waana waxa mushaharkaaga sii daaya.',sk_Cleaning:'Nadiifin',sk_Kitchen:'Jiko',sk_Warehouse:'Bakhaar',sk_Removals:'Guurin',sk_Gardening:'Beero',sk_Retail:'Dukaan',sk_Labouring:'Shaqo adag',sk_Events:'Munaasabado',sk_Care:'Daryeel',sk_Driving:'Wadis',sk_Security:'Ammaan',sk_Painting:'Rinji'},
-ti:{"reset_first":"\u1218\u1300\u1218\u122d\u1273 \u12a2\u1218\u12ed\u120d\u12ab \u12a3\u1265 \u120b\u12d5\u120a \u133d\u1213\u134d\u1363 \u12f0\u1213\u122d \u120a\u1295\u12ad \u1270\u1295\u12ad\u134d\u1362","bad_email":"\u12a5\u12da \u12a2\u1218\u12ed\u120d \u12a3\u12ed\u1218\u1235\u120d\u1295\u1362","reset_sent":"\ud83d\udce7 \u1293\u12ed \u121d\u1255\u12eb\u122d \u120a\u1295\u12ad \u1270\u120b\u12a2\u12b9 \u1293\u1265","reset_wait":"\u12ab\u120d\u12a5 \u12ad\u1275\u1230\u12f5\u12f5 \u1275\u12bd\u12a5\u120d \u12a3\u1265 {s}\u1230","reset_again_in":"\u12f0\u130a\u121d\u12ab \u1235\u12f0\u12f5 \u12a3\u1265 {s}\u1230","reset_check_spam":"\u12a3\u12ed\u1218\u1338\u1295 \u12f5\u12e9? \u1235\u1353\u121d \u134e\u120d\u12f0\u122d \u122d\u12a0\u1362","pw_short":"\u1218\u1215\u1208\u134a \u1243\u120d \u1265\u12cd\u1211\u12f1 8 \u134a\u12f0\u120b\u1275 \u12e8\u12f5\u120d\u12ee\u1362 \u1293\u1275\u12ab {n} \u12a3\u1208\u12ce\u1362","pw_saved":"\u2713 \u1213\u12f5\u123d \u1218\u1215\u1208\u134a \u1243\u120d \u1270\u12d3\u1242\u1261 \u2014 \u12a3\u1272\u12bb \u12a3\u1208\u12bb","np_title":"\u1213\u12f5\u123d \u1218\u1215\u1208\u134a \u1243\u120d \u121d\u1228\u133d","np_sub":"\u120a\u1295\u12ad \u1270\u12b8\u1272\u120d\u12ab \u2014 \u1215\u1302 \u12a5\u1272 \u1213\u12f5\u123d \u12a3\u1250\u121d\u1325\u1362","np_label":"\u1213\u12f5\u123d \u1218\u1215\u1208\u134a \u1243\u120d","np_save":"\u1218\u1215\u1208\u134a \u1243\u120d \u12d3\u1245\u1265","earned_week":"\u1293\u12ed\u12da \u1230\u1219\u1295 \u12a5\u1276\u1275","applications":"\u121d\u120d\u12ad\u1273\u1273\u1275","rating":"\u12f0\u1228\u1303","free_month":"\u2605 \u1290\u133b \u12c8\u122d\u1212 \u00b7 {n} \u1218\u12d3\u120d\u1273\u1275 \u1270\u122a\u1349","area_unset":"\u12a8\u1263\u1262\u12bb \u12a3\u1265 \u1215\u1233\u1265 \u12c8\u1235\u12bd",tagline:'ናይ ብሓቂ ስራሕ። ናይ ብሓቂ ደሞዝ። ናይ ብሓቂ መንገዲ ምምላስ።',join_title:'ኣብ ቤታ ተጸንበር',join_sub:'ክልተ ደቒቕ። ሰነድ የለን፣ CV የለን፣ ታሪኽ ህይወት የለን።',here_to:'ኣብዚ ዝመጻእኩ…',find_work:'ስራሕ ክደሊ',hire_people:'ሰራሕተኛታት ክቖጽር',first_name:'ስም (ወይ ስም ትካል)',email:'ኢመይል',password:'መሕለፊ ቃል',create_acc:'ሕሳብ ክፈት',have_acc:'ሕሳብ ኣለካ ድዩ?',sign_in:'እቶ',wb_title:'እንቋዕ ተመለስካ',wb_sub:'ኢመይልካን መሕለፊ ቃልካን ጥራይ።',forgot:'ረሲዕካዮ ዲኻ?',reset_link:'ናይ ምቕያር ሊንክ ስደደለይ',no_acc:'ሕሳብ የብልካን ድዩ?',create_one:'ሓደ ክፈት',nav_jobs:'ስራሕቲ',nav_mine:'ናተይ',nav_account:'ሕሳብ',banner:'⚡ ደሞዝ ብቕድሚኡ ውሑስ · መልሲ ኣብ ውሽጢ 24 ሰዓታት',no_jobs_t:'ገና ስራሕ የለን።',no_jobs_b:'እዚ ሓድሽ ቤታ እዩ — ወሃብ ስራሕ ምስ ዝልጥፍ ኣብዚ ይረኣዩ።',apply:'⚡ ብሓደ ምትንካፍ ኣመልክት',sending:'ይለኣኽ ኣሎ…',applied:'✓ ኣመልኪትካ — መልሲ ኣብ ውሽጢ 24 ሰዓታት',got_one:'🎉 ረኺብካያ — "ናተይ" ርአ',not_time:'ሎሚ ኣይኮነን',for_day:'ንመዓልቲ',hrs:'ሰዓታት',my_apps:'ናተይ ምልክታታት',youve_got:'🎉 ናትካ እያ። ምጻእ',at:'ኣብ',be_paid:'ስራሕ ምስ ተወደአ ደሞዝካ ትቕበል።',waiting_emp:'ወሃብ ስራሕ ንጽበ ኣለና — 24 ሰዓታት ኣለዎ።',not_this:'እዚኣ ኣይኮነትን። ቀጽል — ሓደስቲ ስራሕቲ መዓልታዊ ይመጹ።',auto_closed:'ኣብ 24 ሰዓታት መልሲ ስለ ዘይነበረ ዓጺናዮ። ካልእ ስራሕ ክትወስድ ነጻ ኢኻ።',withdraw:'ምልክታ ስሓብ',checkin:'📍 በጺሐ — ተመዝገብ',checkin_done:'ተመዝጊቡ ኣብ',tap_finish:'ምስ ወዳእካ ተንክፍ።',finish:'ስራሕ ተወዲኡ',shift_done:'✅ ስራሕ ተወዲኡ',earned:'ተረኺቡ። ኣብቲ ቀጥታዊ ሕታም ሕጂ ይኽፈል።',msg_emp:'💬 ንወሃብ ስራሕ ጽሓፍ',directions:'🚇 ኣንፈት',map:'🗺️ ካርታ',profile_t:'ፕሮፋይልካ',profile_s:'ወሃብቲ ስራሕ ይርእይዎ። ብዙሕ ምስ እትመልእ፣ "እወ" ምባል ይቐልል።',area_l:'ብቐሊሉ እትበጽሖ ከባቢ',cando:'እትኽእሎ ነገር',nfa:'ሕጂ ቀዋሚ ኣድራሻ የብለይን',nfa_s:'እዚ ንወሃብቲ ስራሕ ኣይረአን። ኣድራሻ ኣይንሓተካን ማለት ጥራይ እዩ።',save_profile:'ፕሮፋይል ዓቅብ',how_works:'ከመይ ከም ዝሰርሕ',sign_out:'ውጻእ',language:'ቋንቋ',offline:'📴 መስመር የለን — ቦታኻ ተዓቂቡ ኣሎ። ዝጠፍአ የለን።',next:'ቀጻሊ',skip:'ዝለል',start:'ጀምር',send:'ስደድ',back:'ተመለስ',chat_ph:'ዝኾነ ሕተት — ኣየናይ ማዕጾ፣ እንታይ ክትክደን፣ ንመን ክትደሊ…',checked:'✓ ተረጋጊጹ',st_waiting:'ይጽበ',st_hired:'ተቖጺሩ',st_no:'ሎሚ ኣይኮነን',st_withdrawn:'ተሳሒቡ',st_closed:'ተዓጽዩ — መልሲ የለን',w1t:'ናይ ብሓቂ ስራሕቲ፣ ጥቓኻ',w1b:'ዝኽፈል ስራሕ፣ መዓልቲ ብመዓልቲ። ኣብዚ ዘሎ ዋላ ሓደ ፈተነ፣ ቃለ-መጠይቕ ወይ ብዘይ ክፍሊት ኣይኮነን።',w2t:'CV የለን። ሰነድ የለን።',w2b:'ብሓደ ምትንካፍ ኣመልክት። ኣብ ውሽጢ 24 ሰዓታት መልሲ ትረክብ — ማንም እንተ ዘይመለሰ፣ ንሕና ንዓጽዎ እሞ ናብ ካልእ ክትከይድ ትኽእል።',w3t:'ገንዘብ ድሮ ተቐሚጡ ኣሎ',w3b:'ትካል ቅድሚ ስራሑ ምርኣዩ ምሉእ ደሞዝ ከቐምጥ ኣለዎ። ገንዘብ እንተ ዘየለ፣ ስራሕ ፈጺምካ ኣይትርእን።',w4t:'ምጻእ፣ ተንክፍ፣ ተኸፈል',w4b:'ምስ በጻሕካን ምስ ወዳእካን ተንክፍ። እዚ ናይ ስራሕካ መዝገብ እዩ፣ ንሱ ድማ ደሞዝካ የፍትሕ።',sk_Cleaning:'ጽሬት',sk_Kitchen:'ክሽነ',sk_Warehouse:'መኽዘን',sk_Removals:'ምግዓዝ',sk_Gardening:'ጀርዲን',sk_Retail:'ድኳን',sk_Labouring:'ጉልበታዊ ስራሕ',sk_Events:'ኣጋጣሚታት',sk_Care:'ክንክን',sk_Driving:'ምዝዋር',sk_Security:'ጸጥታ',sk_Painting:'ቀለም'}
+en:{"nav_wallet":"Wallet","beta_free":"\ud83d\udc9a Beta \u2014 everything free until launch","reset_first":"Type your email above first, then tap the reset link.","bad_email":"That doesn't look like an email address.","reset_sent":"\ud83d\udce7 Reset link sent to","reset_wait":"you can send another in {s}s","reset_again_in":"Send again in {s}s","reset_check_spam":"not there? Check your spam folder.","pw_short":"Passwords need at least 8 characters. Yours has {n}.","pw_saved":"\u2713 New password saved \u2014 you are signed in","np_title":"Choose a new password","np_sub":"You followed the reset link \u2014 now set the new one.","np_label":"New password","np_save":"Save password","earned_week":"earned this week","applications":"applications","rating":"rating","free_month":"\u2605 Free month \u00b7 {n} days left","area_unset":"Add your area in Account",tagline:'Real jobs. Real pay. A real way back.',join_title:'Join the beta',join_sub:'Two minutes. No documents, no CV, no life story.',here_to:'I am here to…',find_work:'Find work',hire_people:'Hire people',first_name:'First name (or business name)',email:'Email',password:'Password',create_acc:'Create account',have_acc:'Already have an account?',sign_in:'Sign in',wb_title:'Welcome back',wb_sub:'Just your email and password.',forgot:'Forgotten it?',reset_link:'Email me a reset link',no_acc:'No account yet?',create_one:'Create one',nav_jobs:'Jobs',nav_mine:'Mine',nav_account:'Account',banner:'⚡ Pay guaranteed by design · answered within 24 hrs',no_jobs_t:'No live jobs yet.',no_jobs_b:'This is a brand-new beta — jobs appear here the moment an employer posts one.',apply:'⚡ One-tap apply',sending:'Sending…',applied:'✓ Applied — answer within 24 hrs',got_one:'🎉 You got this one — see Mine',not_time:'Not this time',for_day:'for the day',hrs:'hrs',my_apps:'My applications',youve_got:"🎉 You've got it. Turn up",at:'at',be_paid:"You'll be paid when the shift ends.",waiting_emp:'Waiting on the employer — they have 24 hrs to answer.',not_this:'Not this one. Keep going — new shifts land daily.',auto_closed:"No answer within 24 hrs, so we closed it for you. You're free to take other work.",withdraw:'Withdraw this application',checkin:"📍 I've arrived — check in",checkin_done:'Checked in at',tap_finish:'tap when you finish.',finish:'Shift finished',shift_done:'✅ Shift finished',earned:'earned. In the live version this is paid out now.',msg_emp:'💬 Message the employer',directions:'🚇 Directions',map:'🗺️ Map',profile_t:'Your profile',profile_s:'Employers see this. The more you fill in, the easier it is for them to say yes.',area_l:'Area you can get to easily',cando:'What you can do',nfa:'I have no fixed address right now',nfa_s:"This is never shown to employers. It just means we won't ask you for one.",save_profile:'Save profile',how_works:'How this works',sign_out:'Sign out',language:'Language',offline:"📴 No signal — we'll keep your place. Nothing is lost.",next:'Next',skip:'Skip',start:'Start using it',send:'Send',back:'Back',chat_ph:'Ask anything — which door, what to wear, who to look for…',checked:'✓ CHECKED',st_waiting:'WAITING',st_hired:'HIRED',st_no:'NOT THIS TIME',st_withdrawn:'WITHDRAWN',st_closed:'CLOSED — NO ANSWER',w1t:'Real shifts, near you',w1b:'Paid work for one day at a time. Nothing here is a trial, an interview, or an unpaid favour.',w2t:'No CV. No documents.',w2b:'Tap once to apply. You get an answer within 24 hours — and if nobody answers, we close it so you can go elsewhere.',w3t:'The money is already there',w3b:"A business has to put the full wage aside before their job can appear. If the money isn't there, you never see the job.",w4t:'Turn up, tap, get paid',w4b:"Tap when you arrive and when you finish. That's your record of the work, and it's what releases your pay.",sk_Cleaning:'Cleaning',sk_Kitchen:'Kitchen',sk_Warehouse:'Warehouse',sk_Removals:'Removals',sk_Gardening:'Gardening',sk_Retail:'Retail',sk_Labouring:'Labouring',sk_Events:'Events',sk_Care:'Care',sk_Driving:'Driving',sk_Security:'Security',sk_Painting:'Painting'},
+bn:{"nav_wallet":"\u0993\u09af\u09bc\u09be\u09b2\u09c7\u099f","beta_free":"\ud83d\udc9a \u09ac\u09c7\u099f\u09be \u2014 \u09b2\u099e\u09cd\u099a \u09aa\u09b0\u09cd\u09af\u09a8\u09cd\u09a4 \u09b8\u09ac \u09ab\u09cd\u09b0\u09bf","reset_first":"\u0986\u0997\u09c7 \u0989\u09aa\u09b0\u09c7 \u0986\u09aa\u09a8\u09be\u09b0 \u0987\u09ae\u09c7\u0987\u09b2 \u09b2\u09bf\u0996\u09c1\u09a8, \u09a4\u09be\u09b0\u09aa\u09b0 \u09b0\u09bf\u09b8\u09c7\u099f \u09b2\u09bf\u0982\u0995\u09c7 \u099f\u09cd\u09af\u09be\u09aa \u0995\u09b0\u09c1\u09a8\u0964","bad_email":"\u098f\u099f\u09bf \u0987\u09ae\u09c7\u0987\u09b2 \u09a0\u09bf\u0995\u09be\u09a8\u09be\u09b0 \u09ae\u09a4\u09cb \u09a6\u09c7\u0996\u09be\u099a\u09cd\u099b\u09c7 \u09a8\u09be\u0964","reset_sent":"\ud83d\udce7 \u09b0\u09bf\u09b8\u09c7\u099f \u09b2\u09bf\u0982\u0995 \u09aa\u09be\u09a0\u09be\u09a8\u09cb \u09b9\u09af\u09bc\u09c7\u099b\u09c7","reset_wait":"{s} \u09b8\u09c7\u0995\u09c7\u09a8\u09cd\u09a1 \u09aa\u09b0\u09c7 \u0986\u09ac\u09be\u09b0 \u09aa\u09be\u09a0\u09be\u09a4\u09c7 \u09aa\u09be\u09b0\u09ac\u09c7\u09a8","reset_again_in":"{s} \u09b8\u09c7\u0995\u09c7\u09a8\u09cd\u09a1 \u09aa\u09b0\u09c7 \u0986\u09ac\u09be\u09b0 \u09aa\u09be\u09a0\u09be\u09a8","reset_check_spam":"\u09aa\u09be\u09a8\u09a8\u09bf? \u09b8\u09cd\u09aa\u09cd\u09af\u09be\u09ae \u09ab\u09cb\u09b2\u09cd\u09a1\u09be\u09b0 \u09a6\u09c7\u0996\u09c1\u09a8\u0964","pw_short":"\u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1\u09c7 \u0995\u09ae\u09aa\u0995\u09cd\u09b7\u09c7 \u09ee \u0985\u0995\u09cd\u09b7\u09b0 \u09b2\u09be\u0997\u09ac\u09c7\u0964 \u0986\u09aa\u09a8\u09be\u09b0\u099f\u09bf\u09a4\u09c7 {n}\u099f\u09bf\u0964","pw_saved":"\u2713 \u09a8\u09a4\u09c1\u09a8 \u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09bf\u09a4 \u2014 \u0986\u09aa\u09a8\u09bf \u09b8\u09be\u0987\u09a8 \u0987\u09a8 \u09b9\u09af\u09bc\u09c7\u099b\u09c7\u09a8","np_title":"\u09a8\u09a4\u09c1\u09a8 \u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u09a6\u09bf\u09a8","np_sub":"\u0986\u09aa\u09a8\u09bf \u09b0\u09bf\u09b8\u09c7\u099f \u09b2\u09bf\u0982\u0995 \u0996\u09c1\u09b2\u09c7\u099b\u09c7\u09a8 \u2014 \u098f\u0996\u09a8 \u09a8\u09a4\u09c1\u09a8\u099f\u09bf \u09a6\u09bf\u09a8\u0964","np_label":"\u09a8\u09a4\u09c1\u09a8 \u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1","np_save":"\u09aa\u09be\u09b8\u0993\u09af\u09bc\u09be\u09b0\u09cd\u09a1 \u09b8\u0982\u09b0\u0995\u09cd\u09b7\u09a3","earned_week":"\u098f\u0987 \u09b8\u09aa\u09cd\u09a4\u09be\u09b9\u09c7\u09b0 \u0986\u09af\u09bc","applications":"\u0986\u09ac\u09c7\u09a6\u09a8","rating":"\u09b0\u09c7\u099f\u09bf\u0982","free_month":"\u2605 \u09ab\u09cd\u09b0\u09bf \u09ae\u09be\u09b8 \u00b7 {n} \u09a6\u09bf\u09a8 \u09ac\u09be\u0995\u09bf","area_unset":"\u0985\u09cd\u09af\u09be\u0995\u09be\u0989\u09a8\u09cd\u099f\u09c7 \u0986\u09aa\u09a8\u09be\u09b0 \u098f\u09b2\u09be\u0995\u09be \u09a6\u09bf\u09a8",tagline:'সত্যিকারের কাজ। সত্যিকারের মজুরি। ফিরে আসার সত্যিকারের পথ।',join_title:'বেটায় যোগ দিন',join_sub:'দুই মিনিট। কোনো কাগজপত্র নেই, সিভি নেই, জীবনকাহিনি নেই।',here_to:'আমি এসেছি…',find_work:'কাজ খুঁজতে',hire_people:'লোক নিয়োগ দিতে',first_name:'নাম (বা ব্যবসার নাম)',email:'ইমেইল',password:'পাসওয়ার্ড',create_acc:'অ্যাকাউন্ট খুলুন',have_acc:'আগে থেকেই অ্যাকাউন্ট আছে?',sign_in:'সাইন ইন',wb_title:'আবার স্বাগতম',wb_sub:'শুধু আপনার ইমেইল আর পাসওয়ার্ড।',forgot:'ভুলে গেছেন?',reset_link:'রিসেট লিংক ইমেইল করুন',no_acc:'অ্যাকাউন্ট নেই?',create_one:'একটি খুলুন',nav_jobs:'কাজ',nav_mine:'আমার',nav_account:'অ্যাকাউন্ট',banner:'⚡ মজুরি আগে থেকেই জমা · ২৪ ঘণ্টার মধ্যে উত্তর',no_jobs_t:'এখনো কোনো কাজ নেই।',no_jobs_b:'এটি একদম নতুন বেটা — নিয়োগকর্তা কাজ দিলেই এখানে দেখা যাবে।',apply:'⚡ এক ট্যাপে আবেদন',sending:'পাঠানো হচ্ছে…',applied:'✓ আবেদন করা হয়েছে — ২৪ ঘণ্টার মধ্যে উত্তর',got_one:'🎉 কাজটি আপনি পেয়েছেন — "আমার" দেখুন',not_time:'এবার নয়',for_day:'পুরো দিনের জন্য',hrs:'ঘণ্টা',my_apps:'আমার আবেদনগুলো',youve_got:'🎉 কাজটি আপনার। যাবেন',at:'ঠিকানা',be_paid:'শিফট শেষ হলেই মজুরি পাবেন।',waiting_emp:'নিয়োগকর্তার উত্তরের অপেক্ষায় — তাদের হাতে ২৪ ঘণ্টা আছে।',not_this:'এটা হলো না। থামবেন না — প্রতিদিন নতুন কাজ আসে।',auto_closed:'২৪ ঘণ্টায় উত্তর আসেনি, তাই আমরা এটি বন্ধ করেছি। আপনি অন্য কাজ নিতে পারেন।',withdraw:'আবেদন তুলে নিন',checkin:'📍 পৌঁছেছি — চেক ইন',checkin_done:'চেক ইন হয়েছে',tap_finish:'শেষ হলে ট্যাপ করুন।',finish:'শিফট শেষ',shift_done:'✅ শিফট শেষ',earned:'আয় হয়েছে। চালু সংস্করণে এটি এখনই দেওয়া হবে।',msg_emp:'💬 নিয়োগকর্তাকে বার্তা দিন',directions:'🚇 পথনির্দেশ',map:'🗺️ মানচিত্র',profile_t:'আপনার প্রোফাইল',profile_s:'নিয়োগকর্তারা এটি দেখেন। যত বেশি পূরণ করবেন, হ্যাঁ বলা তত সহজ।',area_l:'যে এলাকায় সহজে যেতে পারেন',cando:'আপনি যা করতে পারেন',nfa:'এখন আমার কোনো স্থায়ী ঠিকানা নেই',nfa_s:'এটি নিয়োগকর্তাদের দেখানো হয় না। শুধু আমরা ঠিকানা চাইব না।',save_profile:'প্রোফাইল সংরক্ষণ',how_works:'এটি কীভাবে কাজ করে',sign_out:'সাইন আউট',language:'ভাষা',offline:'📴 নেটওয়ার্ক নেই — আপনার সব ঠিক আছে। কিছুই হারায়নি।',next:'পরবর্তী',skip:'এড়িয়ে যান',start:'শুরু করুন',send:'পাঠান',back:'ফিরে যান',chat_ph:'যা খুশি জিজ্ঞেস করুন — কোন দরজা, কী পরবেন, কাকে খুঁজবেন…',checked:'✓ যাচাইকৃত',st_waiting:'অপেক্ষমাণ',st_hired:'নিয়োগ হয়েছে',st_no:'এবার নয়',st_withdrawn:'তুলে নেওয়া',st_closed:'বন্ধ — উত্তর নেই',w1t:'আপনার কাছেই সত্যিকারের শিফট',w1b:'একদিনের মজুরির কাজ। এখানে কিছুই পরীক্ষা, ইন্টারভিউ বা বিনা পয়সার কাজ নয়।',w2t:'সিভি নেই। কাগজপত্র নেই।',w2b:'এক ট্যাপে আবেদন। ২৪ ঘণ্টার মধ্যে উত্তর — কেউ উত্তর না দিলে আমরা বন্ধ করে দিই, যাতে আপনি অন্য কোথাও যেতে পারেন।',w3t:'টাকা আগে থেকেই রাখা আছে',w3b:'কাজ দেখানোর আগেই ব্যবসাকে পুরো মজুরি জমা রাখতে হয়। টাকা না থাকলে কাজটি আপনি দেখবেনই না।',w4t:'আসুন, ট্যাপ করুন, মজুরি নিন',w4b:'পৌঁছে ও শেষ করে ট্যাপ করুন। এটিই আপনার কাজের প্রমাণ, আর এটিই মজুরি ছাড় করে।',sk_Cleaning:'পরিষ্কার',sk_Kitchen:'রান্নাঘর',sk_Warehouse:'গুদাম',sk_Removals:'মালপত্র সরানো',sk_Gardening:'বাগান',sk_Retail:'দোকান',sk_Labouring:'শ্রমিকের কাজ',sk_Events:'অনুষ্ঠান',sk_Care:'সেবা',sk_Driving:'গাড়ি চালানো',sk_Security:'নিরাপত্তা',sk_Painting:'রং করা'},
+ro:{"nav_wallet":"Portofel","beta_free":"\ud83d\udc9a Beta \u2014 totul gratuit p\u00e2n\u0103 la lansare","reset_first":"Scrie mai \u00eent\u00e2i emailul sus, apoi apas\u0103 linkul de resetare.","bad_email":"Nu pare o adres\u0103 de email.","reset_sent":"\ud83d\udce7 Link de resetare trimis la","reset_wait":"po\u021bi retrimite \u00een {s}s","reset_again_in":"Retrimite \u00een {s}s","reset_check_spam":"nu a venit? Verific\u0103 folderul spam.","pw_short":"Parola are nevoie de minim 8 caractere. A ta are {n}.","pw_saved":"\u2713 Parol\u0103 nou\u0103 salvat\u0103 \u2014 e\u0219ti conectat","np_title":"Alege o parol\u0103 nou\u0103","np_sub":"Ai urmat linkul de resetare \u2014 acum seteaz-o pe cea nou\u0103.","np_label":"Parol\u0103 nou\u0103","np_save":"Salveaz\u0103 parola","earned_week":"c\u00e2\u0219tigat s\u0103pt. asta","applications":"aplic\u0103ri","rating":"rating","free_month":"\u2605 Lun\u0103 gratuit\u0103 \u00b7 {n} zile r\u0103mase","area_unset":"Adaug\u0103 zona ta \u00een Cont",tagline:'Muncă adevărată. Bani adevărați. Un drum adevărat înapoi.',join_title:'Intră în beta',join_sub:'Două minute. Fără acte, fără CV, fără povestea vieții.',here_to:'Am venit să…',find_work:'Caut muncă',hire_people:'Angajez oameni',first_name:'Prenume (sau numele firmei)',email:'Email',password:'Parolă',create_acc:'Creează cont',have_acc:'Ai deja cont?',sign_in:'Intră în cont',wb_title:'Bine ai revenit',wb_sub:'Doar emailul și parola.',forgot:'Ai uitat-o?',reset_link:'Trimite-mi link de resetare',no_acc:'Nu ai cont?',create_one:'Creează unul',nav_jobs:'Joburi',nav_mine:'Ale mele',nav_account:'Cont',banner:'⚡ Plata garantată prin sistem · răspuns în 24 de ore',no_jobs_t:'Încă nu sunt joburi active.',no_jobs_b:'Beta abia a pornit — joburile apar aici imediat ce un angajator postează.',apply:'⚡ Aplică cu o atingere',sending:'Se trimite…',applied:'✓ Aplicat — răspuns în 24 de ore',got_one:'🎉 L-ai primit — vezi „Ale mele”',not_time:'Nu de data asta',for_day:'pe zi',hrs:'ore',my_apps:'Aplicările mele',youve_got:'🎉 E al tău. Prezintă-te',at:'la',be_paid:'Ești plătit când se termină tura.',waiting_emp:'Așteptăm angajatorul — are 24 de ore să răspundă.',not_this:'Nu a fost să fie. Mergi mai departe — apar ture noi zilnic.',auto_closed:'Niciun răspuns în 24 de ore, așa că am închis-o noi. Ești liber să iei altă muncă.',withdraw:'Retrage aplicarea',checkin:'📍 Am ajuns — check-in',checkin_done:'Check-in la',tap_finish:'atinge când termini.',finish:'Tura s-a terminat',shift_done:'✅ Tură încheiată',earned:'câștigați. În versiunea live banii se plătesc acum.',msg_emp:'💬 Scrie-i angajatorului',directions:'🚇 Indicații',map:'🗺️ Hartă',profile_t:'Profilul tău',profile_s:'Angajatorii văd asta. Cu cât completezi mai mult, cu atât spun „da” mai ușor.',area_l:'Zona în care ajungi ușor',cando:'Ce știi să faci',nfa:'Momentan nu am adresă stabilă',nfa_s:'Angajatorii nu văd asta niciodată. Înseamnă doar că nu îți cerem adresă.',save_profile:'Salvează profilul',how_works:'Cum funcționează',sign_out:'Ieși din cont',language:'Limba',offline:'📴 Fără semnal — îți păstrăm locul. Nu se pierde nimic.',next:'Înainte',skip:'Sari peste',start:'Începe',send:'Trimite',back:'Înapoi',chat_ph:'Întreabă orice — ce ușă, cum să te îmbraci, pe cine să cauți…',checked:'✓ VERIFICAT',st_waiting:'ÎN AȘTEPTARE',st_hired:'ANGAJAT',st_no:'NU DE DATA ASTA',st_withdrawn:'RETRAS',st_closed:'ÎNCHIS — FĂRĂ RĂSPUNS',w1t:'Ture adevărate, aproape de tine',w1b:'Muncă plătită, cu ziua. Nimic de aici nu e probă, interviu sau muncă neplătită.',w2t:'Fără CV. Fără acte.',w2b:'Aplici cu o atingere. Primești răspuns în 24 de ore — iar dacă nimeni nu răspunde, o închidem noi ca să poți merge în altă parte.',w3t:'Banii sunt deja puși deoparte',w3b:'Firma trebuie să depună salariul întreg înainte ca jobul să apară. Dacă banii nu există, jobul nu apare deloc.',w4t:'Vii, atingi, ești plătit',w4b:'Atingi când ajungi și când termini. Asta e dovada muncii tale și asta îți eliberează banii.',sk_Cleaning:'Curățenie',sk_Kitchen:'Bucătărie',sk_Warehouse:'Depozit',sk_Removals:'Mutări',sk_Gardening:'Grădinărit',sk_Retail:'Magazin',sk_Labouring:'Muncă necalificată',sk_Events:'Evenimente',sk_Care:'Îngrijire',sk_Driving:'Șofat',sk_Security:'Pază',sk_Painting:'Zugrăvit'},
+pl:{"nav_wallet":"Portfel","beta_free":"\ud83d\udc9a Beta \u2014 wszystko darmowe do startu","reset_first":"Najpierw wpisz email powy\u017cej, potem dotknij link resetu.","bad_email":"To nie wygl\u0105da jak adres email.","reset_sent":"\ud83d\udce7 Link resetu wys\u0142any na","reset_wait":"ponownie za {s}s","reset_again_in":"Wy\u015blij ponownie za {s}s","reset_check_spam":"nie ma? Sprawd\u017a folder spam.","pw_short":"Has\u0142o musi mie\u0107 min. 8 znak\u00f3w. Twoje ma {n}.","pw_saved":"\u2713 Nowe has\u0142o zapisane \u2014 jeste\u015b zalogowany","np_title":"Wybierz nowe has\u0142o","np_sub":"Klikn\u0105\u0142e\u015b link resetu \u2014 teraz ustaw nowe.","np_label":"Nowe has\u0142o","np_save":"Zapisz has\u0142o","earned_week":"zarobione w tym tyg.","applications":"zg\u0142oszenia","rating":"ocena","free_month":"\u2605 Darmowy miesi\u0105c \u00b7 zosta\u0142o {n} dni","area_unset":"Dodaj okolic\u0119 w Koncie",tagline:'Prawdziwa praca. Prawdziwa zapłata. Prawdziwa droga powrotu.',join_title:'Dołącz do bety',join_sub:'Dwie minuty. Bez dokumentów, bez CV, bez historii życia.',here_to:'Jestem tu, aby…',find_work:'Znaleźć pracę',hire_people:'Zatrudnić ludzi',first_name:'Imię (lub nazwa firmy)',email:'Email',password:'Hasło',create_acc:'Załóż konto',have_acc:'Masz już konto?',sign_in:'Zaloguj się',wb_title:'Witaj z powrotem',wb_sub:'Tylko email i hasło.',forgot:'Nie pamiętasz?',reset_link:'Wyślij link do resetu',no_acc:'Nie masz konta?',create_one:'Załóż je',nav_jobs:'Praca',nav_mine:'Moje',nav_account:'Konto',banner:'⚡ Zapłata gwarantowana z góry · odpowiedź w 24 godz.',no_jobs_t:'Na razie brak ofert.',no_jobs_b:'To zupełnie nowa beta — oferty pojawią się, gdy tylko pracodawca coś doda.',apply:'⚡ Aplikuj jednym dotknięciem',sending:'Wysyłanie…',applied:'✓ Zgłoszono — odpowiedź w 24 godz.',got_one:'🎉 Masz tę pracę — zobacz „Moje”',not_time:'Nie tym razem',for_day:'za dzień',hrs:'godz.',my_apps:'Moje zgłoszenia',youve_got:'🎉 Praca jest Twoja. Przyjdź',at:'adres',be_paid:'Zapłata po zakończeniu zmiany.',waiting_emp:'Czekamy na pracodawcę — ma 24 godziny na odpowiedź.',not_this:'Nie tym razem. Nie poddawaj się — codziennie są nowe zmiany.',auto_closed:'Brak odpowiedzi w 24 godziny, więc zamknęliśmy zgłoszenie. Możesz brać inną pracę.',withdraw:'Wycofaj zgłoszenie',checkin:'📍 Jestem na miejscu — melduj',checkin_done:'Zameldowano o',tap_finish:'dotknij po skończeniu.',finish:'Zmiana skończona',shift_done:'✅ Zmiana zaliczona',earned:'zarobione. W wersji na żywo wypłata następuje teraz.',msg_emp:'💬 Napisz do pracodawcy',directions:'🚇 Dojazd',map:'🗺️ Mapa',profile_t:'Twój profil',profile_s:'Pracodawcy to widzą. Im więcej uzupełnisz, tym łatwiej powiedzą „tak”.',area_l:'Okolica, do której łatwo dojedziesz',cando:'Co potrafisz',nfa:'Nie mam teraz stałego adresu',nfa_s:'Pracodawcy tego nie widzą. Po prostu nie zapytamy o adres.',save_profile:'Zapisz profil',how_works:'Jak to działa',sign_out:'Wyloguj',language:'Język',offline:'📴 Brak zasięgu — nic nie przepadło. Twoje miejsce czeka.',next:'Dalej',skip:'Pomiń',start:'Zaczynamy',send:'Wyślij',back:'Wstecz',chat_ph:'Pytaj o wszystko — które drzwi, w co się ubrać, kogo szukać…',checked:'✓ SPRAWDZONY',st_waiting:'OCZEKUJE',st_hired:'ZATRUDNIONY',st_no:'NIE TYM RAZEM',st_withdrawn:'WYCOFANE',st_closed:'ZAMKNIĘTE — BRAK ODPOWIEDZI',w1t:'Prawdziwe zmiany, blisko Ciebie',w1b:'Płatna praca na dniówki. Nic tu nie jest próbą, rozmową ani przysługą za darmo.',w2t:'Bez CV. Bez dokumentów.',w2b:'Jedno dotknięcie i zgłoszenie wysłane. Odpowiedź w 24 godziny — a jeśli nikt nie odpowie, zamykamy sprawę, żebyś mógł szukać dalej.',w3t:'Pieniądze już czekają',w3b:'Firma musi odłożyć całą wypłatę, zanim jej oferta się pojawi. Jeśli pieniędzy nie ma, oferty nie zobaczysz.',w4t:'Przyjdź, dotknij, odbierz zapłatę',w4b:'Dotknij po przyjściu i po skończeniu. To Twój dowód pracy i to on uruchamia wypłatę.',sk_Cleaning:'Sprzątanie',sk_Kitchen:'Kuchnia',sk_Warehouse:'Magazyn',sk_Removals:'Przeprowadzki',sk_Gardening:'Ogród',sk_Retail:'Sklep',sk_Labouring:'Prace fizyczne',sk_Events:'Eventy',sk_Care:'Opieka',sk_Driving:'Kierowca',sk_Security:'Ochrona',sk_Painting:'Malowanie'},
+ar:{"nav_wallet":"\u0627\u0644\u0645\u062d\u0641\u0638\u0629","beta_free":"\ud83d\udc9a \u0646\u0633\u062e\u0629 \u062a\u062c\u0631\u064a\u0628\u064a\u0629 \u2014 \u0643\u0644 \u0634\u064a\u0621 \u0645\u062c\u0627\u0646\u064a \u062d\u062a\u0649 \u0627\u0644\u0625\u0637\u0644\u0627\u0642","reset_first":"\u0627\u0643\u062a\u0628 \u0628\u0631\u064a\u062f\u0643 \u0623\u0639\u0644\u0627\u0647 \u0623\u0648\u0644\u0627\u064b\u060c \u062b\u0645 \u0627\u0636\u063a\u0637 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646.","bad_email":"\u0647\u0630\u0627 \u0644\u0627 \u064a\u0628\u062f\u0648 \u0639\u0646\u0648\u0627\u0646 \u0628\u0631\u064a\u062f \u0625\u0644\u0643\u062a\u0631\u0648\u0646\u064a.","reset_sent":"\ud83d\udce7 \u0623\u064f\u0631\u0633\u0644 \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646 \u0625\u0644\u0649","reset_wait":"\u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u0625\u0631\u0633\u0627\u0644 \u0645\u062c\u062f\u062f\u0627\u064b \u0628\u0639\u062f {s} \u062b","reset_again_in":"\u0623\u0631\u0633\u0644 \u0645\u062c\u062f\u062f\u0627\u064b \u0628\u0639\u062f {s} \u062b","reset_check_spam":"\u0644\u0645 \u064a\u0635\u0644\u061f \u062a\u0641\u0642\u062f \u0645\u062c\u0644\u062f \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u063a\u064a\u0631 \u0627\u0644\u0645\u0631\u063a\u0648\u0628\u0629.","pw_short":"\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u062a\u062d\u062a\u0627\u062c \u0668 \u0623\u062d\u0631\u0641 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644. \u0644\u062f\u064a\u0643 {n}.","pw_saved":"\u2713 \u062d\u064f\u0641\u0638\u062a \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062c\u062f\u064a\u062f\u0629 \u2014 \u062a\u0645 \u062a\u0633\u062c\u064a\u0644 \u062f\u062e\u0648\u0644\u0643","np_title":"\u0627\u062e\u062a\u0631 \u0643\u0644\u0645\u0629 \u0645\u0631\u0648\u0631 \u062c\u062f\u064a\u062f\u0629","np_sub":"\u0627\u062a\u0628\u0639\u062a \u0631\u0627\u0628\u0637 \u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u0639\u064a\u064a\u0646 \u2014 \u0627\u0644\u0622\u0646 \u0639\u064a\u0651\u0646 \u0627\u0644\u062c\u062f\u064a\u062f\u0629.","np_label":"\u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631 \u0627\u0644\u062c\u062f\u064a\u062f\u0629","np_save":"\u062d\u0641\u0638 \u0643\u0644\u0645\u0629 \u0627\u0644\u0645\u0631\u0648\u0631","earned_week":"\u0645\u0643\u0627\u0633\u0628 \u0647\u0630\u0627 \u0627\u0644\u0623\u0633\u0628\u0648\u0639","applications":"\u0627\u0644\u0637\u0644\u0628\u0627\u062a","rating":"\u0627\u0644\u062a\u0642\u064a\u064a\u0645","free_month":"\u2605 \u0634\u0647\u0631 \u0645\u062c\u0627\u0646\u064a \u00b7 \u0628\u0627\u0642\u064d {n} \u064a\u0648\u0645\u0627\u064b","area_unset":"\u0623\u0636\u0641 \u0645\u0646\u0637\u0642\u062a\u0643 \u0641\u064a \u0627\u0644\u062d\u0633\u0627\u0628",tagline:'عمل حقيقي. أجر حقيقي. طريق حقيقي للعودة.',join_title:'انضم إلى النسخة التجريبية',join_sub:'دقيقتان. بلا أوراق، بلا سيرة ذاتية، بلا قصة حياة.',here_to:'أنا هنا من أجل…',find_work:'البحث عن عمل',hire_people:'توظيف عمال',first_name:'الاسم الأول (أو اسم النشاط التجاري)',email:'البريد الإلكتروني',password:'كلمة المرور',create_acc:'إنشاء حساب',have_acc:'لديك حساب بالفعل؟',sign_in:'تسجيل الدخول',wb_title:'مرحباً بعودتك',wb_sub:'بريدك الإلكتروني وكلمة المرور فقط.',forgot:'نسيتها؟',reset_link:'أرسل لي رابط إعادة التعيين',no_acc:'ليس لديك حساب؟',create_one:'أنشئ حساباً',nav_jobs:'الوظائف',nav_mine:'طلباتي',nav_account:'الحساب',banner:'⚡ الأجر مضمون مسبقاً · الرد خلال ٢٤ ساعة',no_jobs_t:'لا توجد وظائف حالياً.',no_jobs_b:'هذه نسخة تجريبية جديدة — تظهر الوظائف هنا فور نشر صاحب العمل لها.',apply:'⚡ تقديم بلمسة واحدة',sending:'جارٍ الإرسال…',applied:'✓ تم التقديم — الرد خلال ٢٤ ساعة',got_one:'🎉 حصلت عليها — انظر "طلباتي"',not_time:'ليس هذه المرة',for_day:'لليوم كاملاً',hrs:'ساعات',my_apps:'طلباتي',youve_got:'🎉 الوظيفة لك. احضر',at:'في',be_paid:'ستستلم أجرك فور انتهاء الوردية.',waiting_emp:'بانتظار صاحب العمل — أمامه ٢٤ ساعة للرد.',not_this:'ليست هذه. واصل — وظائف جديدة تصل يومياً.',auto_closed:'لا رد خلال ٢٤ ساعة، فأغلقنا الطلب. أنت حر في قبول عمل آخر.',withdraw:'سحب الطلب',checkin:'📍 وصلت — تسجيل الحضور',checkin_done:'سُجّل الحضور في',tap_finish:'اضغط عند الانتهاء.',finish:'انتهت الوردية',shift_done:'✅ اكتملت الوردية',earned:'مكتسبة. في النسخة الفعلية تُدفع الآن.',msg_emp:'💬 راسل صاحب العمل',directions:'🚇 الاتجاهات',map:'🗺️ الخريطة',profile_t:'ملفك الشخصي',profile_s:'أصحاب العمل يرون هذا. كلما أكملت أكثر، سهُل عليهم القبول.',area_l:'المنطقة التي تصلها بسهولة',cando:'ما الذي تجيده',nfa:'ليس لدي عنوان ثابت حالياً',nfa_s:'لا يظهر هذا لأصحاب العمل أبداً. فقط لن نطلب منك عنواناً.',save_profile:'حفظ الملف',how_works:'كيف يعمل التطبيق',sign_out:'تسجيل الخروج',language:'اللغة',offline:'📴 لا إشارة — مكانك محفوظ. لم يضِع شيء.',next:'التالي',skip:'تخطّ',start:'ابدأ الاستخدام',send:'إرسال',back:'رجوع',chat_ph:'اسأل عن أي شيء — أي باب، ماذا تلبس، عمن تسأل…',checked:'✓ موثّق',st_waiting:'قيد الانتظار',st_hired:'تم التوظيف',st_no:'ليس هذه المرة',st_withdrawn:'مسحوب',st_closed:'أُغلق — لا رد',w1t:'ورديات حقيقية قريبة منك',w1b:'عمل مدفوع يوماً بيوم. لا شيء هنا تجربة أو مقابلة أو عمل بلا أجر.',w2t:'بلا سيرة ذاتية. بلا أوراق.',w2b:'لمسة واحدة للتقديم. تصلك الإجابة خلال ٢٤ ساعة — وإن لم يرد أحد، نغلق الطلب لتذهب إلى غيره.',w3t:'المال محجوز مسبقاً',w3b:'على صاحب العمل إيداع الأجر كاملاً قبل ظهور وظيفته. إن لم يكن المال موجوداً، فلن ترى الوظيفة أصلاً.',w4t:'احضر، اضغط، استلم أجرك',w4b:'اضغط عند الوصول وعند الانتهاء. هذا سجل عملك، وهو ما يحرر أجرك.',sk_Cleaning:'تنظيف',sk_Kitchen:'مطبخ',sk_Warehouse:'مستودع',sk_Removals:'نقل أثاث',sk_Gardening:'بستنة',sk_Retail:'بيع بالتجزئة',sk_Events:'فعاليات',sk_Care:'رعاية',sk_Driving:'قيادة',sk_Security:'أمن',sk_Labouring:'عمالة',sk_Painting:'دهان'},
+so:{"nav_wallet":"Boorso","beta_free":"\ud83d\udc9a Beta \u2014 wax walba bilaash ilaa furitaanka","reset_first":"Marka hore kor ku qor iimaylkaaga, kadib taabo linkiga.","bad_email":"Tani uma eka ciwaan iimayl.","reset_sent":"\ud83d\udce7 Linkiga cusboonaysiinta waa loo diray","reset_wait":"mar kale dir {s}s gudahood","reset_again_in":"Dib u dir {s}s kadib","reset_check_spam":"ma helin? Fiiri spam-ka.","pw_short":"Furuhu wuxuu u baahan yahay ugu yaraan 8 xaraf. Kaagu waa {n}.","pw_saved":"\u2713 Furaha cusub waa la keydiyay \u2014 waad gashay","np_title":"Dooro fure cusub","np_sub":"Waxaad raacday linkiga \u2014 hadda deji kan cusub.","np_label":"Fure cusub","np_save":"Keydi furaha","earned_week":"kasbashada usbuucan","applications":"codsiyo","rating":"qiimayn","free_month":"\u2605 Bil bilaash \u00b7 {n} maalmood ayaa haray","area_unset":"Aaggaaga ku dar Akoonka",tagline:'Shaqo dhab ah. Mushahar dhab ah. Waddo dhab ah oo dib loogu soo laabto.',join_title:'Ku biir tijaabada',join_sub:'Laba daqiiqo. Dukumenti malaha, CV malaha, sheeko nolol malaha.',here_to:'Waxaan halkan u imid…',find_work:'Shaqo raadin',hire_people:'Shaqaale qorasho',first_name:'Magaca (ama magaca ganacsiga)',email:'Iimayl',password:'Furaha sirta',create_acc:'Samee akoon',have_acc:'Hore akoon ma u leedahay?',sign_in:'Gal',wb_title:'Soo dhawoow mar kale',wb_sub:'Kaliya iimaylkaaga iyo furahaaga.',forgot:'Ma ilowday?',reset_link:'Ii soo dir link cusboonaysiin',no_acc:'Akoon malahaysid?',create_one:'Mid samee',nav_jobs:'Shaqooyin',nav_mine:'Kayga',nav_account:'Akoon',banner:'⚡ Mushaharku waa dammaanad · jawaab 24 saacadood gudahood',no_jobs_t:'Weli shaqo ma jirto.',no_jobs_b:'Tani waa tijaabo cusub — shaqooyinku halkan ayay ka soo muuqdaan isla marka loo-shaqeeye uu dhejiyo.',apply:'⚡ Hal taabasho ku codso',sending:'Waa la dirayaa…',applied:'✓ Waa la codsaday — jawaab 24 saacadood gudahood',got_one:'🎉 Waad heshay — eeg "Kayga"',not_time:'Markan maaha',for_day:'maalinta oo dhan',hrs:'saacadood',my_apps:'Codsiyadayda',youve_got:'🎉 Waa taada. Imow',at:'goobta',be_paid:'Waxaad mushahar heli doontaa marka wardiyadu dhammaato.',waiting_emp:'Waxaan sugaynaa loo-shaqeeyaha — wuxuu haystaa 24 saacadood.',not_this:'Tani maaha. Sii wad — shaqooyin cusub ayaa maalin kasta yimaada.',auto_closed:'Jawaab lama helin 24 saacadood gudahood, markaa waan xirnay. Xor baad u tahay shaqo kale.',withdraw:'Codsiga ka noqo',checkin:'📍 Waan imid — is diiwaangeli',checkin_done:'Waa la diiwaangeliyay',tap_finish:'taabo markaad dhammayso.',finish:'Wardiyadu way dhammaatay',shift_done:'✅ Wardiyadu waa dhammaatay',earned:'la kasbaday. Nooca tooska ah hadda ayaa la bixiyaa.',msg_emp:'💬 Farriin u dir loo-shaqeeyaha',directions:'🚇 Jihooyin',map:'🗺️ Khariidad',profile_t:'Profile-kaaga',profile_s:'Loo-shaqeeyayaashu way arkaan. Inta aad buuxiso ayay u fududahay inay "haa" yiraahdaan.',area_l:'Aagga aad si fudud u gaari karto',cando:'Waxa aad qaban karto',nfa:'Hadda ciwaan joogto ah malihi',nfa_s:'Tan waligeed looma muujiyo loo-shaqeeyayaasha. Waxay kaliya tahay inaanan ku waydiin ciwaan.',save_profile:'Kaydi profile-ka',how_works:'Sida ay u shaqayso',sign_out:'Ka bax',language:'Luqadda',offline:'📴 Shabakad malaha — meeshaadu way taagan tahay. Waxba ma lumin.',next:'Xiga',skip:'Ka bood',start:'Bilow isticmaalka',send:'Dir',back:'Noqo',chat_ph:'Wax kasta waydii — albaabkee, maxaad xiranaysaa, yaad raadinaysaa…',checked:'✓ LA HUBIYAY',st_waiting:'SUGITAAN',st_hired:'WAA LA QORAY',st_no:'MARKAN MAAHA',st_withdrawn:'WAA LAGA NOQDAY',st_closed:'WAA LA XIRAY — JAWAAB MALEH',w1t:'Wardiyo dhab ah, kuu dhow',w1b:'Shaqo mushahar leh, maalin maalin. Waxba halkan kama jiraan tijaabo, wareysi, ama shaqo lacag la\'aan ah.',w2t:'CV malaha. Dukumenti malaha.',w2b:'Hal taabasho ku codso. Jawaab waxaad helaysaa 24 saacadood gudahood — haddii aan cidna jawaabin, waan xiraynaa si aad meel kale u tagto.',w3t:'Lacagtu horay ayay u taallaa',w3b:'Ganacsigu waa inuu dhigaa mushaharka oo dhan ka hor inta shaqadiisu soo muuqan. Haddii lacagtu jirin, shaqada ma arki doontid.',w4t:'Imow, taabo, mushahar qaado',w4b:'Taabo markaad timaado iyo markaad dhammayso. Kaasi waa diiwaankaaga shaqada, waana waxa mushaharkaaga sii daaya.',sk_Cleaning:'Nadiifin',sk_Kitchen:'Jiko',sk_Warehouse:'Bakhaar',sk_Removals:'Guurin',sk_Gardening:'Beero',sk_Retail:'Dukaan',sk_Labouring:'Shaqo adag',sk_Events:'Munaasabado',sk_Care:'Daryeel',sk_Driving:'Wadis',sk_Security:'Ammaan',sk_Painting:'Rinji'},
+ti:{"nav_wallet":"\u12cb\u120c\u1275","beta_free":"\ud83d\udc9a \u1264\u1273 \u2014 \u12ad\u1233\u1265 \u121d\u1305\u121b\u122d \u12a9\u1209 \u1290\u133b","reset_first":"\u1218\u1300\u1218\u122d\u1273 \u12a2\u1218\u12ed\u120d\u12ab \u12a3\u1265 \u120b\u12d5\u120a \u133d\u1213\u134d\u1363 \u12f0\u1213\u122d \u120a\u1295\u12ad \u1270\u1295\u12ad\u134d\u1362","bad_email":"\u12a5\u12da \u12a2\u1218\u12ed\u120d \u12a3\u12ed\u1218\u1235\u120d\u1295\u1362","reset_sent":"\ud83d\udce7 \u1293\u12ed \u121d\u1255\u12eb\u122d \u120a\u1295\u12ad \u1270\u120b\u12a2\u12b9 \u1293\u1265","reset_wait":"\u12ab\u120d\u12a5 \u12ad\u1275\u1230\u12f5\u12f5 \u1275\u12bd\u12a5\u120d \u12a3\u1265 {s}\u1230","reset_again_in":"\u12f0\u130a\u121d\u12ab \u1235\u12f0\u12f5 \u12a3\u1265 {s}\u1230","reset_check_spam":"\u12a3\u12ed\u1218\u1338\u1295 \u12f5\u12e9? \u1235\u1353\u121d \u134e\u120d\u12f0\u122d \u122d\u12a0\u1362","pw_short":"\u1218\u1215\u1208\u134a \u1243\u120d \u1265\u12cd\u1211\u12f1 8 \u134a\u12f0\u120b\u1275 \u12e8\u12f5\u120d\u12ee\u1362 \u1293\u1275\u12ab {n} \u12a3\u1208\u12ce\u1362","pw_saved":"\u2713 \u1213\u12f5\u123d \u1218\u1215\u1208\u134a \u1243\u120d \u1270\u12d3\u1242\u1261 \u2014 \u12a3\u1272\u12bb \u12a3\u1208\u12bb","np_title":"\u1213\u12f5\u123d \u1218\u1215\u1208\u134a \u1243\u120d \u121d\u1228\u133d","np_sub":"\u120a\u1295\u12ad \u1270\u12b8\u1272\u120d\u12ab \u2014 \u1215\u1302 \u12a5\u1272 \u1213\u12f5\u123d \u12a3\u1250\u121d\u1325\u1362","np_label":"\u1213\u12f5\u123d \u1218\u1215\u1208\u134a \u1243\u120d","np_save":"\u1218\u1215\u1208\u134a \u1243\u120d \u12d3\u1245\u1265","earned_week":"\u1293\u12ed\u12da \u1230\u1219\u1295 \u12a5\u1276\u1275","applications":"\u121d\u120d\u12ad\u1273\u1273\u1275","rating":"\u12f0\u1228\u1303","free_month":"\u2605 \u1290\u133b \u12c8\u122d\u1212 \u00b7 {n} \u1218\u12d3\u120d\u1273\u1275 \u1270\u122a\u1349","area_unset":"\u12a8\u1263\u1262\u12bb \u12a3\u1265 \u1215\u1233\u1265 \u12c8\u1235\u12bd",tagline:'ናይ ብሓቂ ስራሕ። ናይ ብሓቂ ደሞዝ። ናይ ብሓቂ መንገዲ ምምላስ።',join_title:'ኣብ ቤታ ተጸንበር',join_sub:'ክልተ ደቒቕ። ሰነድ የለን፣ CV የለን፣ ታሪኽ ህይወት የለን።',here_to:'ኣብዚ ዝመጻእኩ…',find_work:'ስራሕ ክደሊ',hire_people:'ሰራሕተኛታት ክቖጽር',first_name:'ስም (ወይ ስም ትካል)',email:'ኢመይል',password:'መሕለፊ ቃል',create_acc:'ሕሳብ ክፈት',have_acc:'ሕሳብ ኣለካ ድዩ?',sign_in:'እቶ',wb_title:'እንቋዕ ተመለስካ',wb_sub:'ኢመይልካን መሕለፊ ቃልካን ጥራይ።',forgot:'ረሲዕካዮ ዲኻ?',reset_link:'ናይ ምቕያር ሊንክ ስደደለይ',no_acc:'ሕሳብ የብልካን ድዩ?',create_one:'ሓደ ክፈት',nav_jobs:'ስራሕቲ',nav_mine:'ናተይ',nav_account:'ሕሳብ',banner:'⚡ ደሞዝ ብቕድሚኡ ውሑስ · መልሲ ኣብ ውሽጢ 24 ሰዓታት',no_jobs_t:'ገና ስራሕ የለን።',no_jobs_b:'እዚ ሓድሽ ቤታ እዩ — ወሃብ ስራሕ ምስ ዝልጥፍ ኣብዚ ይረኣዩ።',apply:'⚡ ብሓደ ምትንካፍ ኣመልክት',sending:'ይለኣኽ ኣሎ…',applied:'✓ ኣመልኪትካ — መልሲ ኣብ ውሽጢ 24 ሰዓታት',got_one:'🎉 ረኺብካያ — "ናተይ" ርአ',not_time:'ሎሚ ኣይኮነን',for_day:'ንመዓልቲ',hrs:'ሰዓታት',my_apps:'ናተይ ምልክታታት',youve_got:'🎉 ናትካ እያ። ምጻእ',at:'ኣብ',be_paid:'ስራሕ ምስ ተወደአ ደሞዝካ ትቕበል።',waiting_emp:'ወሃብ ስራሕ ንጽበ ኣለና — 24 ሰዓታት ኣለዎ።',not_this:'እዚኣ ኣይኮነትን። ቀጽል — ሓደስቲ ስራሕቲ መዓልታዊ ይመጹ።',auto_closed:'ኣብ 24 ሰዓታት መልሲ ስለ ዘይነበረ ዓጺናዮ። ካልእ ስራሕ ክትወስድ ነጻ ኢኻ።',withdraw:'ምልክታ ስሓብ',checkin:'📍 በጺሐ — ተመዝገብ',checkin_done:'ተመዝጊቡ ኣብ',tap_finish:'ምስ ወዳእካ ተንክፍ።',finish:'ስራሕ ተወዲኡ',shift_done:'✅ ስራሕ ተወዲኡ',earned:'ተረኺቡ። ኣብቲ ቀጥታዊ ሕታም ሕጂ ይኽፈል።',msg_emp:'💬 ንወሃብ ስራሕ ጽሓፍ',directions:'🚇 ኣንፈት',map:'🗺️ ካርታ',profile_t:'ፕሮፋይልካ',profile_s:'ወሃብቲ ስራሕ ይርእይዎ። ብዙሕ ምስ እትመልእ፣ "እወ" ምባል ይቐልል።',area_l:'ብቐሊሉ እትበጽሖ ከባቢ',cando:'እትኽእሎ ነገር',nfa:'ሕጂ ቀዋሚ ኣድራሻ የብለይን',nfa_s:'እዚ ንወሃብቲ ስራሕ ኣይረአን። ኣድራሻ ኣይንሓተካን ማለት ጥራይ እዩ።',save_profile:'ፕሮፋይል ዓቅብ',how_works:'ከመይ ከም ዝሰርሕ',sign_out:'ውጻእ',language:'ቋንቋ',offline:'📴 መስመር የለን — ቦታኻ ተዓቂቡ ኣሎ። ዝጠፍአ የለን።',next:'ቀጻሊ',skip:'ዝለል',start:'ጀምር',send:'ስደድ',back:'ተመለስ',chat_ph:'ዝኾነ ሕተት — ኣየናይ ማዕጾ፣ እንታይ ክትክደን፣ ንመን ክትደሊ…',checked:'✓ ተረጋጊጹ',st_waiting:'ይጽበ',st_hired:'ተቖጺሩ',st_no:'ሎሚ ኣይኮነን',st_withdrawn:'ተሳሒቡ',st_closed:'ተዓጽዩ — መልሲ የለን',w1t:'ናይ ብሓቂ ስራሕቲ፣ ጥቓኻ',w1b:'ዝኽፈል ስራሕ፣ መዓልቲ ብመዓልቲ። ኣብዚ ዘሎ ዋላ ሓደ ፈተነ፣ ቃለ-መጠይቕ ወይ ብዘይ ክፍሊት ኣይኮነን።',w2t:'CV የለን። ሰነድ የለን።',w2b:'ብሓደ ምትንካፍ ኣመልክት። ኣብ ውሽጢ 24 ሰዓታት መልሲ ትረክብ — ማንም እንተ ዘይመለሰ፣ ንሕና ንዓጽዎ እሞ ናብ ካልእ ክትከይድ ትኽእል።',w3t:'ገንዘብ ድሮ ተቐሚጡ ኣሎ',w3b:'ትካል ቅድሚ ስራሑ ምርኣዩ ምሉእ ደሞዝ ከቐምጥ ኣለዎ። ገንዘብ እንተ ዘየለ፣ ስራሕ ፈጺምካ ኣይትርእን።',w4t:'ምጻእ፣ ተንክፍ፣ ተኸፈል',w4b:'ምስ በጻሕካን ምስ ወዳእካን ተንክፍ። እዚ ናይ ስራሕካ መዝገብ እዩ፣ ንሱ ድማ ደሞዝካ የፍትሕ።',sk_Cleaning:'ጽሬት',sk_Kitchen:'ክሽነ',sk_Warehouse:'መኽዘን',sk_Removals:'ምግዓዝ',sk_Gardening:'ጀርዲን',sk_Retail:'ድኳን',sk_Labouring:'ጉልበታዊ ስራሕ',sk_Events:'ኣጋጣሚታት',sk_Care:'ክንክን',sk_Driving:'ምዝዋር',sk_Security:'ጸጥታ',sk_Painting:'ቀለም'}
 };
 
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v1.3';
-const BUILD_FULL='v1.3 · 7 Aug 2026 · home dashboard, full-screen tour, working resets';
+const BUILD='v1.4';
+const BUILD_FULL='v1.4 · 7 Aug 2026 · wallet, CV builder, supporters, portals, dark mode';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -502,10 +655,12 @@ function isAdmin(){return me&&ADMINS.includes((me.email||'').toLowerCase())}
 function buildNav(){
   const nav=document.getElementById('nav');
   const items=myProfile.role==='employer'
-    ?[['v-post','➕','Post'],['v-listings','📋','Listings'],['v-account','⚙️',t('nav_account')]]
-    :[['v-jobs','💼',t('nav_jobs')],['v-mine','📋',t('nav_mine')],['v-account','⚙️',t('nav_account')]];
+    ?[['v-post','➕','Post'],['v-listings','📋','Listings'],['ava','🤖','Ava'],['v-account','⚙️',t('nav_account')]]
+    :[['v-jobs','💼',t('nav_jobs')],['v-wallet','💷',t('nav_wallet')],['ava','🤖','Ava'],['v-mine','📋',t('nav_mine')],['v-account','⚙️',t('nav_account')]];
   if(isAdmin())items.splice(items.length-1,0,['v-admin','🛡️','Review']);
-  nav.innerHTML=items.map(i=>`<div data-v="${i[0]}" onclick="navTo('${i[0]}')"><span>${i[1]}</span>${i[2]}</div>`).join('');
+  nav.innerHTML=items.map(i=>i[0]==='ava'
+    ?`<div class="ava-tab" onclick="avaSoon()"><span class="nem">${i[1]}</span>${i[2]}</div>`
+    :`<div data-v="${i[0]}" onclick="navTo('${i[0]}')"><span>${i[1]}</span>${i[2]}</div>`).join('');
   nav.classList.remove('hidden');
 }
 function navTo(v){
@@ -516,6 +671,7 @@ function navTo(v){
   show(v);
   if(v==='v-jobs')loadJobs();
   if(v==='v-mine')loadMine();
+  if(v==='v-wallet')loadWallet();
   if(v==='v-listings')loadListings();
   if(v==='v-account'&&myProfile)renderProfileCard(myProfile);
   if(v==='v-admin')loadAdmin();
@@ -957,6 +1113,14 @@ async function afterAuth(){
   const ls=document.getElementById('lang-select');
   if(ls&&!ls.options.length)ls.innerHTML=Object.entries(LANGS).map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
   if(ls)ls.value=LANG;
+  try{
+    const dk=localStorage.getItem('sc_dark')==='1';
+    document.body.classList.toggle('dark',dk);
+    const sw=document.getElementById('sw-dark');if(sw)sw.classList.toggle('on',dk);
+  }catch(e){}
+  const ph=document.getElementById('set-phone');
+  if(ph&&p.phone!==undefined){ph.value=p.phone||'';
+    const swp=document.getElementById('sw-phone');if(swp)swp.classList.toggle('on',!!p.phone_public);}
   // Whole business side goes dark blue, so an employer never feels like
   // they're using the worker app with different words in it.
   document.body.classList.toggle('emp',p.role==='employer');
@@ -987,9 +1151,12 @@ async function paintDash(){
   document.getElementById('st-rating-l').textContent=t('rating');
   document.getElementById('st-rating').textContent=myProfile.rating?myProfile.rating+'★':'—';
   // Free month: real policy, counted from the day the account was made.
-  const made=new Date(me.created_at);
-  const daysLeft=Math.max(0,30-Math.floor((Date.now()-made.getTime())/86400000));
-  document.getElementById('dash-free').textContent=t('free_month').replace('{n}',daysLeft);
+  const daysLeft=freeDays();
+  const pill=document.getElementById('dash-free');
+  pill.onclick=openPlan;
+  if(daysLeft>5){pill.textContent=t('free_month').replace('{n}',daysLeft);pill.style.background='var(--amber)';}
+  else if(daysLeft>0){pill.textContent='⏱ '+t('free_month').replace('{n}',daysLeft);pill.style.background='#e8843c';}
+  else{pill.textContent=t('beta_free');pill.style.background='var(--green-light)';pill.style.color='var(--green)';}
   try{
     const {data:apps}=await db.from('applications').select('id,status').eq('worker_id',me.id);
     document.getElementById('st-apps').textContent=(apps||[]).length;
@@ -1373,6 +1540,271 @@ function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 // For dropping text safely inside an inline onclick="...'HERE'..."
 function jsq(s){return String(s??'').replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/"/g,'&quot;').replace(/\n/g,' ')}
 
+
+// ================= SHEET (ported from the demo) =================
+function sheet(html){document.getElementById('sheet-body').innerHTML='<div class="grabber"></div>'+html;document.getElementById('sheet-wrap').classList.add('open');}
+function closeSheet(){document.getElementById('sheet-wrap').classList.remove('open');}
+
+// ================= INFO circles (demo text, adapted where beta differs) ==
+const INFO={
+ sub:['💚 How the £15 works','You pay £15 a month. Your first month is free.\n\nIt pays for: the app, insurance on every job, and your instant payouts.\n\nCan\'t afford it? Tap "sponsored membership" — a kind stranger pays it for you. You are never locked out for being skint.\n\n(In the beta nothing is charged at all.)'],
+ deposit:['🔒 Why we ask for a wage deposit','When you post a job, you pay the worker\'s wages up front. We hold that money safely — like a referee holding the prize.\n\n✅ Job done → worker gets the money\n↩️ No worker found → you get it ALL back\n↩️ You unlist the job → you get it ALL back\n\nThis means no fake jobs, and no worker ever works for free.'],
+ escrow:['🔒 Pay guaranteed','The employer already paid the wages for this job into Second Chance BEFORE it was listed.\n\nWe hold the money. When you finish the job, it comes straight to you. Nobody can cheat you out of your pay here.\n\n(In the beta the deposit is simulated — no real money moves yet.)'],
+ samedaypay:['⚡ Same-day pay','Finish a shift → tap checkout → your money lands in your wallet.\n\nNo waiting until the end of the month. Cashing out is free.\n\n(Real payouts switch on at launch, once our lawyer signs off how money is held.)'],
+ pots:['🏦 Savings pot','A little jar for your money. Put a few pounds in whenever you get paid.\n\nIt\'s your money — take it out any time.'],
+ donate:['❤️ Where your donation goes','100% to members: your giving sponsors £15 memberships for people who can\'t pay yet.\n\nOur running costs are covered by subscriptions — never by your donations.'],
+ verify:['✓ What CHECKED means','This business gave us their name, address and phone, and we looked over their first job before any worker could see it.'],
+ nfa2:['🏠 No fixed address?','Totally fine. We never ask for an address, and employers never see whether you have one. You are judged on your work, nothing else.']
+};
+function info(k){const x=INFO[k];sheet('<h2>'+x[0]+'</h2><p class="sub" style="margin-top:10px;font-size:14.5px;white-space:pre-wrap;line-height:1.6">'+x[1]+'</p><div style="height:14px"></div><button class="btn" onclick="closeSheet()">Got it 👍</button>');}
+
+// ============ HOW IT WORKS (word-for-word from the original) ============
+const TUTS={
+ worker:[['💼','Find a job near you','Tap Jobs. The green ring shows how well it fits you.'],['⚡','Apply with one tap','You always get an answer within 24 hours.'],['📍','Do the shift','Check in when you arrive, check out when you finish.'],['💷','Paid the same day','Money lands in your Wallet. Save a little each time.']],
+ employer:[['📝','Describe the job','60 seconds — Ava can write it for you.'],['🔒','Deposit the wages','We hold them safely. Full refund any time.'],['🤝','We find your worker','Hire from ranked, verified applicants.'],['✅','Tap done — they get paid','That is the whole thing.']],
+ supporter:[['💛','Pick an amount','£15 = one full membership for someone who needs it.'],['👀','See who you help','Live counter, real stories, every pound tracked.'],['📣','Share the stories','Stories bring more jobs and more members.']]
+};
+function howItWorks(p){
+  p=p||(myProfile&&myProfile.role==='employer'?'employer':'worker');
+  const tt=TUTS[p];
+  sheet('<h2>How it works</h2><p class="sub" style="margin:6px 0 10px">'+(p==='worker'?'Four steps. That is honestly all.':p==='employer'?'Four steps, zero risk.':'Three steps to change a week.')+'</p>'
+   +tt.map((x,i)=>'<div class="mile done"><div class="rail"><div class="knob">'+x[0]+'</div>'+(i<tt.length-1?'<div class="stem"></div>':'')+'</div><div class="mtxt"><b>'+x[1]+'</b><p>'+x[2]+'</p></div></div>').join('')
+   +'<button class="btn" onclick="closeSheet()">Got it 👍</button>');
+}
+
+// ================= AVA (coming soon, honestly) ==========================
+function avaSoon(){
+  sheet('<div style="text-align:center;padding:6px 0"><div style="font-size:52px">🤖</div>'
+   +'<h2 style="margin:10px 0 6px">Ava — your AI coach</h2>'
+   +'<p class="sub" style="font-size:14px;line-height:1.6">CV help, interview practice, benefits questions, a friendly word on a rough day. Ava is being built right now and arrives at launch.</p>'
+   +'<div style="height:8px"></div><span class="tag p" style="font-size:12px;background:#f0eafa;color:var(--purple);padding:4px 10px;border-radius:8px;font-weight:800">COMING SOON</span>'
+   +'<div style="height:16px"></div><button class="btn" onclick="closeSheet()">Got it 👍</button></div>');
+}
+
+// ================= SPLASH with an age-aware line ========================
+const QUOTES={
+ young:['Small steps still count as steps.','Your pace is fine. Just keep moving.','Showing up is the hardest part — and you\'re here.','One shift can change a whole week.'],
+ mid:['One day of work beats a week of worrying.','You\'ve restarted before. You know how this goes.','Progress isn\'t loud. It looks like today.'],
+ older:['Experience never expires.','Steady hands are always in demand.','Every trade was learned by someone who started over.'],
+ any:['Everyone deserves a second chance. Including you.','Today is a fine day to start again.','The door is open. That\'s all it needs to be.']
+};
+function splashQuote(){
+  let pool=QUOTES.any;
+  const by=myProfile&&myProfile.birth_year;
+  if(by){const age=new Date().getFullYear()-by;
+    if(age<25)pool=QUOTES.young.concat(QUOTES.any);
+    else if(age<40)pool=QUOTES.mid.concat(QUOTES.any);
+    else pool=QUOTES.older.concat(QUOTES.any);}
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+function hideSplash(){
+  const sp=document.getElementById('splash');
+  if(!sp)return;
+  document.getElementById('splash-quote').textContent='“'+splashQuote()+'”';
+  setTimeout(()=>sp.classList.add('gone'),1400);
+  setTimeout(()=>sp.remove(),2100);
+}
+
+// ================= WALLET (all real numbers) ============================
+let walletShifts=[];
+async function loadWallet(){
+  document.getElementById('wal-bal').textContent='£…';
+  try{
+    const {data:apps}=await db.from('applications').select('id, jobs(title,pay_per_hour)').eq('worker_id',me.id);
+    const ids=(apps||[]).map(a=>a.id);
+    let total=0;walletShifts=[];
+    if(ids.length){
+      const {data:sh}=await db.from('shifts').select('application_id,checked_in_at,checked_out_at,completed').in('application_id',ids).eq('completed',true).order('checked_out_at',{ascending:false});
+      (sh||[]).forEach(x=>{
+        const app=(apps||[]).find(a=>a.id===x.application_id);
+        const rate=Number((app&&app.jobs&&app.jobs.pay_per_hour)||0);
+        const mins=(new Date(x.checked_out_at)-new Date(x.checked_in_at))/60000;
+        if(mins>0&&rate>0){const amt=rate*(mins/60);total+=amt;
+          walletShifts.push({t:(app&&app.jobs&&app.jobs.title)||'Shift',amt,when:x.checked_out_at});}
+      });
+    }
+    document.getElementById('wal-bal').textContent='£'+total.toFixed(2);
+    document.getElementById('txns').innerHTML=walletShifts.length
+      ? walletShifts.slice(0,8).map(x=>'<div class="txn"><span>'+esc(x.t)+'<br><span class="sub" style="font-size:11.5px">'+new Date(x.when).toLocaleDateString()+'</span></span><span class="amt">+£'+x.amt.toFixed(2)+'</span></div>').join('')
+      : '<p class="sub" style="padding:8px 0">Nothing yet — your first paid shift will show up here.</p>';
+  }catch(e){document.getElementById('wal-bal').textContent='£0.00';}
+  paintPot();
+}
+function cashOut(){
+  sheet('<h2>⚡ Cash out</h2><p class="sub" style="margin-top:10px;font-size:14.5px;line-height:1.6;white-space:pre-wrap">In the beta no real money moves yet.\n\nAt launch: tap once, and your balance lands in your bank the same day. Free, every time. We\'re holding this back only until our lawyer signs off how the money is held — that protection is the whole point of Second Chance.</p><div style="height:14px"></div><button class="btn" onclick="closeSheet()">Understood 👍</button>');
+}
+function potKey(){return 'sc_pot_'+me.id}
+function getPot(){try{return JSON.parse(localStorage.getItem(potKey()))||{name:'',goal:0,saved:0}}catch(e){return{name:'',goal:0,saved:0}}}
+function setPot(p){try{localStorage.setItem(potKey(),JSON.stringify(p))}catch(e){}}
+function paintPot(){
+  const p=getPot();const el=document.getElementById('pot-area');
+  if(!p.name){el.innerHTML='<p class="sub" style="padding:8px 0">No pot yet. A pot is a little jar — housing deposit, new boots, a phone.</p><button class="btn small ghost" onclick="openSavings()">+ Start a pot</button>';return}
+  const pct=p.goal>0?Math.min(100,Math.round(p.saved/p.goal*100)):0;
+  el.innerHTML='<div class="pot"><div class="em">🏦</div><div class="grow"><b style="font-size:13.5px">'+esc(p.name)+'</b><div class="progress" style="margin-top:6px"><div style="width:'+pct+'%"></div></div></div><b style="font-size:13px">£'+p.saved.toFixed(0)+' / £'+p.goal.toFixed(0)+'</b></div>'
+  +'<button class="btn small ghost" style="margin-top:10px" onclick="openSavings()">Edit pot</button>';
+}
+function openSavings(){
+  const p=getPot();
+  sheet('<h2>🏦 Savings pot</h2><p class="sub" style="margin:6px 0 10px">Name it, set a goal. When real pay starts at launch you can drop a few pounds in after each shift.</p>'
+   +'<label>What are you saving for?</label><input id="pot-name" value="'+esc(p.name)+'" placeholder="e.g. Housing deposit">'
+   +'<label>Goal (£)</label><input id="pot-goal" type="number" value="'+(p.goal||'')+'" placeholder="e.g. 500">'
+   +'<div style="height:14px"></div><button class="btn" onclick="savePot()">Save pot</button>');
+}
+function savePot(){
+  const p=getPot();
+  p.name=document.getElementById('pot-name').value.trim();
+  p.goal=parseFloat(document.getElementById('pot-goal').value)||0;
+  setPot(p);closeSheet();paintPot();toast('🏦 Pot saved');
+}
+function freeDays(){
+  const made=new Date(me.created_at);
+  return Math.max(0,30-Math.floor((Date.now()-made.getTime())/86400000));
+}
+function openPlan(){
+  const d=freeDays();
+  const state=d>0?('Your free month: <b>'+d+' day'+(d===1?'':'s')+' left</b>.'):'Your free month has ended — <b>and the beta stays completely free</b> until launch.';
+  sheet('<h2>⚙️ Your plan</h2><p class="sub" style="margin:8px 0 4px;font-size:14px;line-height:1.6">'+state+'</p>'
+   +'<div class="card" style="margin-top:10px"><b style="font-size:14px">💚 How the £15 works <span class="info" onclick="info(&quot;sub&quot;)">?</span></b>'
+   +'<p class="sub" style="margin-top:6px;line-height:1.55">£15/month after launch, first month free, taken from earnings only after you\'ve been paid. Can\'t afford it? A supporter sponsors you — one tap, no forms, no judgement, nothing pauses.</p></div>'
+   +'<button class="btn" onclick="closeSheet()">Got it 👍</button>');
+}
+
+// ================= SUPPORTERS ==========================================
+let donAmt=15, prevView='v-account';
+function pickDon(el,a){document.querySelectorAll('.don-amt').forEach(d=>d.classList.remove('on'));el.classList.add('on');donAmt=a;
+  document.getElementById('don-btn-amt').textContent='£'+a;donImpact();}
+function donImpact(){
+  const mem=Math.max(1,Math.floor(donAmt/15));
+  document.getElementById('don-people').textContent='🧍'.repeat(Math.min(mem,8))+(mem>8?' +'+(mem-8):'');
+  document.getElementById('don-impact-n').textContent=mem+(mem===1?' person':' people');
+  document.getElementById('don-impact-txt').textContent=donAmt<15?('£'+donAmt+' goes into the pot — every £15 sponsors one full membership.'):('£'+donAmt+' = '+mem+' full monthly membership'+(mem===1?'':'s')+'.');
+}
+function donate(){
+  sheet('<h2>❤️ Thank you</h2><p class="sub" style="margin-top:10px;font-size:14.5px;line-height:1.6;white-space:pre-wrap">Donations open at launch, once the ring-fenced account is set up — so that 100% provably reaches members.\n\nWant to be a founding supporter? Email us and we\'ll save your place:\nsecondchanceapp.uk@gmail.com</p><div style="height:14px"></div><button class="btn" style="background:var(--amber);color:#3a2400" onclick="closeSheet()">I\'ll be there 👍</button>');
+}
+function openSupport(from){prevView=from||'v-account';show('v-support');donImpact();}
+function leaveSupport(){navTo(prevView&&prevView.indexOf('v-')===0?prevView:'v-account');}
+
+// ================= PORTAL SWITCH =======================================
+function portalSheet(){
+  const r=myProfile.role;
+  sheet('<h2>🔀 Switch portal</h2><p class="sub" style="margin:6px 0 12px">Same account, different side of Second Chance.</p>'
+   +(r!=='worker'?'<button class="btn" style="margin-bottom:8px" onclick="switchRole(&quot;worker&quot;)">💼 Worker — find shifts</button>':'')
+   +(r!=='employer'?'<button class="btn blue" style="margin-bottom:8px" onclick="switchRole(&quot;employer&quot;)">🏢 Employer — post shifts</button>':'')
+   +'<button class="btn" style="background:var(--amber);color:#3a2400;margin-bottom:8px" onclick="closeSheet();openSupport(&quot;v-account&quot;)">❤️ Supporter — sponsor memberships</button>'
+   +'<button class="btn ghost" onclick="closeSheet()">Stay where I am</button>');
+}
+async function switchRole(role){
+  if(!confirm(role==='employer'
+    ?'Switch to the employer side?\n\nYou\'ll need to add business details, and your first job will be checked by us before it goes live.'
+    :'Switch to the worker side?'))return;
+  const {error}=await db.from('profiles').update({role}).eq('id',me.id);
+  if(error){toast(error.message.indexOf('account type')>-1?'Run migration 007 first — role switching is still locked by the database.':error.message);return}
+  closeSheet();
+  const {data:p}=await db.from('profiles').select('*').eq('id',me.id).single();
+  if(p){myProfile=p;document.body.classList.toggle('emp',p.role==='employer');buildNav();renderProfileCard(p);navTo(p.role==='employer'?'v-listings':'v-jobs');}
+  toast(role==='employer'?'🏢 You\'re on the business side now':'💼 You\'re on the worker side now');
+}
+
+// ================= DARK MODE + PHONE ===================================
+function toggleDark(){
+  const on=!document.body.classList.contains('dark');
+  document.body.classList.toggle('dark',on);
+  const sw=document.getElementById('sw-dark');if(sw)sw.classList.toggle('on',on);
+  try{localStorage.setItem('sc_dark',on?'1':'0')}catch(e){}
+}
+async function savePhone(){
+  const phone=document.getElementById('set-phone').value.trim();
+  const pub=document.getElementById('sw-phone').classList.contains('on');
+  const {error}=await db.from('profiles').update({phone:phone||null,phone_public:pub}).eq('id',me.id);
+  if(error){toast(error.message.indexOf('column')>-1?'Run migration 007 first — the phone fields aren\'t in the database yet.':error.message);return}
+  toast('✓ Phone settings saved');
+}
+
+// ================= CV BUILDER ==========================================
+const CV_LINES=['I turn up on time, every time.','I work hard and don\'t stop until it\'s done.','I\'m friendly and polite with customers.','I\'m honest — you can trust me with money and keys.','I learn new jobs quickly.','I\'m strong and happy doing physical work.','I stay calm when it\'s busy.','I work well in a team.','I can work early mornings, nights or weekends.'];
+let cvStep=0, cvData=null;
+function cvKey(){return 'sc_cv_'+me.id}
+function getCV(){try{return JSON.parse(localStorage.getItem(cvKey()))||null}catch(e){return null}}
+function openCV(){
+  cvData=getCV()||{name:myProfile.first_name||'',phone:'',email:me.email,lines:[],jobs:[],skills:null};
+  if(!cvData.phone&&myProfile.phone)cvData.phone=myProfile.phone;
+  cvStep=0;show('v-cv');paintCV();
+}
+function cvBack(){if(cvStep>0){cvStep--;paintCV()}else navTo('v-account');}
+function cvNext(){cvStep++;paintCV();}
+function paintCV(){
+  const el=document.getElementById('cv-body');
+  const bar='<div class="progress" style="margin-bottom:16px"><div style="width:'+(cvStep/4*100)+'%"></div></div>';
+  if(cvStep===0){
+    el.innerHTML=bar+'<div class="card"><h2 style="font-size:18px">📄 Let\'s build your CV</h2><p class="sub" style="margin-top:6px;line-height:1.55">Five small steps. No hard words. At the end you get a proper CV you can show any employer.</p><div style="height:12px"></div><label>Your name</label><input id="cv-name" value="'+esc(cvData.name)+'"><label>Phone (so they can call you)</label><input id="cv-phone" type="tel" inputmode="tel" value="'+esc(cvData.phone)+'" placeholder="Optional"><div style="height:14px"></div><button class="btn" onclick="cvSave0()">Next</button></div>';
+  }else if(cvStep===1){
+    el.innerHTML=bar+'<div class="card"><h2 style="font-size:18px">What can you do?</h2><p class="sub" style="margin-top:4px">Tap everything that\'s true.</p><div id="cv-skills" class="role-pick" style="grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px">'
+      +SKILLS.map(function(k){return '<div onclick="this.classList.toggle(\'on\')" class="'+(((cvData.skills||myProfile.skills||[]).indexOf(k)>-1)?'on':'')+'" data-s="'+k+'" style="font-size:13px;padding:10px 6px">'+t('sk_'+k)+'</div>'}).join('')
+      +'</div><div style="height:14px"></div><button class="btn" onclick="cvSave1()">Next</button></div>';
+  }else if(cvStep===2){
+    const jobsHtml=cvData.jobs.map(function(j,i){return '<div class="txn"><span>'+esc(j.what)+' — '+esc(j.where)+' ('+esc(j.when)+')</span><button class="btn small ghost" style="width:auto" onclick="cvData.jobs.splice('+i+',1);paintCV()">✕</button></div>'}).join('');
+    el.innerHTML=bar+'<div class="card"><h2 style="font-size:18px">Work you have done</h2><p class="sub" style="margin-top:4px;line-height:1.5">Any work counts — paid or not. Helping on a market stall counts. Caring for family counts. You can leave this empty.</p>'
+      +'<label>What did you do?</label><input id="cvj-what" placeholder="e.g. Kitchen helper">'
+      +'<label>Where?</label><input id="cvj-where" placeholder="e.g. A café in Hackney">'
+      +'<label>When? (a year is fine)</label><input id="cvj-when" placeholder="e.g. 2024">'
+      +'<div style="height:10px"></div><button class="btn small ghost" onclick="cvAddJob()">+ Add this</button>'
+      +'<div style="margin-top:10px">'+jobsHtml+'</div>'
+      +'<div style="height:14px"></div><button class="btn" onclick="cvNext()">Next</button></div>';
+  }else if(cvStep===3){
+    el.innerHTML=bar+'<div class="card"><h2 style="font-size:18px">Three good things about you</h2><p class="sub" style="margin-top:4px">Tap up to three that are true. Employers love these.</p><div style="margin-top:10px" id="cv-lines">'
+      +CV_LINES.map(function(l,i){var on=cvData.lines.indexOf(l)>-1;return '<div onclick="cvToggleLine('+i+')" style="border:2px solid '+(on?'var(--green)':'var(--line)')+';border-radius:12px;padding:11px 12px;margin-bottom:8px;font-size:13.5px;cursor:pointer;background:'+(on?'var(--green-light)':'var(--card)')+'">'+l+'</div>'}).join('')
+      +'</div><div style="height:8px"></div><button class="btn" onclick="cvNext()">See my CV</button></div>';
+  }else{
+    try{localStorage.setItem(cvKey(),JSON.stringify(cvData))}catch(e){}
+    var skills=(cvData.skills||myProfile.skills||[]);
+    el.innerHTML='<div class="card" id="cv-print" style="padding:22px">'
+      +'<h2 style="font-size:22px">'+esc(cvData.name||'My CV')+'</h2>'
+      +'<p class="sub" style="margin-top:2px">'+esc(myProfile.area||'London')+(cvData.phone?' · '+esc(cvData.phone):'')+' · '+esc(cvData.email)+'</p>'
+      +'<div style="height:1px;background:var(--line);margin:12px 0"></div>'
+      +'<b style="font-size:14px">About me</b>'
+      +'<ul style="margin:6px 0 12px 18px;font-size:13.5px;line-height:1.6">'+(cvData.lines.length?cvData.lines:['Hard-working and reliable.']).map(function(l){return '<li>'+esc(l)+'</li>'}).join('')+'</ul>'
+      +'<b style="font-size:14px">What I can do</b>'
+      +'<p style="font-size:13.5px;margin:6px 0 12px">'+skills.map(function(k){return t('sk_'+k)}).join(' · ')+'</p>'
+      +(cvData.jobs.length?('<b style="font-size:14px">Work I have done</b>'+cvData.jobs.map(function(j){return '<p style="font-size:13.5px;margin:6px 0"><b>'+esc(j.what)+'</b> — '+esc(j.where)+' ('+esc(j.when)+')</p>'}).join('')):'')
+      +'<p class="sub" style="margin-top:12px">References available on request · Verified member of Second Chance</p>'
+      +'</div>'
+      +'<button class="btn" onclick="window.print()">🖨️ Print / save as PDF</button>'
+      +'<div style="height:8px"></div>'
+      +'<button class="btn ghost" onclick="shareCV()">📤 Share as text</button>'
+      +'<div style="height:8px"></div>'
+      +'<button class="btn ghost" onclick="cvStep=0;paintCV()">✏️ Edit again</button>';
+    toast('📄 CV saved on this phone');
+  }
+}
+function cvSave0(){cvData.name=document.getElementById('cv-name').value.trim();cvData.phone=document.getElementById('cv-phone').value.trim();cvNext();}
+function cvSave1(){cvData.skills=[].slice.call(document.querySelectorAll('#cv-skills div.on')).map(function(d){return d.dataset.s});cvNext();}
+function cvAddJob(){
+  const what=document.getElementById('cvj-what').value.trim();
+  const where=document.getElementById('cvj-where').value.trim();
+  const when=document.getElementById('cvj-when').value.trim();
+  if(!what){toast('Say what the work was first');return}
+  cvData.jobs.push({what:what,where:where||'—',when:when||''});
+  paintCV();
+}
+function cvToggleLine(i){
+  const l=CV_LINES[i];
+  const at=cvData.lines.indexOf(l);
+  if(at>-1)cvData.lines.splice(at,1);
+  else{if(cvData.lines.length>=3){toast('Three is plenty — swap one out');return}cvData.lines.push(l);}
+  paintCV();
+}
+function shareCV(){
+  const c=cvData;var skills=(c.skills||myProfile.skills||[]);
+  const txt=c.name+'\n'+(myProfile.area||'')+(c.phone?' · '+c.phone:'')+' · '+c.email
+    +'\n\nABOUT ME\n'+c.lines.map(function(l){return '• '+l}).join('\n')
+    +'\n\nWHAT I CAN DO\n'+skills.join(', ')
+    +(c.jobs.length?('\n\nWORK I HAVE DONE\n'+c.jobs.map(function(j){return '• '+j.what+' — '+j.where+' ('+j.when+')'}).join('\n')):'')
+    +'\n\nReferences available on request · Verified member of Second Chance';
+  if(navigator.share){navigator.share({text:txt}).catch(function(){});}
+  else if(navigator.clipboard){navigator.clipboard.writeText(txt);toast('📋 Copied — paste it anywhere');}
+}
+
 // ---- CHAT ------------------------------------------------------------
 // Once someone is hired they need to be able to ask "which door?" without
 // handing over their phone number to a stranger.
@@ -1448,6 +1880,7 @@ wireConnection();
     auth.classList.remove('hidden');
   }
   if(wait)wait.remove();
+  hideSplash();
 })();
 
 // If the token is refreshed or revoked later, keep the screen honest.

@@ -292,8 +292,8 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v0.8';
-const BUILD_FULL='v0.8 · 6 Aug 2026 · separate sign-in screen, stays signed in';
+const BUILD='v0.9';
+const BUILD_FULL='v0.9 · 7 Aug 2026 · verification enforced in the database';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -644,7 +644,7 @@ async function loadMine(){
     const got=a.status==='accepted';
     return `
     <div class="card"${got?' style="border:1.5px solid var(--green)"':''}>
-      <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${got?'g':a.status==='declined'?'r':'a'}">${a.status.toUpperCase()}</span></div>
+      <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${got?'g':a.status==='declined'?'r':'a'}">${words(a.status)}</span></div>
       <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · £${Number(a.jobs?.pay_per_hour||0).toFixed(2)}/hr · ${esc(a.jobs?.area||'')}</p>
       ${got?`<p style="margin-top:8px;font-size:13.5px"><b>🎉 You've got it.</b> Turn up ${esc(a.jobs?.when_text||'on the day')} at ${esc(a.jobs?.area||'the address given')}. You'll be paid when the shift ends.</p>`:''}
       ${got?shiftControls(a):''}
@@ -856,9 +856,11 @@ async function loadListings(){
     const ja=(apps||[]).filter(a=>a.job_id===j.id);
     const waiting=ja.filter(a=>a.status==='applied').length;
     const tagCls=j.status==='live'?'g':j.status==='filled'?'b':'a';
+    // Never show a database word to a human. "PENDING_REVIEW" is not English.
+    const label=words(j.status);
     const inReview=j.status==='pending_review';
     return `<div class="card">
-      <div class="row between"><b>${esc(j.title)}</b><span class="tag ${tagCls}">${j.status.toUpperCase()}</span></div>
+      <div class="row between"><b>${esc(j.title)}</b><span class="tag ${tagCls}">${label}</span></div>
       <p class="sub" style="margin-top:3px">${esc(j.when_text)} · £${Number(j.pay_per_hour).toFixed(2)}/hr · <span class="tag b">🔒 £${(j.pay_per_hour*j.hours).toFixed(2)} ${j.status==='unlisted'?'refunded':'held'} (beta)</span></p>
       ${inReview?'<p class="sub" style="margin-top:6px">⏳ <b>Being checked.</b> We look over every new business once before their first job reaches anyone. Usually the same day.</p>':''}
       ${waiting?`<p class="sub" style="margin-top:4px"><b>${waiting} waiting on your answer</b> — they were promised one within 24 hrs.</p>`:''}
@@ -867,7 +869,7 @@ async function loadListings(){
           <div style="flex:1;padding-right:8px"><b style="font-size:13.5px">${esc(a.profiles?.first_name||'Applicant')}</b>
           <p class="sub">${a.profiles?.shifts_completed||0} shift${(a.profiles?.shifts_completed||0)===1?'':'s'} done${a.profiles?.rating?' · '+a.profiles.rating+'★':' · new to Second Chance'}${a.profiles?.area?' · '+esc(a.profiles.area):''}</p>
           ${(a.profiles?.skills&&a.profiles.skills.length)?`<p class="sub" style="margin-top:3px">Can do: ${a.profiles.skills.map(esc).join(', ')}</p>`:''}</div>
-          ${a.status==='applied'&&j.status==='live'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted',${j.id})">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined',${j.id})">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${a.status.toUpperCase()}</span>`}
+          ${a.status==='applied'&&j.status==='live'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted',${j.id})">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined',${j.id})">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${words(a.status)}</span>`}
         </div>
         ${a.status==='accepted'?`<button class="btn small ghost" onclick="openChat(${a.id},'${jsq(j.title)}','${jsq(a.profiles?.first_name||'Worker')}')">💬 Message ${esc(a.profiles?.first_name||'them')}</button>`:''}
         ${(a.status==='accepted'&&a.shifts&&a.shifts.length&&a.shifts[0].completed)
@@ -910,6 +912,13 @@ async function unlistJob(jobId){
   toast('Job unlisted — deposit returned (simulated in beta)');
   loadListings();
 }
+
+// Plain English for every state a person might see.
+const STATUS_WORDS={pending_review:'IN REVIEW',live:'LIVE',filled:'FILLED',
+  unlisted:'UNLISTED',completed:'DONE',expired:'EXPIRED',
+  applied:'WAITING',accepted:'HIRED',declined:'NOT THIS TIME',
+  withdrawn:'WITHDRAWN',auto_rematched:'CLOSED — NO ANSWER'};
+const words=s=>STATUS_WORDS[s]||String(s||'').replace(/_/g,' ').toUpperCase();
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 // For dropping text safely inside an inline onclick="...'HERE'..."

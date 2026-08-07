@@ -97,6 +97,10 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 
 <div class="content">
 
+  <!-- Shown for the split second while we check if you're already signed
+       in, so the login form never flashes at someone who isn't logged out. -->
+  <div id="boot" class="spinner" style="padding:40px 0">Opening Second Chance…</div>
+
   <!-- AUTH -->
   <div id="v-auth">
     <div class="card">
@@ -119,11 +123,33 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
       <div id="auth-err" class="err hidden"></div>
       <div style="height:14px"></div>
       <button class="btn" id="btn-signup" onclick="signUp()">Create account</button>
-      <div style="height:8px"></div>
-      <button class="btn ghost" id="btn-signin" onclick="signIn()">I already have an account — sign in</button>
+      <div style="height:12px"></div>
+      <p class="sub" style="text-align:center">Already have an account?
+        <a href="#" onclick="showSignin();return false" style="color:var(--green);font-weight:700">Sign in</a></p>
+    </div>
+  </div>
+
+  <!-- SIGN IN — its own screen. Coming back shouldn't mean walking past a
+       form that's asking you to start again. -->
+  <div id="v-signin" class="hidden">
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:4px">Welcome back</h2>
+      <p class="sub">Just your email and password.</p>
+      <label>Email</label>
+      <input id="si-email" type="email" placeholder="you@example.com" autocomplete="username" inputmode="email">
+      <p class="fielderr hidden" id="e-si-email"></p>
+      <label>Password</label>
+      <input id="si-pass" type="password" placeholder="Your password" autocomplete="current-password">
+      <p class="fielderr hidden" id="e-si-pass"></p>
+      <div id="signin-err" class="err hidden"></div>
+      <div style="height:14px"></div>
+      <button class="btn" id="btn-signin" onclick="signIn()">Sign in</button>
       <div style="height:10px"></div>
-      <p class="sub" style="text-align:center">Forgotten your password?
+      <p class="sub" style="text-align:center">Forgotten it?
         <a href="#" onclick="resetPassword();return false" style="color:var(--green);font-weight:700">Email me a reset link</a></p>
+      <div style="height:6px"></div>
+      <p class="sub" style="text-align:center">No account yet?
+        <a href="#" onclick="showJoin();return false" style="color:var(--green);font-weight:700">Create one</a></p>
     </div>
   </div>
 
@@ -266,11 +292,22 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v0.7';
-const BUILD_FULL='v0.7 · 6 Aug 2026 · employer verification + review queue';
+const BUILD='v0.8';
+const BUILD_FULL='v0.8 · 6 Aug 2026 · separate sign-in screen, stays signed in';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
-const db=supabase.createClient(SB_URL,SB_KEY);
+// Stay signed in. Open the app and go — like any app people actually use.
+// The session is kept on the device and the token refreshes itself, so
+// nobody has to remember a password they set weeks ago on a borrowed phone.
+const db=supabase.createClient(SB_URL,SB_KEY,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:true,
+    storage:window.localStorage,
+    storageKey:'secondchance-session'
+  }
+});
 let me=null, myProfile=null, pickedRole='worker';
 
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
@@ -403,7 +440,13 @@ async function signUp(){
   btn.disabled=true;const label=btn.textContent;btn.textContent='Creating your account…';
   const {data,error}=await db.auth.signUp({email,password:pass});
   btn.disabled=false;btn.textContent=label;
-  if(error){authErr(plainAuthError(error.message));return}
+  if(error){
+    const msg=String(error.message||'').toLowerCase();
+    authErr(plainAuthError(error.message));
+    // Don't make someone hunt for the sign-in screen — take them there.
+    if(msg.includes('already registered')||msg.includes('already been registered'))setTimeout(showSignin,1200);
+    return;
+  }
   if(data.user){
     await db.from('profiles').insert({id:data.user.id,role:pickedRole,first_name:name,business_name:pickedRole==='employer'?name:null});
     toast('🌱 Account created — welcome to the beta');
@@ -454,21 +497,46 @@ function plainAuthError(m){
   const s=String(m||'').toLowerCase();
   if(s.includes('invalid login'))      return "That email and password don't match. Check for typos, or use the reset link below.";
   if(s.includes('email not confirmed'))return 'This account still needs confirming. Tell Seye and he\'ll sort it.';
-  if(s.includes('already registered')) return 'There\'s already an account with this email — tap "I already have an account" instead.';
+  if(s.includes('already registered')||s.includes('already been registered')) return 'You\'ve already got an account with this email. Taking you to sign in…';
   if(s.includes('rate'))               return 'Too many tries just now. Wait a minute and try again.';
   if(s.includes('failed to fetch'))    return 'Can\'t reach the server. Check your signal and try again.';
   return m;
 }
+// Move between the two screens, carrying the email across so nobody types
+// it twice.
+function showSignin(){
+  const typed=document.getElementById('a-email').value.trim();
+  if(typed)document.getElementById('si-email').value=typed;
+  authErr('');signinErr('');
+  show('v-signin');
+  setTimeout(()=>document.getElementById(typed?'si-pass':'si-email').focus(),100);
+}
+function showJoin(){
+  const typed=document.getElementById('si-email').value.trim();
+  if(typed)document.getElementById('a-email').value=typed;
+  authErr('');signinErr('');
+  show('v-auth');
+}
+function signinErr(msg){
+  const e=document.getElementById('signin-err');
+  if(!msg){e.classList.add('hidden');e.textContent='';return}
+  e.textContent=msg;e.classList.remove('hidden');
+}
 async function signIn(){
-  const email=document.getElementById('a-email').value.trim();
-  const pass=document.getElementById('a-pass').value;
-  authErr('');
-  if(!validateAuth('signin'))return;
+  const email=document.getElementById('si-email').value.trim();
+  const pass=document.getElementById('si-pass').value;
+  signinErr('');
+  clearFields(['si-email','si-pass']);
+  let ok=true,first=null;
+  if(!email){markField('si-email','We need your email to sign you in.');ok=false;first='si-email'}
+  else if(!validEmail(email)){markField('si-email','That doesn\'t look like an email address.');ok=false;first='si-email'}
+  if(!pass){markField('si-pass','Enter your password.');ok=false;first=first||'si-pass'}
+  if(!ok){if(first)document.getElementById(first).focus();return}
   const btn=document.getElementById('btn-signin');
   btn.disabled=true;const label=btn.textContent;btn.textContent='Signing you in…';
   const {error}=await db.auth.signInWithPassword({email,password:pass});
   btn.disabled=false;btn.textContent=label;
-  if(error){authErr(plainAuthError(error.message));return}
+  if(error){signinErr(plainAuthError(error.message));return}
   await afterAuth();
 }
 async function resetPassword(){
@@ -897,7 +965,27 @@ async function sendMessage(){
 document.getElementById('ver-top').textContent=BUILD;
 wireConnection();
 
-(async()=>{const {data:{session}}=await db.auth.getSession();if(session)await afterAuth();})();
+// Restore the session before showing anything. Without this the sign-in
+// form flashes up for a moment on every open, which reads as "signed out"
+// even when you aren't.
+(async()=>{
+  const auth=document.getElementById('v-auth');
+  auth.classList.add('hidden');
+  const wait=document.getElementById('boot');
+  try{
+    const {data:{session}}=await db.auth.getSession();
+    if(session){await afterAuth();}
+    else{auth.classList.remove('hidden');}
+  }catch(e){
+    auth.classList.remove('hidden');
+  }
+  if(wait)wait.remove();
+})();
+
+// If the token is refreshed or revoked later, keep the screen honest.
+db.auth.onAuthStateChange((event)=>{
+  if(event==='SIGNED_OUT'){document.body.classList.remove('emp');show('v-auth');}
+});
 </script>
 </body>
 </html>

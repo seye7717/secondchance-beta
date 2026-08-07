@@ -10,7 +10,20 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--green:#1a5d46;--green-dark:#0f3d2d;--green-light:#e6f2ec;--amber:#f0a03c;--amber-light:#fdf1e0;
---bg:#f7f6f2;--card:#fff;--ink:#1c2420;--ink-soft:#5c6862;--line:#e8e6df;--red:#c0392b;--blue:#2a5d8f;color-scheme:light}
+--bg:#f7f6f2;--card:#fff;--ink:#1c2420;--ink-soft:#5c6862;--line:#e8e6df;--red:#c0392b;
+--blue:#2a5d8f;--blue-dark:#173a5c;--blue-light:#e7f0fb;color-scheme:light}
+/* EMPLOYER THEME — the business side is dark blue end to end, so it never
+   feels like the worker app with different words in it. Applied by adding
+   .emp to <body> once we know the role. */
+body.emp .top{background:linear-gradient(150deg,var(--blue-dark),var(--blue))}
+body.emp .btn{background:var(--blue)}
+body.emp .btn.ghost{background:transparent;color:var(--blue);border-color:var(--blue)}
+body.emp .nav div.on{color:var(--blue)}
+body.emp .pay{color:var(--blue)}
+body.emp input:focus,body.emp textarea:focus{border-color:var(--blue)}
+body.emp .tag.g{background:var(--blue-light);color:var(--blue)}
+body.emp .role-pick div.on{border-color:var(--blue);background:var(--blue-light)}
+body.emp .card[style*="--green-light"]{background:var(--blue-light) !important}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);min-height:100dvh}
 .wrap{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
@@ -178,6 +191,13 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
     <div id="admin-list"><div class="spinner">Loading…</div></div>
   </div>
 
+  <!-- ADMIN: new businesses waiting to be checked. Only Seye sees this. -->
+  <div id="v-admin" class="hidden">
+    <h2 style="font-size:17px;margin-bottom:4px">Businesses waiting on you</h2>
+    <p class="sub" style="margin-bottom:10px">Every new employer's first job is checked before any worker sees it.</p>
+    <div id="admin-list"><div class="spinner">Loading…</div></div>
+  </div>
+
   <!-- ACCOUNT -->
   <div id="v-account" class="hidden">
     <!-- Worker profile. An employer deciding whether to hire a stranger
@@ -267,7 +287,7 @@ function buildNav(){
   const items=myProfile.role==='employer'
     ?[['v-post','➕','Post'],['v-listings','📋','Listings'],['v-account','⚙️','Account']]
     :[['v-jobs','💼','Jobs'],['v-mine','📋','Mine'],['v-account','⚙️','Account']];
-  if(isAdmin())items.push(['v-admin','🛡️','Review']);
+  if(isAdmin())items.splice(items.length-1,0,['v-admin','🛡️','Review']);
   nav.innerHTML=items.map(i=>`<div data-v="${i[0]}" onclick="navTo('${i[0]}')"><span>${i[1]}</span>${i[2]}</div>`).join('');
   nav.classList.remove('hidden');
 }
@@ -480,6 +500,9 @@ async function afterAuth(){
   document.getElementById('acc-name').textContent=p.first_name||p.business_name||'You';
   document.getElementById('acc-meta').textContent=`${p.role} · ${me.email}`;
   document.getElementById('ver-line').textContent=BUILD_FULL;
+  // Whole business side goes dark blue, so an employer never feels like
+  // they're using the worker app with different words in it.
+  document.body.classList.toggle('emp',p.role==='employer');
   renderProfileCard(p);
   // Recount shifts and ratings on every open, so a worker's record catches
   // up even if they were rated while the app was closed.

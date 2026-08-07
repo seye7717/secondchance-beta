@@ -31,7 +31,12 @@ body.emp a{color:var(--blue) !important}
 *{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;-webkit-tap-highlight-color:transparent}
 body{background:var(--bg);color:var(--ink);min-height:100dvh}
 .wrap{max-width:430px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
-.beta-bar{background:#111;color:#fff;font-size:11px;text-align:center;padding:6px;letter-spacing:.5px}
+:root{--top:#0f3d2d}
+body.emp{--top:#173a5c}
+body.support{--top:#b06e14}
+body.dark{--top:#0b0f0d}
+body.dark.emp{--top:#0d1622}
+.beta-bar{background:var(--top);transition:background .3s;color:#fff;font-size:11px;text-align:center;letter-spacing:.3px;font-weight:700;padding:6px;padding-top:calc(env(safe-area-inset-top,0px) + 7px)}
 .top{background:linear-gradient(150deg,var(--green-dark),var(--green));color:#fff;padding:calc(env(safe-area-inset-top,0px) + 16px) 18px 18px}
 .top h1{font-size:20px}
 .top .sub{font-size:12px;opacity:.85;margin-top:2px}
@@ -190,7 +195,12 @@ body.emp .top-back{color:var(--blue)}
 /* Dark mode */
 body.dark{--bg:#141816;--card:#1e2622;--ink:#e8ede9;--ink-soft:#9aa59e;--line:#33403a;
   --green-light:#1d3a2e;--amber-light:#3a2f18;--blue-light:#1c2f42}
-body.dark .beta-bar{background:#000}
+body.dark :root{--top:#0f3d2d}
+body.emp{--top:#173a5c}
+body.support{--top:#b06e14}
+body.dark{--top:#0b0f0d}
+body.dark.emp{--top:#0d1622}
+.beta-bar{padding-top:calc(env(safe-area-inset-top,0px) + 7px);background:var(--top) !important;transition:background .3s;background:#000}
 body.dark .don-amt{background:var(--card)}
 body.dark #toast{background:#2c3630}
 
@@ -625,8 +635,8 @@ ti:{"nav_wallet":"\u12cb\u120c\u1275","beta_free":"\ud83d\udc9a \u1264\u1273 \u2
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v1.4';
-const BUILD_FULL='v1.4 · 7 Aug 2026 · wallet, CV builder, supporters, portals, dark mode';
+const BUILD='v1.5';
+const BUILD_FULL='v1.5 · 7 Aug 2026 · status bar matches the theme on every screen';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -646,7 +656,16 @@ let me=null, myProfile=null, pickedRole='worker';
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
 function pickRole(r){pickedRole=r;document.getElementById('rp-worker').classList.toggle('on',r==='worker');document.getElementById('rp-employer').classList.toggle('on',r==='employer')}
 function show(id){document.querySelectorAll('.content > div[id^="v-"]').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');
-document.querySelectorAll('#nav div').forEach(n=>n.classList.toggle('on',n.dataset.v===id))}
+document.querySelectorAll('#nav div').forEach(n=>n.classList.toggle('on',n.dataset.v===id));
+document.body.classList.toggle('support',id==='v-support');
+paintStatusBar();}
+// Keep the iPhone status bar the same colour as the top of the current
+// screen — one clean block, never a mismatched strip.
+function paintStatusBar(){
+  let meta=document.querySelector('meta[name="theme-color"]');
+  if(!meta){meta=document.createElement('meta');meta.name='theme-color';document.head.appendChild(meta);}
+  meta.content=getComputedStyle(document.body).getPropertyValue('--top').trim()||'#0f3d2d';
+}
 
 // Seye's accounts. The admin tab appears for nobody else.
 const ADMINS=['seyediden2@gmail.com','secondchanceapp.uk@gmail.com'];
@@ -1106,7 +1125,7 @@ async function afterAuth(){
   let {data:p}=await db.from('profiles').select('*').eq('id',user.id).single();
   if(!p){const nm=user.email.split('@')[0];await db.from('profiles').insert({id:user.id,role:'worker',first_name:nm});({data:p}=await db.from('profiles').select('*').eq('id',user.id).single())}
   myProfile=p;
-  document.getElementById('top-sub').textContent=(p.role==='employer'?'Business beta account':'Member beta account');
+  document.getElementById('top-sub').textContent=(p.role==='employer'?'Business account':'Member account');
   document.getElementById('acc-name').textContent=p.first_name||p.business_name||'You';
   document.getElementById('acc-meta').textContent=`${p.role} · ${me.email}`;
   document.getElementById('ver-line').textContent=BUILD_FULL;
@@ -1124,6 +1143,7 @@ async function afterAuth(){
   // Whole business side goes dark blue, so an employer never feels like
   // they're using the worker app with different words in it.
   document.body.classList.toggle('emp',p.role==='employer');
+  paintStatusBar();
   renderProfileCard(p);
   // Recount shifts and ratings on every open, so a worker's record catches
   // up even if they were rated while the app was closed.
@@ -1712,6 +1732,7 @@ function toggleDark(){
   document.body.classList.toggle('dark',on);
   const sw=document.getElementById('sw-dark');if(sw)sw.classList.toggle('on',on);
   try{localStorage.setItem('sc_dark',on?'1':'0')}catch(e){}
+  paintStatusBar();
 }
 async function savePhone(){
   const phone=document.getElementById('set-phone').value.trim();

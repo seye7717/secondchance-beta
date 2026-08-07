@@ -168,6 +168,16 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
     </div>
   </div>
 
+  <!-- ADMIN — only ever rendered for Seye. Every new business passes
+       through here once before a single worker sees their job. -->
+  <div id="v-admin" class="hidden">
+    <div class="card" style="background:#16324a;color:#fff;box-shadow:none">
+      <b style="font-size:15px">Businesses waiting to be checked</b>
+      <p class="sub" style="color:#cfe0ee;margin-top:3px">Approve and the job goes live, and they can post freely from then on.</p>
+    </div>
+    <div id="admin-list"><div class="spinner">Loading…</div></div>
+  </div>
+
   <!-- ACCOUNT -->
   <div id="v-account" class="hidden">
     <!-- Worker profile. An employer deciding whether to hire a stranger
@@ -187,6 +197,27 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
       <p class="sub" style="margin-top:4px">This is never shown to employers. It just means we won't ask you for one.</p>
       <div style="height:14px"></div>
       <button class="btn" id="btn-profile" onclick="saveProfile()">Save profile</button>
+    </div>
+    <!-- Employer business details. A worker is being asked to walk to an
+         address and work for a stranger. The least we can do is know who
+         the stranger is, and show them. -->
+    <div class="card hidden" id="biz-card">
+      <h2 style="font-size:17px;margin-bottom:2px">Your business</h2>
+      <p class="sub" id="biz-status">Workers see this before they apply.</p>
+      <label>Business name</label>
+      <input id="bz-name" placeholder="e.g. Whitechapel Kitchen Ltd">
+      <p class="fielderr hidden" id="e-bz-name"></p>
+      <label>Address</label>
+      <input id="bz-addr" placeholder="Street and postcode">
+      <p class="fielderr hidden" id="e-bz-addr"></p>
+      <label>Phone</label>
+      <input id="bz-phone" type="tel" inputmode="tel" placeholder="A number that gets answered">
+      <p class="fielderr hidden" id="e-bz-phone"></p>
+      <label>Companies House number (optional)</label>
+      <input id="bz-cono" placeholder="8 digits, if you have one">
+      <p class="sub" style="margin-top:6px">Not every good employer is a limited company. Leaving this blank won't stop you.</p>
+      <div style="height:14px"></div>
+      <button class="btn blue" id="btn-biz" onclick="saveBusiness()">Save business details</button>
     </div>
     <div class="card">
       <h2 style="font-size:17px" id="acc-name">—</h2>
@@ -215,8 +246,8 @@ input.bad,textarea.bad{border-color:var(--red);background:#fffafa}
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v0.6';
-const BUILD_FULL='v0.6 · 6 Aug 2026 · dated shifts, badges, offline, withdraw';
+const BUILD='v0.7';
+const BUILD_FULL='v0.7 · 6 Aug 2026 · employer verification + review queue';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 const db=supabase.createClient(SB_URL,SB_KEY);
@@ -227,11 +258,16 @@ function pickRole(r){pickedRole=r;document.getElementById('rp-worker').classList
 function show(id){document.querySelectorAll('.content > div[id^="v-"]').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');
 document.querySelectorAll('#nav div').forEach(n=>n.classList.toggle('on',n.dataset.v===id))}
 
+// Seye's accounts. The admin tab appears for nobody else.
+const ADMINS=['seyediden2@gmail.com','secondchanceapp.uk@gmail.com'];
+function isAdmin(){return me&&ADMINS.includes((me.email||'').toLowerCase())}
+
 function buildNav(){
   const nav=document.getElementById('nav');
   const items=myProfile.role==='employer'
     ?[['v-post','➕','Post'],['v-listings','📋','Listings'],['v-account','⚙️','Account']]
     :[['v-jobs','💼','Jobs'],['v-mine','📋','Mine'],['v-account','⚙️','Account']];
+  if(isAdmin())items.push(['v-admin','🛡️','Review']);
   nav.innerHTML=items.map(i=>`<div data-v="${i[0]}" onclick="navTo('${i[0]}')"><span>${i[1]}</span>${i[2]}</div>`).join('');
   nav.classList.remove('hidden');
 }
@@ -245,7 +281,53 @@ function navTo(v){
   if(v==='v-mine')loadMine();
   if(v==='v-listings')loadListings();
   if(v==='v-account'&&myProfile)renderProfileCard(myProfile);
+  if(v==='v-admin')loadAdmin();
   refreshBadges();
+}
+
+// ---- ADMIN REVIEW QUEUE ----------------------------------------------
+async function loadAdmin(){
+  const el=document.getElementById('admin-list');
+  const {data:jobs,error}=await db.from('jobs')
+    .select('*, profiles(first_name,business_name,business_address,business_phone,company_number)')
+    .eq('status','pending_review').order('created_at',{ascending:true});
+  if(error){el.innerHTML='<div class="card"><p class="sub">Could not load.</p></div>';return}
+  if(!jobs.length){el.innerHTML='<div class="card"><b>Nothing waiting.</b><p class="sub" style="margin-top:4px">Every business has been checked. New ones land here.</p></div>';return}
+  el.innerHTML=jobs.map(j=>{
+    const p=j.profiles||{};
+    const co=p.company_number?`<a href="https://find-and-update.company-information.service.gov.uk/company/${encodeURIComponent(p.company_number)}" target="_blank" rel="noopener" style="color:var(--green);font-weight:700">${esc(p.company_number)} — check on Companies House</a>`:'<i>none given</i>';
+    return `<div class="card">
+      <b style="font-size:15px">${esc(p.business_name||'Unnamed business')}</b>
+      <p class="sub" style="margin-top:4px">📍 ${esc(p.business_address||'no address')}</p>
+      <p class="sub">📞 <a href="tel:${esc(p.business_phone||'')}" style="color:var(--green);font-weight:700">${esc(p.business_phone||'no phone')}</a></p>
+      <p class="sub">🏢 ${co}</p>
+      <div style="height:10px"></div>
+      <div style="border-top:1px solid var(--line);padding-top:10px">
+        <b style="font-size:13.5px">${esc(j.title)}</b>
+        <p class="sub">${esc(j.job_date||'')} ${esc(j.when_text||'')} · £${Number(j.pay_per_hour).toFixed(2)}/hr × ${j.hours} hrs = £${(j.pay_per_hour*j.hours).toFixed(2)}</p>
+        <p class="sub" style="margin-top:4px">${esc(j.description||'')}</p>
+      </div>
+      <div style="height:12px"></div>
+      <button class="btn" onclick="approveEmployer('${j.employer_id}',${j.id})">✓ Approve — job goes live</button>
+      <div style="height:8px"></div>
+      <button class="btn ghost" onclick="rejectJob(${j.id})">Reject this job</button>
+    </div>`}).join('');
+}
+async function approveEmployer(employerId,jobId){
+  if(!confirm('Approve this business?\n\nTheir job goes live now and they can post without review from here on.'))return;
+  const {error:e1}=await db.from('profiles').update({verified:true,verified_at:new Date().toISOString()}).eq('id',employerId);
+  if(e1){toast('Could not verify: '+e1.message);return}
+  const {error:e2}=await db.from('jobs').update({status:'live'}).eq('id',jobId);
+  if(e2){toast('Verified, but job not published: '+e2.message);return}
+  toast('✓ Approved — job is live');
+  loadAdmin();
+}
+async function rejectJob(jobId){
+  if(!confirm('Reject this job? It will not go live. The business stays unverified.'))return;
+  const {error}=await db.from('jobs').update({status:'unlisted'}).eq('id',jobId);
+  if(error){toast(error.message);return}
+  toast('Rejected');
+  loadAdmin();
 }
 
 // ---- CONNECTION ------------------------------------------------------
@@ -415,7 +497,7 @@ async function loadJobs(){
   // Only jobs that are still live AND haven't already happened. Nothing is
   // more demoralising than applying for a shift that was last Tuesday.
   const today=new Date().toISOString().slice(0,10);
-  const {data:jobs,error}=await db.from('jobs').select('*, profiles(first_name,business_name)')
+  const {data:jobs,error}=await db.from('jobs').select('*, profiles(first_name,business_name,business_address,business_phone,verified)')
     .eq('status','live').or(`job_date.gte.${today},job_date.is.null`)
     .order('job_date',{ascending:true,nullsFirst:false});
   if(error){el.innerHTML='<div class="card"><b>Couldn\'t load jobs.</b><p class="sub" style="margin-top:4px">'+(navigator.onLine?'Something went wrong at our end. Pull down to try again.':'You\'re offline — check your signal.')+'</p></div>';return}
@@ -436,7 +518,8 @@ async function loadJobs(){
     return `
     <div class="card">
       <div class="row between"><b style="font-size:15px">${esc(j.title)}</b><span class="pay">£${Number(j.pay_per_hour).toFixed(2)}/hr</span></div>
-      <p class="sub" style="margin-top:3px">${esc(j.profiles?.business_name||j.profiles?.first_name||'Employer')} · ${esc(j.area||'')} · ${esc(j.when_text)}</p>
+      <p class="sub" style="margin-top:3px">${esc(j.profiles?.business_name||j.profiles?.first_name||'Employer')}${j.profiles?.verified?' <span class="tag g" style="margin-left:4px">✓ CHECKED</span>':''} · ${esc(j.area||'')} · ${esc(j.when_text)}</p>
+      ${j.profiles?.business_address?`<p class="sub">📍 ${esc(j.profiles.business_address)}</p>`:''}
       <p style="margin-top:6px;font-size:13.5px"><b>£${total} for the day</b> <span class="sub">(${j.hours} hrs)</span></p>
       <p class="sub" style="margin-top:6px">${esc(j.description||'')}</p>
       <div style="margin-top:8px"><span class="tag g">🔒 PAY GUARANTEED (BETA)</span>${j.same_day_pay?'<span class="tag g">SAME-DAY PAY</span>':''}${j.no_experience?'<span class="tag b">NO EXPERIENCE</span>':''}</div>
@@ -488,7 +571,45 @@ async function loadMine(){
 const SKILLS=['Cleaning','Kitchen','Warehouse','Removals','Gardening','Retail',
               'Labouring','Events','Care','Driving','Security','Painting'];
 let pickedSkills=new Set();
+// ---- EMPLOYER BUSINESS + VERIFICATION ---------------------------------
+function bizComplete(p){return !!(p.business_name&&p.business_address&&p.business_phone)}
+function renderBizCard(p){
+  const card=document.getElementById('biz-card');
+  if(p.role!=='employer'){card.classList.add('hidden');return}
+  card.classList.remove('hidden');
+  document.getElementById('bz-name').value=p.business_name||'';
+  document.getElementById('bz-addr').value=p.business_address||'';
+  document.getElementById('bz-phone').value=p.business_phone||'';
+  document.getElementById('bz-cono').value=p.company_number||'';
+  const s=document.getElementById('biz-status');
+  if(p.verified){s.innerHTML='<span class="tag g">✓ VERIFIED</span> Workers can see you\'ve been checked.';}
+  else if(bizComplete(p)){s.textContent='Details saved. Your first job is checked by us before it goes live — usually the same day.';}
+  else{s.textContent='Fill this in before you can post a job. Workers see it before they apply.';}
+}
+async function saveBusiness(){
+  const name=document.getElementById('bz-name').value.trim();
+  const addr=document.getElementById('bz-addr').value.trim();
+  const phone=document.getElementById('bz-phone').value.trim();
+  clearFields(['bz-name','bz-addr','bz-phone']);
+  let ok=true,first=null;
+  if(!name){markField('bz-name','Workers need to know who they\'re working for.');ok=false;first='bz-name'}
+  if(!addr){markField('bz-addr','Where is the work? Street and postcode is enough.');ok=false;first=first||'bz-addr'}
+  if(!phone){markField('bz-phone','A number someone can ring on the day.');ok=false;first=first||'bz-phone'}
+  else if(phone.replace(/\D/g,'').length<10){markField('bz-phone','That looks too short for a UK phone number.');ok=false;first=first||'bz-phone'}
+  if(!ok){if(first)document.getElementById(first).focus();return}
+  const btn=document.getElementById('btn-biz');
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Saving…';
+  const {error}=await db.from('profiles').update({business_name:name,business_address:addr,business_phone:phone,
+    company_number:document.getElementById('bz-cono').value.trim()||null}).eq('id',me.id);
+  btn.disabled=false;btn.textContent=label;
+  if(error){toast(error.message);return}
+  const {data:p}=await db.from('profiles').select('*').eq('id',me.id).single();
+  if(p){myProfile=p;renderBizCard(p)}
+  toast('✓ Business details saved');
+}
+
 function renderProfileCard(p){
+  renderBizCard(p);
   const card=document.getElementById('profile-card');
   if(p.role!=='worker'){card.classList.add('hidden');return}
   card.classList.remove('hidden');
@@ -537,20 +658,13 @@ async function rate(appId,which,score){
   if(which==='employer')await refreshMyStats();   // worker rated the employer
   myProfile.role==='employer'?loadListings():loadMine();
 }
-// A worker can read their own shifts, so their own client keeps their
-// headline stats current. Move this to a database trigger before launch —
-// client-side maths is fine for a closed beta, not for real money.
+// Shift counts and ratings are now written by a database trigger
+// (migration 002), so they can't be faked from a phone. All this does is
+// pull the freshly-calculated numbers back down.
 async function refreshMyStats(){
-  if(!me||myProfile.role!=='worker')return;
-  const {data:apps}=await db.from('applications').select('id').eq('worker_id',me.id);
-  if(!apps||!apps.length)return;
-  const ids=apps.map(a=>a.id);
-  const {data:sh}=await db.from('shifts').select('completed,worker_rating').in('application_id',ids);
-  if(!sh)return;
-  const done=sh.filter(s=>s.completed).length;
-  const rated=sh.map(s=>s.worker_rating).filter(v=>v!=null);
-  const avg=rated.length?Math.round((rated.reduce((a,b)=>a+b,0)/rated.length)*10)/10:null;
-  await db.from('profiles').update({shifts_completed:done,rating:avg}).eq('id',me.id);
+  if(!me||!myProfile||myProfile.role!=='worker')return;
+  const {data:p}=await db.from('profiles').select('*').eq('id',me.id).single();
+  if(p){myProfile=p;renderProfileCard(p)}
 }
 
 // ---- SHIFT CHECK-IN --------------------------------------------------
@@ -619,12 +733,25 @@ async function postJob(){
   else if(date<new Date().toISOString().slice(0,10)){markField('p-date','That date has already gone by.');ok=false;first=first||'p-date'}
   if(!when){markField('p-when','What times? e.g. 12:00–18:00');ok=false;first=first||'p-when'}
   if(!ok){if(first)document.getElementById(first).focus();return}
+  // No business details, no job. A worker should never be sent to an
+  // address we know nothing about.
+  if(!bizComplete(myProfile)){
+    toast('Add your business details on the Account tab first');
+    navTo('v-account');
+    setTimeout(()=>document.getElementById('bz-name').focus(),400);
+    return;
+  }
+  // A brand-new business gets one job checked by a human before any worker
+  // sees it. After that they post freely.
+  const firstJob=!myProfile.verified;
   const btn=document.getElementById('btn-publish');
   btn.disabled=true;const label=btn.textContent;btn.textContent='Publishing…';
-  const {error}=await db.from('jobs').insert({employer_id:me.id,title:t,pay_per_hour:pay,hours:hrs,when_text:when,job_date:date,area:document.getElementById('p-area').value.trim(),description:document.getElementById('p-desc').value.trim(),deposit_status:'test_held'});
+  const {error}=await db.from('jobs').insert({employer_id:me.id,title:t,pay_per_hour:pay,hours:hrs,when_text:when,job_date:date,area:document.getElementById('p-area').value.trim(),description:document.getElementById('p-desc').value.trim(),deposit_status:'test_held',status:firstJob?'pending_review':'live'});
   btn.disabled=false;btn.textContent=label;
   if(error){toast(error.message);return}
-  toast('🔒 £'+(pay*hrs).toFixed(2)+' deposit simulated & job is LIVE');
+  toast(firstJob
+    ? '✓ Sent for checking — we review every new business once, usually the same day'
+    : '🔒 £'+(pay*hrs).toFixed(2)+' deposit simulated & job is LIVE');
   ['p-title','p-when','p-area','p-desc','p-date'].forEach(i=>document.getElementById(i).value='');
   navTo('v-listings');
 }
@@ -638,9 +765,11 @@ async function loadListings(){
     const ja=(apps||[]).filter(a=>a.job_id===j.id);
     const waiting=ja.filter(a=>a.status==='applied').length;
     const tagCls=j.status==='live'?'g':j.status==='filled'?'b':'a';
+    const inReview=j.status==='pending_review';
     return `<div class="card">
       <div class="row between"><b>${esc(j.title)}</b><span class="tag ${tagCls}">${j.status.toUpperCase()}</span></div>
       <p class="sub" style="margin-top:3px">${esc(j.when_text)} · £${Number(j.pay_per_hour).toFixed(2)}/hr · <span class="tag b">🔒 £${(j.pay_per_hour*j.hours).toFixed(2)} ${j.status==='unlisted'?'refunded':'held'} (beta)</span></p>
+      ${inReview?'<p class="sub" style="margin-top:6px">⏳ <b>Being checked.</b> We look over every new business once before their first job reaches anyone. Usually the same day.</p>':''}
       ${waiting?`<p class="sub" style="margin-top:4px"><b>${waiting} waiting on your answer</b> — they were promised one within 24 hrs.</p>`:''}
       <div style="margin-top:8px">${ja.length?ja.map(a=>`
         <div class="row between" style="padding:8px 0;border-top:1px solid var(--line)">

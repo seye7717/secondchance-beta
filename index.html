@@ -867,14 +867,72 @@ async function signIn(){
   if(error){signinErr(plainAuthError(error.message));return}
   await afterAuth();
 }
+function togglePw(id,btn){
+  const f=document.getElementById(id);
+  const showing=f.type==='text';
+  f.type=showing?'password':'text';
+  btn.textContent=showing?'👁️':'🙈';
+}
+
+// Reset with feedback you can see, plus a 60-second resend cooldown.
+// Sixty seconds is not a guess: Supabase refuses more than one reset
+// email per minute, so a shorter timer would promise what the server
+// won't do. NOTE: the old version read the SIGNUP screen's email box,
+// so tapping reset on the sign-in screen silently did nothing. That was
+// the actual "reset isn't working" bug.
+let resetTimer=null;
 async function resetPassword(){
-  const email=document.getElementById('a-email').value.trim();
-  authErr('');
-  if(!email){authErr('Type your email in the box above first, then tap the reset link.');return}
+  const email=document.getElementById('si-email').value.trim();
+  signinErr('');
+  clearFields(['si-email']);
+  if(!email){markField('si-email',t('reset_first'));document.getElementById('si-email').focus();return}
+  if(!validEmail(email)){markField('si-email',t('bad_email'));return}
+  const link=document.getElementById('si-reset');
+  if(link.dataset.busy)return;
+  link.dataset.busy='1';
+  const old=link.textContent;
+  link.textContent='…';
   const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
-  if(error){authErr(plainAuthError(error.message));return}
-  toast('📧 Reset link sent — check your email');
-  authErr('');
+  if(error){
+    delete link.dataset.busy;link.textContent=old;
+    signinErr(plainAuthError(error.message));return;
+  }
+  const box=document.getElementById('signin-err');
+  box.classList.remove('hidden');
+  box.style.background='var(--green-light)';box.style.color='var(--green)';
+  let left=60;
+  const paint=()=>{
+    box.textContent=t('reset_sent')+' '+email+' — '+t('reset_wait').replace('{s}',left);
+    link.textContent=t('reset_again_in').replace('{s}',left);
+  };
+  paint();
+  clearInterval(resetTimer);
+  resetTimer=setInterval(()=>{
+    left--;
+    if(left<=0){
+      clearInterval(resetTimer);
+      delete link.dataset.busy;
+      link.textContent=old;
+      box.textContent=t('reset_sent')+' '+email+' — '+t('reset_check_spam');
+      return;
+    }
+    paint();
+  },1000);
+}
+
+// Where the emailed link lands: a screen to actually set the new password.
+async function saveNewPass(){
+  const pass=document.getElementById('np-pass').value;
+  clearFields(['np-pass']);
+  const e=document.getElementById('np-err');e.classList.add('hidden');
+  if(pass.length<8){markField('np-pass',t('pw_short').replace('{n}',pass.length));return}
+  const btn=document.getElementById('btn-np');
+  btn.disabled=true;const l=btn.textContent;btn.textContent='…';
+  const {error}=await db.auth.updateUser({password:pass});
+  btn.disabled=false;btn.textContent=l;
+  if(error){e.textContent=plainAuthError(error.message);e.classList.remove('hidden');return}
+  toast(t('pw_saved'));
+  await afterAuth();
 }
 async function signOut(){await db.auth.signOut();location.reload()}
 // Home-screen web apps cache hard on iOS. This forces a genuinely fresh

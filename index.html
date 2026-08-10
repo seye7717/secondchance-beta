@@ -7,6 +7,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-title" content="SC Beta">
 <title>Second Chance — BETA</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -657,8 +659,8 @@ ti:{"avail_bal":"\u12d8\u120e \u1308\u1295\u12d8\u1265","cash_out":"\u26a1 \u12a
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v1.8';
-const BUILD_FULL='v1.8 · 9 Aug 2026 · right-to-work step, 18+ check, real LLW £14.80';
+const BUILD='v1.9';
+const BUILD_FULL='v1.9 · 9 Aug 2026 · phone sharing works both ways + installable app icon';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -1283,7 +1285,7 @@ async function loadMine(){
   markSeen('mine');            // opening the tab counts as reading it
   setBadge('v-mine',0);
   await expireStale();
-  const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area,hours), shifts(id,checked_in_at,checked_out_at,completed,worker_rating,employer_rating)').eq('worker_id',me.id).order('applied_at',{ascending:false});
+  const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area,hours,employer_id,profiles:employer_id(business_name,business_phone)), shifts(id,checked_in_at,checked_out_at,completed,worker_rating,employer_rating)').eq('worker_id',me.id).order('applied_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
   if(!data.length){el.innerHTML='<div class="card"><p class="sub">No applications yet — go to Jobs and tap apply.</p></div>';return}
   el.innerHTML=data.map(a=>{
@@ -1296,6 +1298,7 @@ async function loadMine(){
       <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · £${Number(a.jobs?.pay_per_hour||0).toFixed(2)}/hr · ${esc(a.jobs?.area||'')}</p>
       ${got?`<p style="margin-top:8px;font-size:13.5px"><b>${t('youve_got')}</b> ${esc(a.jobs?.when_text||'')} — ${esc(a.jobs?.area||'')}. ${t('be_paid')}</p>`:''}
       ${got?directionsLinks(a.jobs?.area||''):''}
+      ${got&&a.jobs?.profiles?.business_phone?`<p class="sub" style="margin-top:6px">📞 <a href="tel:${esc(a.jobs.profiles.business_phone)}" style="color:var(--green);font-weight:700">${esc(a.jobs.profiles.business_phone)}</a>${a.jobs.profiles.business_name?' · '+esc(a.jobs.profiles.business_name):''}</p>`:''}
       ${got?shiftControls(a):''}
       ${got?`<div style="height:8px"></div><button class="btn small ghost" onclick="openChat(${a.id},'${jsq(a.jobs?.title)}','')">${t('msg_emp')}</button>`:''}
       ${a.status==='applied'?`<p class="sub" style="margin-top:6px">${t('waiting_emp')}</p>
@@ -1531,7 +1534,7 @@ async function loadListings(){
   const {data:jobs,error}=await db.from('jobs').select('*').eq('employer_id',me.id).order('created_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
   if(!jobs.length){el.innerHTML='<div class="card"><p class="sub">No listings yet — tap Post to create your first job.</p></div>';return}
-  const {data:apps}=await db.from('applications').select('*, profiles:worker_id(first_name,rating,shifts_completed,area,skills), shifts(id,completed,worker_rating)').in('job_id',jobs.map(j=>j.id));
+  const {data:apps}=await db.from('applications').select('*, profiles:worker_id(first_name,rating,shifts_completed,area,skills,phone,phone_public), shifts(id,completed,worker_rating)').in('job_id',jobs.map(j=>j.id));
   el.innerHTML=jobs.map(j=>{
     const ja=(apps||[]).filter(a=>a.job_id===j.id);
     const waiting=ja.filter(a=>a.status==='applied').length;
@@ -1552,6 +1555,7 @@ async function loadListings(){
           ${a.status==='applied'&&j.status==='live'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted',${j.id})">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined',${j.id})">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${words(a.status)}</span>`}
         </div>
         ${a.status==='accepted'?`<button class="btn small ghost" onclick="openChat(${a.id},'${jsq(j.title)}','${jsq(a.profiles?.first_name||'Worker')}')">💬 Message ${esc(a.profiles?.first_name||'them')}</button>`:''}
+        ${a.status==='accepted'&&a.profiles?.phone_public&&a.profiles?.phone?`<p class="sub" style="margin-top:6px">📞 <a href="tel:${esc(a.profiles.phone)}" style="color:var(--blue);font-weight:700">${esc(a.profiles.phone)}</a> — shared by them for jobs they're hired on</p>`:''}
         ${(a.status==='accepted'&&a.shifts&&a.shifts.length&&a.shifts[0].completed)
            ? (a.shifts[0].worker_rating
               ? `<p class="sub" style="margin-top:6px">You rated ${esc(a.profiles?.first_name||'them')} ${a.shifts[0].worker_rating}★</p>`

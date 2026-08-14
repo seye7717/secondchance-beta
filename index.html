@@ -266,8 +266,6 @@ body.dark #toast{background:#2c3630}
       <div style="height:12px"></div>
       <p class="sub" style="text-align:center"><span id="have-acc">Already have an account?</span>
         <a href="#" id="link-signin" onclick="showSignin();return false" style="color:var(--green);font-weight:700">Sign in</a></p>
-      <div style="height:8px"></div>
-      <p class="sub" style="text-align:center"><a href="#" onclick="openSupport('v-auth');return false" style="color:var(--amber-dark);font-weight:700">I'm here to support &amp; donate ❤️</a></p>
     </div>
   </div>
 
@@ -428,7 +426,6 @@ body.dark #toast{background:#2c3630}
       <div class="wallet-actions">
         <div class="wbtn" id="l-cashout" onclick="cashOut()">⚡ Cash out</div>
         <div class="wbtn" id="l-wsave" onclick="openSavings()">🏦 Save</div>
-        <div class="wbtn" id="l-wplan" onclick="openPlan()">⚙️ Plan</div>
       </div>
     </div>
     <div class="card">
@@ -441,41 +438,26 @@ body.dark #toast{background:#2c3630}
     </div>
   </div>
 
-  <!-- SUPPORTERS -->
-  <div id="v-support" class="hidden">
-    <button class="top-back" onclick="leaveSupport()">‹ Back</button>
-    <h2 style="font-size:20px;margin-bottom:4px">Supporters</h2>
-    <p class="sub" style="margin-bottom:14px">Donations sponsor memberships for people who can't pay. <b>100% goes to members</b> — our running costs are covered by subscriptions, never by your giving.</p>
-    <div class="don-hero">
-      <div style="font-size:13px;opacity:.9">FOUNDING SUPPORTERS FUND</div>
-      <div style="font-size:32px;font-weight:800;margin:4px 0">£0</div>
-      <div style="font-size:12.5px;opacity:.9">Goal: <b>100 sponsored memberships</b> before launch day</div>
-    </div>
-    <div class="impact-grid">
-      <div class="impact"><b>100</b><span>MEMBERSHIPS — OUR LAUNCH GOAL</span></div>
-      <div class="impact"><b>£15</b><span>= ONE PERSON'S FULL MONTH</span></div>
+  <!-- RIGHT TO WORK -->
+  <div id="v-rtw" class="hidden">
+    <button class="top-back" onclick="navTo('v-account')">‹ Back</button>
+    <div class="card">
+      <h2 style="font-size:18px;margin-bottom:2px">Proof you can work in the UK</h2>
+      <p class="sub">Every business hiring in the UK has to check this by law. Doing it once here means you are never turned away at the door.</p>
+      <div id="rtw-state" style="margin-top:10px"></div>
+      <label style="margin-top:12px;display:block">Photo of your passport or BRP card</label>
+      <p class="sub" style="margin-bottom:6px">Only Second Chance sees this. It is never shown to a business, and never shared.</p>
+      <input type="file" id="rtw-file" accept="image/*" capture="environment">
+      <label style="margin-top:10px;display:block">Expiry date on the document (if it has one)</label>
+      <input id="rtw-exp" type="date">
+      <div style="height:12px"></div>
+      <button class="btn" id="btn-rtw" onclick="uploadRtw()">Send for checking</button>
     </div>
     <div class="card">
-      <b style="font-size:15px">Make a donation <span class="info" onclick="info('donate')">?</span></b>
-      <div class="don-amts">
-        <div class="don-amt" onclick="pickDon(this,5)">£5</div>
-        <div class="don-amt on" onclick="pickDon(this,15)">£15</div>
-        <div class="don-amt" onclick="pickDon(this,50)">£50</div>
-        <div class="don-amt" onclick="pickDon(this,100)">£100</div>
-      </div>
-      <div class="card center" style="background:var(--amber-light);box-shadow:none;margin-bottom:10px;text-align:center">
-        <div class="sub" style="font-weight:800;color:var(--amber-dark);font-size:11px;letter-spacing:.5px">YOU ARE HELPING</div>
-        <div class="helping" id="don-people">🧍</div>
-        <b id="don-impact-n" style="font-size:15px">1 person</b>
-        <p class="sub" id="don-impact-txt" style="margin-top:4px">£15 = one member's full monthly membership.</p>
-      </div>
-      <div class="toggle-row" style="padding-top:4px"><div><b style="font-size:13.5px">Make it monthly</b><div class="sub">Steady funding changes more lives</div></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
-      <div class="toggle-row" style="padding-top:0"><div><b style="font-size:13.5px">Add Gift Aid (UK)</b><div class="sub">+25% at no cost to you</div></div><div class="switch on" onclick="this.classList.toggle('on')"></div></div>
-      <button class="btn" style="background:var(--amber);color:#3a2400" onclick="donate()">❤️ Donate <span id="don-btn-amt">£15</span></button>
-    </div>
-    <div class="card" style="background:var(--amber-light);box-shadow:none">
-      <b style="font-size:13.5px">📖 Real stories will live here</b>
-      <p class="sub" style="margin-top:4px">After launch, this space belongs to real members and their real words — shared only with their permission. We will never invent a story to move you. The need is moving enough.</p>
+      <b style="font-size:14px">💷 Where your money goes</b>
+      <p class="sub" style="margin-top:4px">Your pay lands in your bank the day after a shift. Connecting your account takes two minutes and only happens once.</p>
+      <div style="height:10px"></div>
+      <button class="btn" id="btn-payout" onclick="connectPayout()">Add my bank details</button>
     </div>
   </div>
 
@@ -490,6 +472,9 @@ body.dark #toast{background:#2c3630}
     <h2 style="font-size:17px;margin-bottom:4px">Businesses waiting on you</h2>
     <p class="sub" style="margin-bottom:10px">Every new employer's first job is checked before any worker sees it.</p>
     <div id="admin-list"><div class="spinner">Loading…</div></div>
+    <h2 style="font-size:17px;margin:20px 0 4px">People waiting on an ID check</h2>
+    <p class="sub" style="margin-bottom:10px">Nobody can accept a shift until you approve them.</p>
+    <div id="admin-rtw"><div class="spinner">Loading…</div></div>
   </div>
 
   <!-- ACCOUNT -->
@@ -635,7 +620,7 @@ function applyStatic(){
   put('btn-how','how_works');put('btn-signout','sign_out');
   put('lbl-lang','language');
   put('np-title','np_title');put('np-sub','np_sub');put('lbl-np','np_label');put('btn-np','np_save');
-  put('l-avail','avail_bal');put('l-cashout','cash_out');put('l-wsave','w_save');put('l-wplan','w_plan');
+  put('l-avail','avail_bal');put('l-cashout','cash_out');put('l-wsave','w_save');
   put('l-savpot','sav_pot');put('l-yourmoney','your_money');put('l-recent','recent');
   put('l-dark','dark_t');put('l-darks','dark_s');put('l-ph','ph_label');put('l-phshow','ph_show');
   put('l-phshows','ph_show_s');put('l-phsave','ph_save');put('btn-cv','b_cv');put('btn-how','b_replay');
@@ -659,8 +644,8 @@ ti:{"avail_bal":"\u12d8\u120e \u1308\u1295\u12d8\u1265","cash_out":"\u26a1 \u12a
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v1.9';
-const BUILD_FULL='v1.9 · 9 Aug 2026 · phone sharing works both ways + installable app icon';
+const BUILD='v2.0';
+const BUILD_FULL='v2.0 · 14 Aug 2026 · new model: free for workers, right-to-work checks, escrow states';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -681,7 +666,7 @@ let toastT;function toast(m){const t=document.getElementById('toast');t.textCont
 function pickRole(r){pickedRole=r;document.getElementById('rp-worker').classList.toggle('on',r==='worker');document.getElementById('rp-employer').classList.toggle('on',r==='employer')}
 function show(id){document.querySelectorAll('.content > div[id^="v-"]').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');
 document.querySelectorAll('#nav div').forEach(n=>n.classList.toggle('on',n.dataset.v===id));
-document.body.classList.toggle('support',id==='v-support');
+
 paintStatusBar();}
 // Keep the iPhone status bar the same colour as the top of the current
 // screen — one clean block, never a mismatched strip.
@@ -715,9 +700,10 @@ function navTo(v){
   if(v==='v-jobs')loadJobs();
   if(v==='v-mine')loadMine();
   if(v==='v-wallet')loadWallet();
+  if(v==='v-rtw'){paintRtw();}
   if(v==='v-listings')loadListings();
   if(v==='v-account'&&myProfile)renderProfileCard(myProfile);
-  if(v==='v-admin')loadAdmin();
+  if(v==='v-admin'){loadAdmin();loadAdminRtw();}
   refreshBadges();
 }
 
@@ -858,6 +844,106 @@ function directionsLinks(dest){
 }
 
 // ---- ADMIN REVIEW QUEUE ----------------------------------------------
+// ================= RIGHT TO WORK ========================================
+// The law says the hiring business must check this. We do it once, up front,
+// so nobody is turned away at a door on a cold morning.
+function openRtw(){navTo('v-rtw');}
+
+function paintRtw(){
+  const box=document.getElementById('rtw-state');
+  if(!box||!myProfile)return;
+  const st=myProfile.rtw_status||'pending';
+  const map={
+    pending:['#fff4e6','#8a4b00','⏱ We are checking your ID','Usually the same day. We will tell you the moment it is done.'],
+    eligible:['var(--green-light)','var(--green)','✓ You are cleared to work','Businesses can hire you. This never has to be done again.'],
+    rejected:['#ffe9e9','#a11','We could not read it','Send a clearer photo — all four corners, no glare. Nothing is held against you.']
+  };
+  const m=myProfile.rtw_doc_path?map[st]:['#eef4ff','#20456e','Not sent yet','Add a photo below and we will check it.'];
+  box.innerHTML='<div class="card" style="background:'+m[0]+';box-shadow:none;padding:12px 14px;margin:0">'
+    +'<b style="font-size:14px;color:'+m[1]+'">'+m[2]+'</b>'
+    +'<p class="sub" style="margin-top:3px">'+m[3]+'</p></div>';
+  const pb=document.getElementById('btn-payout');
+  if(pb){
+    pb.textContent=myProfile.payout_connected?'✓ Bank details saved':'Add my bank details';
+    pb.disabled=!!myProfile.payout_connected;
+  }
+  const exp=document.getElementById('rtw-exp');
+  if(exp&&myProfile.rtw_expiry)exp.value=myProfile.rtw_expiry;
+}
+
+async function uploadRtw(){
+  const f=document.getElementById('rtw-file').files[0];
+  const exp=document.getElementById('rtw-exp').value||null;
+  if(!f){toast('Add a photo of your passport or BRP first');return}
+  const btn=document.getElementById('btn-rtw');
+  btn.disabled=true;const label=btn.textContent;btn.textContent='Sending…';
+  try{
+    const ext=(f.name.split('.').pop()||'jpg').toLowerCase();
+    const path=me.id+'/rtw-'+Date.now()+'.'+ext;
+    const {error:up}=await db.storage.from('rtw-docs').upload(path,f,{upsert:true});
+    if(up)throw up;
+    const {error}=await db.from('profiles').update({rtw_doc_path:path,rtw_expiry:exp,rtw_status:'pending'}).eq('id',me.id);
+    if(error)throw error;
+    await refreshProfile();
+    toast('Sent — we will check it and let you know');
+  }catch(err){
+    toast('Could not send it: '+(err.message||'try again'));
+  }
+  btn.disabled=false;btn.textContent=label;
+  paintRtw();
+}
+
+// Placeholder until Stripe Connect is wired (needs the CIC first). It records
+// the intent honestly; no money moves and we never pretend it does.
+async function connectPayout(){
+  if(!confirm('In the beta we cannot move real money yet — the company registration has to be finished first.\n\nMark your account as ready so you can test the full flow?'))return;
+  const {error}=await db.from('profiles').update({payout_connected:true}).eq('id',me.id);
+  if(error){toast(error.message);return}
+  await refreshProfile();
+  toast('✓ Saved — real bank details come at launch');
+  paintRtw();paintDash();
+}
+
+async function refreshProfile(){
+  const {data:p}=await db.from('profiles').select('*').eq('id',me.id).single();
+  if(p)myProfile=p;
+}
+
+async function loadAdminRtw(){
+  const el=document.getElementById('admin-rtw');
+  if(!el)return;
+  const {data,error}=await db.from('profiles')
+    .select('id,first_name,rtw_status,rtw_doc_path,rtw_expiry,area,created_at')
+    .eq('role','worker').eq('rtw_status','pending').not('rtw_doc_path','is',null)
+    .order('created_at',{ascending:true});
+  if(error){el.innerHTML='<div class="card"><p class="sub">Could not load.</p></div>';return}
+  if(!data.length){el.innerHTML='<div class="card"><b>Nobody waiting.</b><p class="sub" style="margin-top:4px">Every worker has been checked.</p></div>';return}
+  const rows=await Promise.all(data.map(async w=>{
+    let url='';
+    try{
+      const {data:sig}=await db.storage.from('rtw-docs').createSignedUrl(w.rtw_doc_path,600);
+      url=sig?sig.signedUrl:'';
+    }catch(e){}
+    return `<div class="card">
+      <b style="font-size:15px">${esc(w.first_name||'Worker')}</b>
+      <p class="sub" style="margin-top:3px">${esc(w.area||'no area given')}${w.rtw_expiry?' · expires '+esc(w.rtw_expiry):' · no expiry given'}</p>
+      ${url?`<a href="${url}" target="_blank" rel="noopener"><img src="${url}" style="width:100%;border-radius:12px;margin-top:8px"></a>`:'<p class="sub">Could not open the document.</p>'}
+      <div style="height:10px"></div>
+      <div class="row"><button class="btn small" onclick="setRtw('${w.id}','eligible')">✓ Cleared to work</button>
+      <button class="btn small ghost" onclick="setRtw('${w.id}','rejected')">✗ Not clear enough</button></div>
+    </div>`;
+  }));
+  el.innerHTML=rows.join('');
+}
+
+async function setRtw(uid,status){
+  if(status==='rejected'&&!confirm('Ask them for a clearer photo?'))return;
+  const {error}=await db.from('profiles').update({rtw_status:status}).eq('id',uid);
+  if(error){toast(error.message);return}
+  toast(status==='eligible'?'✓ Cleared — they can take shifts now':'Sent back for a clearer photo');
+  loadAdminRtw();
+}
+
 async function loadAdmin(){
   const el=document.getElementById('admin-list');
   const {data:jobs,error}=await db.from('jobs')
@@ -1199,13 +1285,20 @@ async function paintDash(){
   document.getElementById('st-earned-l').textContent=t('earned_week');
   document.getElementById('st-rating-l').textContent=t('rating');
   document.getElementById('st-rating').textContent=myProfile.rating?myProfile.rating+'★':'—';
-  // Free month: real policy, counted from the day the account was made.
-  const daysLeft=freeDays();
+  // Right-to-work state is what gates everything now — say it plainly.
   const pill=document.getElementById('dash-free');
-  pill.onclick=openPlan;
-  if(daysLeft>5){pill.textContent=t('free_month').replace('{n}',daysLeft);pill.style.background='var(--amber)';}
-  else if(daysLeft>0){pill.textContent='⏱ '+t('free_month').replace('{n}',daysLeft);pill.style.background='#e8843c';}
-  else{pill.textContent=t('beta_free');pill.style.background='var(--green-light)';pill.style.color='var(--green)';}
+  const rtw=myProfile.rtw_status||'pending';
+  pill.onclick=openRtw;
+  if(rtw==='eligible'&&myProfile.payout_connected){
+    pill.textContent='✓ Ready for shifts';
+    pill.style.background='var(--green-light)';pill.style.color='var(--green)';
+  }else if(rtw==='rejected'){
+    pill.textContent='Check your ID — tap';
+    pill.style.background='#e05555';pill.style.color='#fff';
+  }else{
+    pill.textContent=rtw==='eligible'?'Add payout details':'⏱ Checking your ID';
+    pill.style.background='#e8843c';pill.style.color='#fff';
+  }
   try{
     const {data:apps}=await db.from('applications').select('id,status').eq('worker_id',me.id);
     document.getElementById('st-apps').textContent=(apps||[]).length;
@@ -1268,6 +1361,15 @@ async function loadJobs(){
     </div>`}).join('');
 }
 async function applyJob(jobId){
+  // The law first, then the money. Nobody reaches a shift without both.
+  if((myProfile.rtw_status||'pending')!=='eligible'){
+    toast('We need to check your ID first — it only takes minutes');
+    navTo('v-rtw');return;
+  }
+  if(!myProfile.payout_connected){
+    toast('Tell us where your money should go first');
+    navTo('v-rtw');return;
+  }
   // Lock the button immediately — a slow connection used to let someone
   // tap three times and get three failures back.
   const btn=document.getElementById('ap-'+jobId);
@@ -1617,7 +1719,7 @@ function closeSheet(){document.getElementById('sheet-wrap').classList.remove('op
 // ================= INFO circles (demo text, adapted where beta differs) ==
 const INFO={
  rtw:['🛂 Right to work — what the law says','Every UK business must check that a person has the right to work in the UK before they start — usually a passport or a Home Office share code. That is the law for every hire, everywhere, and using Second Chance does not change it.\n\n“No CV” means no CV. It never means skipping legal checks.\n\nDo the check once, before the shift, and keep a copy. It protects your business from a fine that can reach £60,000 per person.'],
- sub:['💚 How the £15 works','You pay £15 a month. Your first month is free.\n\nAt launch it pays for: the app, insurance on every job, and your instant payouts.\n\nCan\'t afford it? Tap "sponsored membership" — a kind stranger pays it for you. You are never locked out for being skint.\n\n(In the beta nothing is charged at all.)'],
+ sub:['💚 Free for the person working','Second Chance costs the worker nothing. Not now, not at launch. You keep every penny you earn.\n\nThe business pays a small fee on top of your wage — it never comes out of your pay.\n\nIn the beta no money moves at all yet — the flow is real, the payments are simulated until we go live.'],
  deposit:['🔒 Why we ask for a wage deposit','When you post a job, you pay the worker\'s wages up front. We hold that money safely — like a referee holding the prize.\n\n✅ Job done → worker gets the money\n↩️ No worker found → you get it ALL back\n↩️ You unlist the job → you get it ALL back\n\nThis means no fake jobs, and no worker ever works for free.'],
  escrow:['🔒 Pay guaranteed','The employer already paid the wages for this job into Second Chance BEFORE it was listed.\n\nWe hold the money. When you finish the job, it comes straight to you. Nobody can cheat you out of your pay here.\n\n(In the beta the deposit is simulated — no real money moves yet.)'],
  samedaypay:['⚡ Same-day pay','Finish a shift → tap checkout → your money lands in your wallet.\n\nNo waiting until the end of the month. Cashing out is free.\n\n(Real payouts switch on at launch, once our lawyer signs off how money is held.)'],
@@ -1726,42 +1828,12 @@ function savePot(){
   p.goal=parseFloat(document.getElementById('pot-goal').value)||0;
   setPot(p);closeSheet();paintPot();toast('🏦 Pot saved');
 }
-function freeDays(){
-  const made=new Date(me.created_at);
-  return Math.max(0,30-Math.floor((Date.now()-made.getTime())/86400000));
-}
-function openPlan(){
-  const d=freeDays();
-  const state=d>0?('Your free month: <b>'+d+' day'+(d===1?'':'s')+' left</b>.'):'Your free month has ended — <b>and the beta stays completely free</b> until launch.';
-  sheet('<h2>⚙️ Your plan</h2><p class="sub" style="margin:8px 0 4px;font-size:14px;line-height:1.6">'+state+'</p>'
-   +'<div class="card" style="margin-top:10px"><b style="font-size:14px">💚 How the £15 works <span class="info" onclick="info(&quot;sub&quot;)">?</span></b>'
-   +'<p class="sub" style="margin-top:6px;line-height:1.55">£15/month after launch, first month free, taken from earnings only after you\'ve been paid. Can\'t afford it? A supporter sponsors you — one tap, no forms, no judgement, nothing pauses.</p></div>'
-   +'<button class="btn" onclick="closeSheet()">Got it 👍</button>');
-}
-
-// ================= SUPPORTERS ==========================================
-let donAmt=15, prevView='v-account';
-function pickDon(el,a){document.querySelectorAll('.don-amt').forEach(d=>d.classList.remove('on'));el.classList.add('on');donAmt=a;
-  document.getElementById('don-btn-amt').textContent='£'+a;donImpact();}
-function donImpact(){
-  const mem=Math.max(1,Math.floor(donAmt/15));
-  document.getElementById('don-people').textContent='🧍'.repeat(Math.min(mem,8))+(mem>8?' +'+(mem-8):'');
-  document.getElementById('don-impact-n').textContent=mem+(mem===1?' person':' people');
-  document.getElementById('don-impact-txt').textContent=donAmt<15?('£'+donAmt+' goes into the pot — every £15 sponsors one full membership.'):('£'+donAmt+' = '+mem+' full monthly membership'+(mem===1?'':'s')+'.');
-}
-function donate(){
-  sheet('<h2>❤️ Thank you</h2><p class="sub" style="margin-top:10px;font-size:14.5px;line-height:1.6;white-space:pre-wrap">Donations open at launch, once the ring-fenced account is set up — so that 100% provably reaches members.\n\nWant to be a founding supporter? Email us and we\'ll save your place:\nsecondchanceapp.uk@gmail.com</p><div style="height:14px"></div><button class="btn" style="background:var(--amber);color:#3a2400" onclick="closeSheet()">I\'ll be there 👍</button>');
-}
-function openSupport(from){prevView=from||'v-account';show('v-support');donImpact();}
-function leaveSupport(){navTo(prevView&&prevView.indexOf('v-')===0?prevView:'v-account');}
-
 // ================= PORTAL SWITCH =======================================
 function portalSheet(){
   const r=myProfile.role;
   sheet('<h2>🔀 Switch portal</h2><p class="sub" style="margin:6px 0 12px">Same account, different side of Second Chance.</p>'
    +(r!=='worker'?'<button class="btn" style="margin-bottom:8px" onclick="switchRole(&quot;worker&quot;)">💼 Worker — find shifts</button>':'')
    +(r!=='employer'?'<button class="btn blue" style="margin-bottom:8px" onclick="switchRole(&quot;employer&quot;)">🏢 Employer — post shifts</button>':'')
-   +'<button class="btn" style="background:var(--amber);color:#3a2400;margin-bottom:8px" onclick="closeSheet();openSupport(&quot;v-account&quot;)">❤️ Supporter — sponsor memberships</button>'
    +'<button class="btn ghost" onclick="closeSheet()">Stay where I am</button>');
 }
 async function switchRole(role){

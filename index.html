@@ -348,13 +348,26 @@ body.dark #toast{background:#2c3630}
       <h2 style="font-size:17px">Post a job</h2>
       <p class="sub" style="margin-top:4px">Free. In the live version, wages are deposited here — in beta this is simulated. <span class="info" onclick="info('deposit')">?</span></p>
       <label>Job title</label><input id="p-title" placeholder="e.g. Kitchen Porter">
-      <label>Pay per hour (£) — London Living Wage minimum</label><input id="p-pay" type="number" step="0.10" value="14.80">
-      <label>Hours</label><input id="p-hours" type="number" step="0.5" value="6">
+      <label>What you'll pay for the whole shift (£)</label>
+      <p class="sub" style="margin-bottom:6px">One flat price. The worker sees exactly this before they apply, and it never changes afterwards.</p>
+      <input id="p-price" type="number" step="1" inputmode="decimal" placeholder="e.g. 90">
+      <p class="fielderr hidden" id="e-p-price"></p>
+      <label>Roughly how many hours is that?</label>
+      <p class="sub" style="margin-bottom:6px">Only used to check the pay is fair — the worker is paid the flat price either way.</p>
+      <input id="p-hours" type="number" step="0.5" value="6">
+      <p class="sub" id="p-rate-hint" style="margin-top:6px"></p>
       <label>Date of the shift</label><input id="p-date" type="date">
       <p class="fielderr hidden" id="e-p-date"></p>
-      <label>Times</label><input id="p-when" placeholder="e.g. 12:00–18:00">
+      <label>Start time</label><input id="p-start" type="time" value="09:00">
+      <p class="fielderr hidden" id="e-p-start"></p>
+      <label>End time</label><input id="p-end" type="time" value="15:00">
       <label>Area</label><input id="p-area" placeholder="e.g. E1, Whitechapel">
       <label>Description</label><textarea id="p-desc" rows="3" placeholder="Keep it simple."></textarea>
+      <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:600">
+        <input type="checkbox" id="p-home" style="width:20px;height:20px;flex:0 0 20px">
+        <span>This is a private home, not business premises</span>
+      </label>
+      <p class="sub" style="margin-top:2px">We tell the worker plainly. People are more careful about a house than a shop — that is fair.</p>
       <label style="margin-top:10px;display:block">Photo of the place (optional)</label>
       <p class="sub" style="margin-bottom:6px">One picture of the door, counter or yard. It tells someone they're in the right place — and that you're real.</p>
       <input type="file" id="p-photo" accept="image/*" capture="environment" onchange="previewPhoto()">
@@ -475,6 +488,9 @@ body.dark #toast{background:#2c3630}
     <h2 style="font-size:17px;margin:20px 0 4px">People waiting on an ID check</h2>
     <p class="sub" style="margin-bottom:10px">Nobody can accept a shift until you approve them.</p>
     <div id="admin-rtw"><div class="spinner">Loading…</div></div>
+    <h2 style="font-size:17px;margin:20px 0 4px">Disputes waiting on you</h2>
+    <p class="sub" style="margin-bottom:10px">Money is frozen until you decide.</p>
+    <div id="admin-appeals"><div class="spinner">Loading…</div></div>
   </div>
 
   <!-- ACCOUNT -->
@@ -495,7 +511,16 @@ body.dark #toast{background:#2c3630}
       </label>
       <p class="sub" style="margin-top:4px" id="nfa-sub">This is never shown to employers. It just means we won't ask you for one.</p>
       <div style="height:14px"></div>
-            <label style="margin-top:10px;display:block" id="lbl-pf-year">Year you were born (kept private)</label>
+            <label style="margin-top:10px;display:block">How far will you travel?</label>
+      <p class="sub" style="margin-bottom:6px">We only show you shifts inside this. <b id="pf-miles-label">5 miles</b></p>
+      <input id="pf-miles" type="range" min="1" max="20" step="1" value="5" oninput="document.getElementById('pf-miles-label').textContent=this.value+' miles'" style="padding:0">
+      <label style="margin-top:10px;display:block">Most shifts you want in one day</label>
+      <p class="sub" style="margin-bottom:6px">We stop booking you once you hit this.</p>
+      <input id="pf-cap" type="number" min="1" max="4" value="2">
+      <div style="height:10px"></div>
+      <button class="btn small ghost" onclick="setHome()">📍 Use where I am now as my base</button>
+      <p class="sub" style="margin-top:4px">Kept private. Employers only ever see "about 2 miles", never where you are.</p>
+      <label style="margin-top:10px;display:block" id="lbl-pf-year">Year you were born (kept private)</label>
       <input id="pf-year" type="number" inputmode="numeric" placeholder="e.g. 1998">
       <p class="fielderr hidden" id="e-pf-year"></p>
       <button class="btn" id="btn-profile" onclick="saveProfile()">Save profile</button>
@@ -644,8 +669,8 @@ ti:{"avail_bal":"\u12d8\u120e \u1308\u1295\u12d8\u1265","cash_out":"\u26a1 \u12a
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v2.0';
-const BUILD_FULL='v2.0 · 14 Aug 2026 · new model: free for workers, right-to-work checks, escrow states';
+const BUILD='v2.2';
+const BUILD_FULL='v2.2 · 14 Aug 2026 · flat price, apply with a statement, two-sided check-in, appeals, strikes';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -703,7 +728,7 @@ function navTo(v){
   if(v==='v-rtw'){paintRtw();}
   if(v==='v-listings')loadListings();
   if(v==='v-account'&&myProfile)renderProfileCard(myProfile);
-  if(v==='v-admin'){loadAdmin();loadAdminRtw();}
+  if(v==='v-admin'){loadAdmin();loadAdminRtw();loadAdminAppeals();}
   refreshBadges();
 }
 
@@ -909,6 +934,51 @@ async function refreshProfile(){
   if(p)myProfile=p;
 }
 
+async function loadAdminAppeals(){
+  const el=document.getElementById('admin-appeals');
+  if(!el)return;
+  const {data,error}=await db.from('appeals').select('*').eq('status','open').order('created_at');
+  if(error){el.innerHTML='<div class="card"><p class="sub">Could not load.</p></div>';return}
+  if(!data.length){el.innerHTML='<div class="card"><b>Nothing disputed.</b><p class="sub" style="margin-top:4px">Everything is running clean.</p></div>';return}
+  const rows=await Promise.all(data.map(async ap=>{
+    let media='';
+    if(ap.media_path){
+      try{const {data:sig}=await db.storage.from('appeal-media').createSignedUrl(ap.media_path,600);
+        if(sig)media=`<a href="${sig.signedUrl}" target="_blank" rel="noopener"><img src="${sig.signedUrl}" style="width:100%;border-radius:12px;margin-top:8px"></a>`;}catch(e){}
+    }
+    const {data:app}=await db.from('applications').select('worker_id,profiles:worker_id(first_name,rating,shifts_completed,strikes)').eq('id',ap.application_id).maybeSingle();
+    const {data:job}=await db.from('jobs').select('title,price,when_text,job_date,lat,lng').eq('id',ap.job_id).maybeSingle();
+    const w=app?.profiles||{};
+    const gps=(ap.gps_lat!=null&&job?.lat!=null)?(()=>{const R=3958.8,tr=d=>d*Math.PI/180;
+      const dLat=tr(job.lat-ap.gps_lat),dLng=tr(job.lng-ap.gps_lng);
+      const x=Math.sin(dLat/2)**2+Math.cos(tr(ap.gps_lat))*Math.cos(tr(job.lat))*Math.sin(dLng/2)**2;
+      const mi=R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+      return mi<0.3?'✓ GPS puts them AT the venue':'⚠︎ GPS was '+fuzzyMiles(mi)+' from the venue';})():'No GPS on this one';
+    return `<div class="card">
+      <div class="row between"><b style="font-size:15px">${esc(job?.title||'Shift')}</b><span class="tag ${ap.opened_by==='worker'?'a':'b'}">${ap.opened_by} raised it</span></div>
+      <p class="sub" style="margin-top:3px">£${Number(job?.price||0).toFixed(2)} · ${esc(job?.job_date||'')} ${esc(job?.when_text||'')}</p>
+      <p class="sub">Worker: ${esc(w.first_name||'—')} · ${w.shifts_completed||0} shifts · ${w.rating?w.rating+'★':'no rating yet'} · ${w.strikes||0} strikes</p>
+      <p style="font-size:13.5px;margin-top:8px;padding:10px 12px;background:var(--bg);border-radius:10px">${esc(ap.statement)}</p>
+      <p class="sub" style="margin-top:6px">${gps}</p>
+      ${media}
+      <div style="height:10px"></div>
+      <div class="row"><button class="btn small" onclick="settleAppeal(${ap.id},${ap.job_id},'full')">Pay in full</button>
+      <button class="btn small ghost" onclick="settleAppeal(${ap.id},${ap.job_id},'half')">Pay 50%</button>
+      <button class="btn small ghost" onclick="settleAppeal(${ap.id},${ap.job_id},'refund')">Refund employer</button></div>
+    </div>`;
+  }));
+  el.innerHTML=rows.join('');
+}
+async function settleAppeal(id,jobId,decision){
+  const words={full:'pay the worker in full',half:'pay the worker 50%',refund:'refund the employer'};
+  if(!confirm('Settle this by choosing to '+words[decision]+'?'))return;
+  await db.from('appeals').update({status:'resolved',payout_decision:decision,resolved_at:new Date().toISOString()}).eq('id',id);
+  const esc_={full:'released',half:'half_released',refund:'refunded'}[decision];
+  await db.from('jobs').update({escrow_status:esc_,status:decision==='refund'?'cancelled':'paid_out'}).eq('id',jobId);
+  toast('Settled');
+  loadAdminAppeals();
+}
+
 async function loadAdminRtw(){
   const el=document.getElementById('admin-rtw');
   if(!el)return;
@@ -962,7 +1032,7 @@ async function loadAdmin(){
       <div style="height:10px"></div>
       <div style="border-top:1px solid var(--line);padding-top:10px">
         <b style="font-size:13.5px">${esc(j.title)}</b>
-        <p class="sub">${esc(j.job_date||'')} ${esc(j.when_text||'')} · £${Number(j.pay_per_hour).toFixed(2)}/hr × ${j.hours} hrs = £${(j.pay_per_hour*j.hours).toFixed(2)}</p>
+        <p class="sub">${esc(j.job_date||'')} ${esc(j.when_text||'')} · £${Number(j.price||j.pay_per_hour*j.hours).toFixed(2)} for the shift (about ${j.hours} hrs)</p>
         <p class="sub" style="margin-top:4px">${esc(j.description||'')}</p>
       </div>
       <div style="height:12px"></div>
@@ -1080,7 +1150,7 @@ function markField(id,msg){
 }
 function clearFields(ids){ids.forEach(i=>markField(i,''))}
 // Wire "clear on typing" once, for every field that has an error slot.
-['a-name','a-email','a-pass','p-title','p-pay','p-hours','p-when','pf-year'].forEach(id=>{
+['a-name','a-email','a-pass','p-title','p-price','p-hours','p-start','pf-year'].forEach(id=>{
   const f=document.getElementById(id);
   if(f)f.addEventListener('input',()=>markField(id,''));
 });
@@ -1307,14 +1377,13 @@ async function paintDash(){
       const monday=new Date();monday.setHours(0,0,0,0);
       monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
       const {data:sh}=await db.from('shifts')
-        .select('checked_in_at,checked_out_at,completed,application_id,applications(job_id,jobs(pay_per_hour))')
+        .select('checked_in_at,checked_out_at,completed,application_id,applications(job_id,jobs(price,pay_per_hour,hours))')
         .in('application_id',apps.map(a=>a.id)).eq('completed',true);
       let sum=0;
       (sh||[]).forEach(x=>{
         if(!x.checked_out_at||new Date(x.checked_out_at)<monday)return;
-        const rate=Number(x.applications?.jobs?.pay_per_hour||0);
-        const mins=(new Date(x.checked_out_at)-new Date(x.checked_in_at))/60000;
-        if(mins>0&&rate>0)sum+=rate*(mins/60);
+        const j=x.applications?.jobs||{}; const paid=Number(j.price||(j.pay_per_hour*j.hours)||0);
+        if(paid>0)sum+=paid;
       });
       document.getElementById('st-earned').textContent='£'+sum.toFixed(2);
     }else{
@@ -1329,7 +1398,7 @@ async function loadJobs(){
   // more demoralising than applying for a shift that was last Tuesday.
   const today=new Date().toISOString().slice(0,10);
   const {data:jobs,error}=await db.from('jobs').select('*, profiles(first_name,business_name,business_address,business_phone,verified)')
-    .eq('status','live').or(`job_date.gte.${today},job_date.is.null`)
+    .in('status',['open','live']).or(`job_date.gte.${today},job_date.is.null`)
     .order('job_date',{ascending:true,nullsFirst:false});
   if(error){el.innerHTML='<div class="card"><b>Couldn\'t load jobs.</b><p class="sub" style="margin-top:4px">'+(navigator.onLine?'Something went wrong at our end. Pull down to try again.':'You\'re offline — check your signal.')+'</p></div>';return}
   if(!jobs.length){el.innerHTML='<div class="card"><b>'+t('no_jobs_t')+'</b><p class="sub" style="margin-top:4px">'+t('no_jobs_b')+'</p></div>';return}
@@ -1338,28 +1407,113 @@ async function loadJobs(){
   // confusing possible moment to get it wrong.
   const {data:apps}=await db.from('applications').select('job_id,status').eq('worker_id',me.id);
   const myApp=new Map((apps||[]).map(a=>[a.job_id,a.status]));
-  el.innerHTML=jobs.map(j=>{
+  // Urgent first (the employer put more money on the table), then nearest.
+  const live=jobs.filter(j=>!j.invite_worker_id||j.invite_worker_id===me.id);
+  live.forEach(j=>{j._d=distMiles(j)});
+  const within=live.filter(j=>j._d===null||j._d<=(myProfile.travel_miles||5));
+  const show=(within.length?within:live).sort((a,b)=>
+    (b.urgent?1:0)-(a.urgent?1:0) || ((a._d??999)-(b._d??999)));
+  const urgentCount=show.filter(j=>j.urgent).length;
+  el.innerHTML=show.map((j,idx)=>{
     const st=myApp.get(j.id);
-    const total=(Number(j.pay_per_hour)*Number(j.hours)).toFixed(2);
+    const total=Number(j.price||(j.pay_per_hour*j.hours)).toFixed(2);
     let action;
     if(st==='accepted')      action='<span class="tag g">'+t('got_one')+'</span>';
     else if(st==='declined') action='<span class="tag r">'+t('not_time')+'</span>';
-    else if(st)              action='<span class="tag a">'+t('applied')+'</span>';
-    else                     action=`<button class="btn small" id="ap-${j.id}" onclick="applyJob(${j.id})">${t('apply')}</button>`;
+    else if(st==='applied')  action='<span class="tag a">'+t('applied')+'</span>';
+    else if(st)              action='<span class="tag a">'+words(st)+'</span>';
+    else                     action=`<button class="btn small" id="ap-${j.id}" onclick="openApply(${j.id})">${t('apply')}</button>`;
     const pic=photoUrl(j.photo_path);
-    return `
-    <div class="card">
+    const head=(idx===0&&urgentCount)?'<h3 style="font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--amber-dark);margin:2px 0 8px">⚡ Urgent — pays more</h3>':
+               (idx===urgentCount&&urgentCount)?'<h3 style="font-size:13px;letter-spacing:.4px;text-transform:uppercase;color:var(--ink-soft);margin:14px 0 8px">Everything else</h3>':'';
+    const invited=j.invite_worker_id===me.id;
+    return head+`
+    <div class="card"${invited?' style="border:1.5px solid var(--amber)"':''}>
+      ${invited?'<p style="font-size:12.5px;font-weight:800;color:var(--amber-dark);margin-bottom:6px">⭐ An employer asked for YOU</p>':''}
       ${pic?`<img src="${pic}" alt="The place you'd be working" loading="lazy"
-        style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px;background:var(--line)">`:''}
-      <div class="row between"><b style="font-size:15px">${esc(j.title)}</b><span class="pay">£${Number(j.pay_per_hour).toFixed(2)}/hr</span></div>
-      <p class="sub" style="margin-top:3px">${esc(j.profiles?.business_name||j.profiles?.first_name||'Employer')}${j.profiles?.verified?' <span class="tag g" style="margin-left:4px">'+t('checked')+'</span>':''} · ${esc(j.area||'')} · ${esc(j.when_text)}</p>
-      ${j.profiles?.business_address?`<p class="sub">📍 ${esc(j.profiles.business_address)}</p>`:''}
-      <p style="margin-top:6px;font-size:13.5px"><b>£${total} ${t('for_day')}</b> <span class="sub">(${j.hours} ${t('hrs')})</span></p>
+        style="width:100%;height:150px;object-fit:cover;border-radius:12px;margin-bottom:10px;background:var(--line)">`:
+        `<div style="height:96px;border-radius:12px;margin-bottom:10px;display:flex;align-items:center;justify-content:center;background:linear-gradient(140deg,var(--green-dark),var(--green));color:#fff;font-weight:800;font-size:26px">${esc((j.profiles?.business_name||j.profiles?.first_name||'S')[0].toUpperCase())}</div>`}
+      <div class="row between"><b style="font-size:15px">${esc(j.title)}</b><span class="pay">£${total}</span></div>
+      <p class="sub" style="margin-top:3px">${esc(j.profiles?.business_name||j.profiles?.first_name||'Employer')}${j.profiles?.verified?' <span class="tag g" style="margin-left:4px">'+t('checked')+'</span>':''} · ${esc(j.when_text)}</p>
+      <p class="sub">${j._d!==null?'📍 about '+fuzzyMiles(j._d):'📍 '+esc(j.area||'')}${j.is_residence?' · <b>private home</b>':''}</p>
+      <p style="margin-top:6px;font-size:13.5px"><b>£${total} for the shift</b> <span class="sub">(about ${j.hours} ${t('hrs')} · £${(total/j.hours).toFixed(2)}/hr)</span></p>
       <p class="sub" style="margin-top:6px">${esc(j.description||'')}</p>
-      <div style="margin-top:8px"><span class="tag g">🔒 PAY GUARANTEED (BETA)</span>${j.same_day_pay?'<span class="tag g">SAME-DAY PAY</span>':''}${j.no_experience?'<span class="tag b">NO EXPERIENCE</span>':''}</div>
+      <div style="margin-top:8px">${j.urgent?'<span class="tag a">⚡ URGENT</span>':''}<span class="tag g">🔒 PAID WITHIN 24H</span></div>
       <div style="margin-top:10px">${action}</div>
     </div>`}).join('');
 }
+// ================= DISTANCE ============================================
+// Workers see roughly how far, never a pin. Employers see the same fuzz
+// about the worker. Nobody's exact location is ever exposed.
+const LLW=14.80;
+const MAX_LIVE_APPS=3;
+function distMiles(j){
+  if(!myProfile||myProfile.home_lat==null||j.lat==null)return null;
+  const R=3958.8, toRad=d=>d*Math.PI/180;
+  const dLat=toRad(j.lat-myProfile.home_lat), dLng=toRad(j.lng-myProfile.home_lng);
+  const a=Math.sin(dLat/2)**2+Math.cos(toRad(myProfile.home_lat))*Math.cos(toRad(j.lat))*Math.sin(dLng/2)**2;
+  return R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+function fuzzyMiles(d){
+  if(d==null)return 'nearby';
+  if(d<0.5)return 'under half a mile';
+  if(d<1.5)return 'about a mile';
+  return 'about '+Math.round(d)+' miles';
+}
+function directionsUrl(j){
+  const q=encodeURIComponent(j.profiles?.business_address||j.area||'');
+  const apple=/iPhone|iPad|Mac/.test(navigator.userAgent);
+  return (apple?'https://maps.apple.com/?daddr=':'https://www.google.com/maps/dir/?api=1&destination=')+q;
+}
+
+// ================= APPLYING ============================================
+// Not first-tap-wins. You say a line about yourself; the employer chooses.
+let applyingTo=null;
+async function openApply(jobId){
+  if((myProfile.rtw_status||'pending')!=='eligible'){
+    toast('We need to check your ID first — it only takes minutes');navTo('v-rtw');return;
+  }
+  if(!myProfile.payout_connected){
+    toast('Tell us where your money should go first');navTo('v-rtw');return;
+  }
+  if(myProfile.suspended_until&&new Date(myProfile.suspended_until)>new Date()){
+    toast('Your account is paused until '+new Date(myProfile.suspended_until).toLocaleDateString());return;
+  }
+  const {count}=await db.from('applications').select('id',{count:'exact',head:true})
+    .eq('worker_id',me.id).eq('status','applied');
+  if((count||0)>=MAX_LIVE_APPS){
+    toast('You have '+count+' applications waiting. Hear back on those first.');return;
+  }
+  applyingTo=jobId;
+  sheet('<h2>Why you?</h2><p class="sub" style="margin:6px 0 10px">One or two lines. Say what you can do and that you will turn up. The employer reads this before choosing.</p>'
+   +'<textarea id="ap-stmt" rows="4" placeholder="e.g. Done kitchen work before, live 10 minutes away, always early."></textarea>'
+   +'<div style="height:12px"></div>'
+   +'<button class="btn" id="btn-apply-send" onclick="sendApply()">Send application</button>');
+  setTimeout(()=>document.getElementById('ap-stmt').focus(),250);
+}
+async function sendApply(){
+  const st=(document.getElementById('ap-stmt').value||'').trim();
+  if(st.length<10){toast('Just a line or two — it doubles your chances');return}
+  const btn=document.getElementById('btn-apply-send');
+  btn.disabled=true;btn.textContent='Sending…';
+  const {data:job}=await db.from('jobs').select('starts_at,job_date').eq('id',applyingTo).single();
+  // Expires in 12h or shortly before the shift, whichever comes first.
+  const start=job&&job.starts_at?new Date(job.starts_at):(job&&job.job_date?new Date(job.job_date+'T08:00:00'):null);
+  let exp=new Date(Date.now()+12*3600*1000);
+  if(start){const cut=new Date(start.getTime()-60*60*1000); if(cut<exp)exp=cut;}
+  const {error}=await db.from('applications').insert({job_id:applyingTo,worker_id:me.id,statement:st,expires_at:exp.toISOString()});
+  btn.disabled=false;btn.textContent='Send application';
+  if(error){toast(error.message.includes('duplicate')?'Already applied ✓':error.message);return}
+  closeSheet();
+  tick('Applied ✓');
+  loadJobs();
+}
+// Small action, small flourish. A tick and a tap on the wrist, nothing more.
+function tick(msg){
+  toast(msg);
+  if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+}
+
 async function applyJob(jobId){
   // The law first, then the money. Nobody reaches a shift without both.
   if((myProfile.rtw_status||'pending')!=='eligible'){
@@ -1387,9 +1541,10 @@ async function loadMine(){
   markSeen('mine');            // opening the tab counts as reading it
   setBadge('v-mine',0);
   await expireStale();
-  const {data,error}=await db.from('applications').select('*, jobs(title,when_text,pay_per_hour,area,hours,employer_id,profiles:employer_id(business_name,business_phone)), shifts(id,checked_in_at,checked_out_at,completed,worker_rating,employer_rating)').eq('worker_id',me.id).order('applied_at',{ascending:false});
+  const {data,error}=await db.from('applications').select('*, jobs(id,title,when_text,pay_per_hour,price,area,hours,starts_at,ends_at,is_residence,lat,lng,escrow_status,status,employer_id,profiles:employer_id(business_name,business_phone,business_address)), shifts(id,checked_in_at,checked_out_at,completed,worker_rating,employer_rating,employer_start_at,employer_end_at,worker_finish_at,payout_at,paid_at,safe_confirmed_at)').eq('worker_id',me.id).order('applied_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
   if(!data.length){el.innerHTML='<div class="card"><p class="sub">No applications yet — go to Jobs and tap apply.</p></div>';return}
+  window.__mine=data;
   el.innerHTML=data.map(a=>{
     // When someone gets the job, say so like it matters. This screen is the
     // whole point of the app for the person reading it.
@@ -1397,9 +1552,9 @@ async function loadMine(){
     return `
     <div class="card"${got?' style="border:1.5px solid var(--green)"':''}>
       <div class="row between"><b>${esc(a.jobs?.title||'Job')}</b><span class="tag ${got?'g':a.status==='declined'?'r':'a'}">${words(a.status)}</span></div>
-      <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · £${Number(a.jobs?.pay_per_hour||0).toFixed(2)}/hr · ${esc(a.jobs?.area||'')}</p>
+      <p class="sub" style="margin-top:4px">${esc(a.jobs?.when_text||'')} · <b>£${Number(a.jobs?.price||(a.jobs?.pay_per_hour*a.jobs?.hours)||0).toFixed(2)}</b> · ${esc(a.jobs?.area||'')}</p>
       ${got?`<p style="margin-top:8px;font-size:13.5px"><b>${t('youve_got')}</b> ${esc(a.jobs?.when_text||'')} — ${esc(a.jobs?.area||'')}. ${t('be_paid')}</p>`:''}
-      ${got?directionsLinks(a.jobs?.area||''):''}
+      ${got?`<div style="margin-top:8px"><a class="btn small ghost" style="display:inline-block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${directionsUrl({profiles:a.jobs?.profiles,area:a.jobs?.area})}">🧭 Get directions</a></div>`:''}
       ${got&&a.jobs?.profiles?.business_phone?`<p class="sub" style="margin-top:6px">📞 <a href="tel:${esc(a.jobs.profiles.business_phone)}" style="color:var(--green);font-weight:700">${esc(a.jobs.profiles.business_phone)}</a>${a.jobs.profiles.business_name?' · '+esc(a.jobs.profiles.business_name):''}</p>`:''}
       ${got?shiftControls(a):''}
       ${got?`<div style="height:8px"></div><button class="btn small ghost" onclick="openChat(${a.id},'${jsq(a.jobs?.title)}','')">${t('msg_emp')}</button>`:''}
@@ -1528,40 +1683,148 @@ async function refreshMyStats(){
 // a safety record: someone knows where you went and when you left.
 function shiftControls(a){
   const s=(a.shifts&&a.shifts.length)?a.shifts[0]:null;
+  const j=a.jobs||{};
+  const paid=Number(j.price||(j.pay_per_hour*j.hours)||0).toFixed(2);
+
+  // ---- Finished ----
   if(s&&s.checked_out_at){
     const mins=Math.round((new Date(s.checked_out_at)-new Date(s.checked_in_at))/60000);
     const hrs=(mins/60).toFixed(1);
-    const owed=(Number(a.jobs?.pay_per_hour||0)*(mins/60)).toFixed(2);
-    return `<div class="card" style="box-shadow:none;background:var(--green-light);margin:10px 0 0;padding:10px 12px">
-      <b style="font-size:13.5px">${t('shift_done')} — ${hrs} ${t('hrs')}</b>
-      <p class="sub" style="margin-top:2px">£${owed} ${t('earned')}</p>
-      ${s.employer_rating?`<p class="sub" style="margin-top:6px">You rated this employer ${s.employer_rating}★</p>`:stars(a.id,'employer')}</div>`;
+    const frozen=j.escrow_status==='frozen';
+    const when=frozen?'On hold while we look into it'
+      :s.paid_at?'Paid'
+      :s.payout_at?('Paying at '+fmtTime(s.payout_at))
+      :'Being paid';
+    return `<div class="card" style="box-shadow:none;background:${frozen?'#fff4e6':'var(--green-light)'};margin:10px 0 0;padding:12px 14px">
+      <b style="font-size:16px">${when}${frozen?'':' — £'+paid}</b>
+      <p class="sub" style="margin-top:3px">${hrs} ${t('hrs')} on the clock. The price was agreed up front, so this is the full amount either way.</p>
+      ${frozen?'<p class="sub" style="margin-top:4px">Nothing moves until this is settled. We will message you.</p>'
+        :'<p class="sub" style="margin-top:4px">Usually within 24 hours. A first payout can take a little longer while your bank is checked.</p>'}
+      ${!frozen&&!s.safe_confirmed_at?`<div style="height:8px"></div><button class="btn small" onclick="imSafe(${a.id})">✓ I'm safe, I've left</button>`:''}
+      ${!frozen?`<div style="height:8px"></div><button class="btn small ghost" onclick="openAppeal(${a.id},${j.id||0},'worker')">Something was wrong with this shift</button>`:''}
+    </div>`;
   }
+
+  // ---- On the clock ----
   if(s&&s.checked_in_at){
-    return `<div style="margin-top:10px"><p class="sub" style="margin-bottom:6px">${t('checkin_done')} ${fmtTime(s.checked_in_at)} — ${t('tap_finish')}</p>
-      <button class="btn small" onclick="checkOut(${a.id})">${t('finish')}</button></div>`;
+    const started=!!s.employer_start_at;
+    const waited=(Date.now()-new Date(s.checked_in_at))/60000;
+    return `<div style="margin-top:10px">
+      <p class="sub" style="margin-bottom:6px">${t('checkin_done')} ${fmtTime(s.checked_in_at)}${started?' · started '+fmtTime(s.employer_start_at):' · waiting for them to start you'}</p>
+      ${started?`<button class="btn small" onclick="workerFinish(${a.id})">${t('finish')}</button>`
+        :(waited>15?`<button class="btn small ghost" onclick="openAppeal(${a.id},${j.id||0},'worker')">They haven't started me — appeal</button>`
+                   :'<p class="sub">They have 15 minutes to confirm. If they do not, you can appeal and we will sort it.</p>')}
+      <div style="height:8px"></div>
+      <button class="btn small ghost" onclick="shareShift(${a.id})">📤 Share my shift with someone</button>
+    </div>`;
   }
-  return `<div style="margin-top:10px"><button class="btn small ghost" onclick="checkIn(${a.id})">${t('checkin')}</button></div>`;
+
+  // ---- Not there yet ----
+  const start=j.starts_at?new Date(j.starts_at):null;
+  const early=start?((start-Date.now())/60000):null;
+  const tooEarly=early!==null&&early>30;
+  return `<div style="margin-top:10px">
+    ${tooEarly?`<p class="sub" style="margin-bottom:6px">You can check in from ${fmtTime(new Date(start.getTime()-30*60000))}.</p>`:''}
+    <button class="btn small ghost"${tooEarly?' disabled':''} onclick="checkIn(${a.id})">${t('checkin')}</button>
+    <div style="height:8px"></div>
+    <button class="btn small ghost" onclick="shareShift(${a.id})">📤 Share my shift with someone</button>
+  </div>`;
 }
 function fmtTime(t){return new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}
+
+// Check-in proves you turned up: your phone says you are at the place, at
+// roughly the right time. It is the thing that protects you in a dispute.
 async function checkIn(appId){
+  const app=(window.__mine||[]).find(x=>x.id===appId);
+  const j=app?app.jobs:null;
+  toast('Checking you are there…');
+  let coords=null;
+  if(navigator.geolocation){
+    coords=await new Promise(res=>navigator.geolocation.getCurrentPosition(
+      p=>res({lat:p.coords.latitude,lng:p.coords.longitude}),()=>res(null),
+      {enableHighAccuracy:true,timeout:12000,maximumAge:0}));
+  }
+  if(j&&j.lat!=null&&coords){
+    const R=3958.8,toRad=d=>d*Math.PI/180;
+    const dLat=toRad(j.lat-coords.lat),dLng=toRad(j.lng-coords.lng);
+    const x=Math.sin(dLat/2)**2+Math.cos(toRad(coords.lat))*Math.cos(toRad(j.lat))*Math.sin(dLng/2)**2;
+    const miles=R*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));
+    if(miles>0.6){
+      toast('You do not look like you are there yet — check in when you arrive');
+      return;
+    }
+  }
   const {data:ex}=await db.from('shifts').select('id').eq('application_id',appId).maybeSingle();
   const now=new Date().toISOString();
-  const {error}= ex ? await db.from('shifts').update({checked_in_at:now}).eq('id',ex.id)
-                    : await db.from('shifts').insert({application_id:appId,checked_in_at:now});
+  const patch={checked_in_at:now};
+  if(coords){patch.checkin_lat=coords.lat;patch.checkin_lng=coords.lng;}
+  const {error}= ex ? await db.from('shifts').update(patch).eq('id',ex.id)
+                    : await db.from('shifts').insert({application_id:appId,...patch});
   if(error){toast(error.message);return}
-  toast('📍 Checked in — have a good shift');
+  tick('📍 Checked in — they have been told you are here');
   loadMine();
 }
-async function checkOut(appId){
-  const {data:s}=await db.from('shifts').select('id').eq('application_id',appId).maybeSingle();
-  if(!s){toast('Check in first');return}
-  const {error}=await db.from('shifts').update({checked_out_at:new Date().toISOString(),completed:true}).eq('id',s.id);
+
+// The worker says they have finished. If that is around the booked end
+// time it closes itself; if it is a lot earlier, the employer decides,
+// because "sent home" and "walked off" are paid very differently.
+async function workerFinish(appId){
+  const app=(window.__mine||[]).find(x=>x.id===appId);
+  const j=app?app.jobs:null;
+  const endAt=j&&j.ends_at?new Date(j.ends_at):null;
+  const minsEarly=endAt?Math.round((endAt-Date.now())/60000):0;
+  if(minsEarly>30){
+    if(!confirm('You are finishing about '+minsEarly+' minutes early.\n\nWe will ask the business what happened. If they sent you home you still get the full price.'))return;
+  }
+  const {data:sh}=await db.from('shifts').select('id').eq('application_id',appId).maybeSingle();
+  if(!sh){toast('Check in first');return}
+  const now=new Date();
+  const patch={worker_finish_at:now.toISOString()};
+  if(minsEarly<=30){
+    patch.checked_out_at=now.toISOString();
+    patch.completed=true;
+    patch.payout_at=new Date(now.getTime()+2*3600*1000).toISOString();
+    const mins=(now-new Date(sh.checked_in_at||now))/60000;
+    patch.actual_hours=+(mins/60).toFixed(2);
+  }
+  const {error}=await db.from('shifts').update(patch).eq('id',sh.id);
   if(error){toast(error.message);return}
-  await refreshMyStats();          // that shift now counts towards your record
-  toast('✅ Shift logged — nice work');
+  if(minsEarly<=30){
+    await db.from('jobs').update({status:'completed',completed_at:now.toISOString(),
+      release_at:new Date(now.getTime()+24*3600*1000).toISOString()}).eq('id',j.id);
+    await refreshMyStats();
+    tick('✅ Logged — money on its way');
+  }else{
+    tick('Sent to the business — they will confirm what happened');
+  }
   loadMine();
 }
+
+async function imSafe(appId){
+  const {data:sh}=await db.from('shifts').select('id').eq('application_id',appId).maybeSingle();
+  if(!sh)return;
+  await db.from('shifts').update({safe_confirmed_at:new Date().toISOString()}).eq('id',sh.id);
+  tick('Good. Glad you are away safe.');
+  loadMine();
+}
+
+// Removes the isolation. One tap sends where you are, who booked you and
+// when you should be done to someone who cares about you.
+function shareShift(appId){
+  const app=(window.__mine||[]).find(x=>x.id===appId);
+  if(!app)return;
+  const j=app.jobs||{};
+  const who=j.profiles?.business_name||'a business';
+  const addr=j.profiles?.business_address||j.area||'';
+  const txt='I am working a shift today.\n\nWho: '+who+'\nWhere: '+addr+'\nWhen: '+(j.when_text||'')+'\n\nSent from Second Chance so someone knows where I am.';
+  if(navigator.share){navigator.share({title:'My shift today',text:txt}).catch(()=>{});}
+  else{
+    try{navigator.clipboard.writeText(txt);toast('Copied — paste it to someone you trust');}
+    catch(e){sheet('<h2>Share your shift</h2><p class="sub" style="margin:8px 0">Copy this and send it to someone.</p><textarea rows="6" readonly>'+esc(txt)+'</textarea><div style="height:10px"></div><button class="btn" onclick="closeSheet()">Done</button>');}
+  }
+}
+
+async function checkOut(appId){ return workerFinish(appId); }
 
 // ---- THE 24-HOUR PROMISE ---------------------------------------------
 // We tell people they'll get an answer within a day. Nothing enforced it,
@@ -1576,18 +1839,22 @@ async function expireStale(){
 
 async function postJob(){
   const t=document.getElementById('p-title').value.trim();
-  const pay=parseFloat(document.getElementById('p-pay').value);
+  const price=parseFloat(document.getElementById('p-price').value);
   const hrs=parseFloat(document.getElementById('p-hours').value);
-  const when=document.getElementById('p-when').value.trim();
+  const startT=document.getElementById('p-start').value;
+  const endT=document.getElementById('p-end').value;
   const date=document.getElementById('p-date').value;
-  clearFields(['p-title','p-pay','p-hours','p-when','p-date','p-rtw']);
+  const when=(startT&&endT)?(startT+'–'+endT):'';
+  clearFields(['p-title','p-price','p-hours','p-start','p-date','p-rtw']);
   let ok=true,first=null;
   if(!t){markField('p-title','Give the job a name so people know what it is.');ok=false;first='p-title'}
-  if(!(pay>=14.80)){markField('p-pay','London Living Wage is £14.80/hr. That is the floor here.');ok=false;first=first||'p-pay'}
-  if(!(hrs>0)){markField('p-hours','How many hours is the shift?');ok=false;first=first||'p-hours'}
+  if(!(price>0)){markField('p-price','What are you paying for the shift?');ok=false;first=first||'p-price'}
+  if(!(hrs>0)){markField('p-hours','Roughly how many hours?');ok=false;first=first||'p-hours'}
+  // Flat price still has to clear the London Living Wage per hour worked.
+  else if(price>0&&(price/hrs)<LLW){markField('p-price','That works out at £'+(price/hrs).toFixed(2)+' an hour. London Living Wage is £'+LLW.toFixed(2)+' — the floor here is £'+Math.ceil(hrs*LLW)+' for '+hrs+' hours.');ok=false;first=first||'p-price'}
   if(!date){markField('p-date','Pick the date. Shifts disappear on their own once the day has passed.');ok=false;first=first||'p-date'}
   else if(date<new Date().toISOString().slice(0,10)){markField('p-date','That date has already gone by.');ok=false;first=first||'p-date'}
-  if(!when){markField('p-when','What times? e.g. 12:00–18:00');ok=false;first=first||'p-when'}
+  if(!startT||!endT){markField('p-start','Set the start and end time.');ok=false;first=first||'p-start'}
   if(!document.getElementById('p-rtw').checked){markField('p-rtw','Tick this to confirm. Every UK business must check right to work before someone starts — the check protects you from a fine.');ok=false;first=first||'p-rtw'}
   if(!ok){if(first)document.getElementById(first).focus();return}
   // No business details, no job. A worker should never be sent to an
@@ -1615,7 +1882,14 @@ async function postJob(){
     return;
   }
   btn.textContent='Publishing…';
-  const payload={employer_id:me.id,title:t,pay_per_hour:pay,hours:hrs,when_text:when,job_date:date,area:document.getElementById('p-area').value.trim(),description:document.getElementById('p-desc').value.trim(),deposit_status:'test_held',status:firstJob?'pending_review':'live',photo_path:photo,rtw_confirmed:true};
+  const startsAt=new Date(date+'T'+startT+':00');
+  let endsAt=new Date(date+'T'+endT+':00');
+  if(endsAt<=startsAt)endsAt=new Date(endsAt.getTime()+86400000); // overnight shift
+  const payload={employer_id:me.id,title:t,price:price,pay_per_hour:+(price/hrs).toFixed(2),hours:hrs,
+    when_text:when,job_date:date,starts_at:startsAt.toISOString(),ends_at:endsAt.toISOString(),
+    area:document.getElementById('p-area').value.trim(),description:document.getElementById('p-desc').value.trim(),
+    deposit_status:'test_held',status:firstJob?'pending_review':'open',photo_path:photo,rtw_confirmed:true,
+    is_residence:document.getElementById('p-home').checked};
   let {error}=await db.from('jobs').insert(payload);
   if(error&&String(error.message||'').includes('rtw_confirmed')){
     delete payload.rtw_confirmed;
@@ -1625,8 +1899,8 @@ async function postJob(){
   if(error){toast(error.message);return}
   toast(firstJob
     ? '✓ Sent for checking — we review every new business once, usually the same day'
-    : '🔒 £'+(pay*hrs).toFixed(2)+' deposit simulated & job is LIVE');
-  ['p-title','p-when','p-area','p-desc','p-date'].forEach(i=>document.getElementById(i).value='');
+    : '✓ Posted — you pay nothing until you pick someone');
+  ['p-title','p-price','p-area','p-desc','p-date'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('p-rtw').checked=false;
   clearPhoto();
   navTo('v-listings');
@@ -1636,7 +1910,7 @@ async function loadListings(){
   const {data:jobs,error}=await db.from('jobs').select('*').eq('employer_id',me.id).order('created_at',{ascending:false});
   if(error){el.innerHTML='<p class="sub">Could not load.</p>';return}
   if(!jobs.length){el.innerHTML='<div class="card"><p class="sub">No listings yet — tap Post to create your first job.</p></div>';return}
-  const {data:apps}=await db.from('applications').select('*, profiles:worker_id(first_name,rating,shifts_completed,area,skills,phone,phone_public), shifts(id,completed,worker_rating)').in('job_id',jobs.map(j=>j.id));
+  const {data:apps}=await db.from('applications').select('*, profiles:worker_id(first_name,legal_name,rating,shifts_completed,area,skills,phone,phone_public,home_lat,home_lng,id_photo_path), shifts(id,completed,worker_rating,checked_in_at,checked_out_at,employer_start_at,employer_end_at,worker_finish_at,payout_at,safe_confirmed_at)').in('job_id',jobs.map(j=>j.id));
   el.innerHTML=jobs.map(j=>{
     const ja=(apps||[]).filter(a=>a.job_id===j.id);
     const waiting=ja.filter(a=>a.status==='applied').length;
@@ -1646,17 +1920,20 @@ async function loadListings(){
     const inReview=j.status==='pending_review';
     return `<div class="card">
       <div class="row between"><b>${esc(j.title)}</b><span class="tag ${tagCls}">${label}</span></div>
-      <p class="sub" style="margin-top:3px">${esc(j.when_text)} · £${Number(j.pay_per_hour).toFixed(2)}/hr · <span class="tag b">🔒 £${(j.pay_per_hour*j.hours).toFixed(2)} ${j.status==='unlisted'?'refunded':'held'} (beta)</span></p>
+      <p class="sub" style="margin-top:3px">${esc(j.when_text)} · £${Number(j.price||j.pay_per_hour*j.hours).toFixed(2)} · <span class="tag b">🔒 £${Number(j.price||j.pay_per_hour*j.hours).toFixed(2)} ${j.status==='unlisted'?'refunded':'held'} (beta)</span></p>
       ${inReview?'<p class="sub" style="margin-top:6px">⏳ <b>Being checked.</b> We look over every new business once before their first job reaches anyone. Usually the same day.</p>':''}
       ${waiting?`<p class="sub" style="margin-top:4px"><b>${waiting} waiting on your answer</b> — they were promised one within 24 hrs.</p>`:''}
       <div style="margin-top:8px">${ja.length?ja.map(a=>`
         <div class="row between" style="padding:8px 0;border-top:1px solid var(--line)">
-          <div style="flex:1;padding-right:8px"><b style="font-size:13.5px">${esc(a.profiles?.first_name||'Applicant')}</b>
-          <p class="sub">${a.profiles?.shifts_completed||0} shift${(a.profiles?.shifts_completed||0)===1?'':'s'} done${a.profiles?.rating?' · '+a.profiles.rating+'★':' · new to Second Chance'}${a.profiles?.area?' · '+esc(a.profiles.area):''}</p>
+          <div style="flex:1;padding-right:8px"><b style="font-size:13.5px">${esc(a.profiles?.legal_name||a.profiles?.first_name||'Applicant')}</b>
+          ${(a.profiles?.shifts_completed||0)===0?'<span class="tag g" style="margin-left:6px">NEW</span>':''}
+          <p class="sub">${a.profiles?.shifts_completed||0} shift${(a.profiles?.shifts_completed||0)===1?'':'s'} done${a.profiles?.rating?' · '+a.profiles.rating+'★':''} · ${fuzzyWorkerDist(a.profiles,j)}</p>
+          ${a.statement?`<p style="font-size:13px;margin-top:5px;padding:8px 10px;background:var(--bg);border-radius:10px">${esc(a.statement)}</p>`:''}
           ${(a.profiles?.skills&&a.profiles.skills.length)?`<p class="sub" style="margin-top:3px">Can do: ${a.profiles.skills.map(esc).join(', ')}</p>`:''}</div>
-          ${a.status==='applied'&&j.status==='live'?`<div class="row"><button class="btn small" onclick="answerApp(${a.id},'accepted',${j.id})">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined',${j.id})">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${words(a.status)}</span>`}
+          ${a.status==='applied'&&(j.status==='open'||j.status==='live')?`<div class="row"><button class="btn small" onclick="hireWorker(${a.id},${j.id})">✓ Hire</button><button class="btn small ghost" onclick="answerApp(${a.id},'declined',${j.id})">✗</button></div>`:`<span class="tag ${a.status==='accepted'?'g':'r'}">${words(a.status)}</span>`}
         </div>
         ${a.status==='accepted'?`<button class="btn small ghost" onclick="openChat(${a.id},'${jsq(j.title)}','${jsq(a.profiles?.first_name||'Worker')}')">💬 Message ${esc(a.profiles?.first_name||'them')}</button>`:''}
+        ${a.status==='accepted'?empShiftControls(a,j):''}
         ${a.status==='accepted'&&a.profiles?.phone_public&&a.profiles?.phone?`<p class="sub" style="margin-top:6px">📞 <a href="tel:${esc(a.profiles.phone)}" style="color:var(--blue);font-weight:700">${esc(a.profiles.phone)}</a> — shared by them for jobs they're hired on</p>`:''}
         ${(a.status==='accepted'&&a.shifts&&a.shifts.length&&a.shifts[0].completed)
            ? (a.shifts[0].worker_rating
@@ -1666,6 +1943,221 @@ async function loadListings(){
       ${j.status==='live'?`<div style="margin-top:10px"><button class="btn small ghost" onclick="unlistJob(${j.id})">Unlist this job (deposit returned)</button></div>`:''}
     </div>`}).join('');
 }
+// Base location is the worker's own choice and stays private. Employers
+// only ever see a rounded "about 2 miles".
+async function setHome(){
+  if(!navigator.geolocation){toast('This phone will not share location');return}
+  toast('Finding you…');
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const {error}=await db.from('profiles').update({
+      home_lat:pos.coords.latitude,home_lng:pos.coords.longitude
+    }).eq('id',me.id);
+    if(error){toast(error.message);return}
+    await refreshProfile();
+    tick('📍 Saved — we will show you the closest shifts first');
+  },err=>{
+    toast(err.code===1?'You said no to location — that is fine, we will use your area instead':'Could not get your location');
+  },{enableHighAccuracy:false,timeout:10000,maximumAge:600000});
+}
+
+function fuzzyWorkerDist(prof,job){
+  if(!prof||prof.home_lat==null||job.lat==null)return 'distance not shared';
+  const R=3958.8, toRad=d=>d*Math.PI/180;
+  const dLat=toRad(job.lat-prof.home_lat), dLng=toRad(job.lng-prof.home_lng);
+  const a=Math.sin(dLat/2)**2+Math.cos(toRad(prof.home_lat))*Math.cos(toRad(job.lat))*Math.sin(dLng/2)**2;
+  return fuzzyMiles(R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)));
+}
+
+// Hiring goes through the database, not the app. One function checks the
+// worker is cleared, free at that time, under their daily cap, and locks
+// them in — so two employers tapping at once can never book the same person.
+const HIRE_PROBLEMS={
+  worker_not_cleared:'We have not finished checking their ID yet.',
+  worker_no_payout:'They have not set up where their money goes yet.',
+  worker_suspended:'This worker is currently paused.',
+  worker_double_booked:'They have just been booked for that time somewhere else. Here are the others.',
+  worker_daily_cap:'They have hit the number of shifts they take in a day.',
+  job_taken:'This shift has already been filled.',
+  job_closed:'This shift is no longer open.',
+  not_yours:'That is not your shift.',
+  no_application:'That application has gone.',
+  no_job:'That shift has gone.'
+};
+async function hireWorker(appId,jobId){
+  if(!confirm('Hire this person?\n\nAt launch this is the moment your card is charged and the wage is locked away for them. In the beta no money moves.'))return;
+  const {data,error}=await db.rpc('sc_accept_application',{p_app_id:appId});
+  if(error){toast(error.message);return}
+  if(data!=='ok'){toast(HIRE_PROBLEMS[data]||data);loadListings();return}
+  tick('✓ Booked — they have been told');
+  loadListings();
+}
+
+// ================= EMPLOYER SIDE OF THE SHIFT ==========================
+// Both sides have to agree the shift started and ended. That is what makes
+// a timestamp worth anything when someone later says it did not happen.
+function empShiftControls(a,j){
+  const s=(a.shifts&&a.shifts.length)?a.shifts[0]:null;
+  if(!s||!s.checked_in_at)return '';
+  const name=esc(a.profiles?.first_name||'They');
+  if(s.checked_out_at){
+    const frozen=j.escrow_status==='frozen';
+    return `<div class="card" style="box-shadow:none;background:${frozen?'#fff4e6':'var(--blue-light)'};margin:8px 0 0;padding:10px 12px">
+      <b style="font-size:13.5px">${frozen?'On hold — we are looking into it':'Shift done · finished '+fmtTime(s.checked_out_at)}</b>
+      ${!frozen?`<div style="height:8px"></div><button class="btn small ghost" onclick="openAppeal(${a.id},${j.id},'employer')">Something was wrong</button>`:''}
+    </div>`;
+  }
+  if(s.worker_finish_at&&!s.checked_out_at){
+    const mins=j.ends_at?Math.max(0,Math.round((new Date(j.ends_at)-new Date(s.worker_finish_at))/60000)):0;
+    return `<div class="card" style="box-shadow:none;background:#fff4e6;margin:8px 0 0;padding:12px 14px">
+      <b style="font-size:14px">${name} marked the shift finished about ${mins} minutes early.</b>
+      <p class="sub" style="margin-top:3px">What happened?</p>
+      <div style="height:8px"></div>
+      <button class="btn small" onclick="earlyFinish(${a.id},${j.id},'sent_home')">I sent them home</button>
+      <p class="sub" style="margin:3px 0 8px">They still get the full price. Nothing held against them.</p>
+      <button class="btn small ghost" onclick="earlyFinish(${a.id},${j.id},'left_early')">They left early</button>
+      <p class="sub" style="margin:3px 0 8px">Paid for the time they were there, and it affects their rating.</p>
+      <button class="btn small ghost" onclick="openAppeal(${a.id},${j.id},'employer')">Report a problem</button>
+      <p class="sub" style="margin-top:3px">Freezes the money until we have looked at it.</p>
+    </div>`;
+  }
+  if(!s.employer_start_at){
+    return `<div class="card" style="box-shadow:none;background:var(--blue-light);margin:8px 0 0;padding:12px 14px">
+      <b style="font-size:14px">${name} is here — checked in ${fmtTime(s.checked_in_at)}</b>
+      <div style="height:8px"></div>
+      <button class="btn small" onclick="empStart(${a.id})">▶︎ Start the shift</button>
+    </div>`;
+  }
+  return `<div class="card" style="box-shadow:none;background:var(--blue-light);margin:8px 0 0;padding:12px 14px">
+    <b style="font-size:13.5px">On the clock since ${fmtTime(s.employer_start_at)}</b>
+    <div style="height:8px"></div>
+    <button class="btn small" onclick="empEnd(${a.id},${j.id})">■ End the shift</button>
+    <div style="height:6px"></div>
+    <button class="btn small ghost" onclick="noShow(${a.id},${j.id})">They never turned up</button>
+  </div>`;
+}
+
+async function empStart(appId){
+  const {data:sh}=await db.from('shifts').select('id').eq('application_id',appId).maybeSingle();
+  if(!sh){toast('They have not checked in yet');return}
+  const {error}=await db.from('shifts').update({employer_start_at:new Date().toISOString()}).eq('id',sh.id);
+  if(error){toast(error.message);return}
+  const {data:app}=await db.from('applications').select('job_id').eq('id',appId).single();
+  if(app)await db.from('jobs').update({status:'in_progress'}).eq('id',app.job_id);
+  tick('▶︎ Started');
+  loadListings();
+}
+
+async function empEnd(appId,jobId){
+  const {data:sh}=await db.from('shifts').select('*').eq('application_id',appId).maybeSingle();
+  if(!sh){toast('Nothing to end');return}
+  const now=new Date();
+  const mins=(now-new Date(sh.employer_start_at||sh.checked_in_at||now))/60000;
+  const {error}=await db.from('shifts').update({
+    employer_end_at:now.toISOString(),checked_out_at:now.toISOString(),completed:true,
+    actual_hours:+(mins/60).toFixed(2),
+    payout_at:new Date(now.getTime()+2*3600*1000).toISOString()
+  }).eq('id',sh.id);
+  if(error){toast(error.message);return}
+  await db.from('jobs').update({status:'completed',completed_at:now.toISOString(),
+    release_at:new Date(now.getTime()+24*3600*1000).toISOString()}).eq('id',jobId);
+  tick('✅ Ended — they get paid, and you can rate them');
+  loadListings();
+}
+
+// Sent home = full price. Left early = time worked only, and a mark on
+// their record. This is the rule that stops "go home early" saving money.
+async function earlyFinish(appId,jobId,reason){
+  const {data:sh}=await db.from('shifts').select('*').eq('application_id',appId).maybeSingle();
+  if(!sh)return;
+  const now=new Date();
+  const mins=(new Date(sh.worker_finish_at||now)-new Date(sh.employer_start_at||sh.checked_in_at||now))/60000;
+  await db.from('shifts').update({
+    checked_out_at:sh.worker_finish_at||now.toISOString(),
+    employer_end_at:now.toISOString(),completed:true,
+    actual_hours:+(mins/60).toFixed(2),
+    early_finish_reason:reason,
+    payout_at:new Date(now.getTime()+2*3600*1000).toISOString()
+  }).eq('id',sh.id);
+  await db.from('jobs').update({status:'completed',completed_at:now.toISOString(),
+    release_at:new Date(now.getTime()+24*3600*1000).toISOString()}).eq('id',jobId);
+  if(reason==='left_early'){
+    const {data:app}=await db.from('applications').select('worker_id').eq('id',appId).single();
+    if(app)await addStrike(app.worker_id,'left a shift early');
+  }
+  tick(reason==='sent_home'?'Logged — they get the full price':'Logged — paid for the time worked');
+  loadListings();
+}
+
+async function noShow(appId,jobId){
+  if(!confirm('Mark them as never turned up?\n\nThe money comes back to you and it goes on their record. Only do this if they really did not come.'))return;
+  const {data:app}=await db.from('applications').select('worker_id').eq('id',appId).single();
+  await db.from('jobs').update({status:'no_show',escrow_status:'refunded'}).eq('id',jobId);
+  await db.from('applications').update({status:'no_show'}).eq('id',appId);
+  if(app)await addStrike(app.worker_id,'did not turn up',2);
+  toast('Refunded — and it is on their record');
+  loadListings();
+}
+
+// Workers are never fined. Missing a shift costs them their standing,
+// which is the thing that actually gets them the next one.
+async function addStrike(workerId,why,weight){
+  const {data:p}=await db.from('profiles').select('strikes').eq('id',workerId).single();
+  const n=(p?.strikes||0)+(weight||1);
+  const patch={strikes:n};
+  if(n>=4)patch.suspended_until=new Date(Date.now()+14*86400000).toISOString();
+  else if(n>=3)patch.suspended_until=new Date(Date.now()+7*86400000).toISOString();
+  await db.from('profiles').update(patch).eq('id',workerId);
+}
+
+// ================= APPEALS =============================================
+// One route for every dispute. Say what happened, show it, and the money
+// stops moving until a human has looked.
+let appealCtx=null;
+function openAppeal(appId,jobId,side){
+  appealCtx={appId,jobId,side};
+  sheet('<h2>What happened?</h2>'
+   +'<p class="sub" style="margin:6px 0 10px">Tell us plainly, and add a photo or video if you have one. Nothing gets paid out either way until we have looked.</p>'
+   +'<textarea id="ap-text" rows="4" placeholder="e.g. I arrived at 9, waited outside 40 minutes, nobody came to the door."></textarea>'
+   +'<label style="margin-top:10px;display:block">Photo or video (optional but it helps)</label>'
+   +'<input type="file" id="ap-media" accept="image/*,video/*" capture="environment">'
+   +'<div style="height:12px"></div>'
+   +'<button class="btn" id="btn-appeal" onclick="sendAppeal()">Send it in</button>');
+}
+async function sendAppeal(){
+  const txt=(document.getElementById('ap-text').value||'').trim();
+  if(txt.length<10){toast('Tell us what happened, even briefly');return}
+  const btn=document.getElementById('btn-appeal');
+  btn.disabled=true;btn.textContent='Sending…';
+  let media=null;
+  try{
+    const f=document.getElementById('ap-media').files[0];
+    if(f){
+      const ext=(f.name.split('.').pop()||'jpg').toLowerCase();
+      const path=me.id+'/appeal-'+Date.now()+'.'+ext;
+      const {error:up}=await db.storage.from('appeal-media').upload(path,f,{upsert:true});
+      if(!up)media=path;
+    }
+    let lat=null,lng=null;
+    if(navigator.geolocation){
+      const c=await new Promise(r=>navigator.geolocation.getCurrentPosition(
+        p=>r({lat:p.coords.latitude,lng:p.coords.longitude}),()=>r(null),{timeout:8000}));
+      if(c){lat=c.lat;lng=c.lng}
+    }
+    const {error}=await db.from('appeals').insert({
+      application_id:appealCtx.appId,job_id:appealCtx.jobId,opened_by:appealCtx.side,
+      opener_id:me.id,statement:txt,media_path:media,gps_lat:lat,gps_lng:lng});
+    if(error)throw error;
+    // The moment either side flags it, the money stops.
+    await db.from('jobs').update({escrow_status:'frozen',status:'disputed'}).eq('id',appealCtx.jobId);
+    closeSheet();
+    toast('Sent. The money is frozen until we have looked at it.');
+    if(myProfile.role==='employer')loadListings(); else loadMine();
+  }catch(err){
+    toast('Could not send: '+(err.message||'try again'));
+  }
+  btn.disabled=false;btn.textContent='Send it in';
+}
+
 async function answerApp(appId,status,jobId){
   const {error}=await db.from('applications').update({status,answered_at:new Date().toISOString()}).eq('id',appId);
   if(error){toast(error.message);return}

@@ -245,9 +245,19 @@ body.dark #toast{background:#2c3630}
         <div id="rp-worker" class="on" onclick="pickRole('worker')"><em>💼</em>Find work</div>
         <div id="rp-employer" onclick="pickRole('employer')"><em>🏢</em>Hire people</div>
       </div>
-      <label id="lbl-name">First name (or business name)</label>
+      <label id="lbl-name">First name</label>
       <input id="a-name" placeholder="e.g. Danny">
       <p class="fielderr hidden" id="e-a-name"></p>
+      <div id="emp-only" class="hidden">
+        <label id="lbl-contact">Your name</label>
+        <p class="sub" style="margin-bottom:6px">Who we speak to. Workers only ever see the business name.</p>
+        <input id="a-contact" placeholder="e.g. Sam">
+        <p class="fielderr hidden" id="e-a-contact"></p>
+        <label id="lbl-bizphone">Business phone</label>
+        <p class="sub" style="margin-bottom:6px">So we can check you are real, and a worker can ring if they cannot find the door.</p>
+        <input id="a-bizphone" type="tel" inputmode="tel" placeholder="e.g. 020 7946 0000">
+        <p class="fielderr hidden" id="e-a-bizphone"></p>
+      </div>
       <label id="lbl-email">Email</label>
       <input id="a-email" type="email" placeholder="you@example.com" autocomplete="email" inputmode="email">
       <p class="fielderr hidden" id="e-a-email"></p>
@@ -682,8 +692,8 @@ ti:{"avail_bal":"\u12d8\u120e \u1308\u1295\u12d8\u1265","cash_out":"\u26a1 \u12a
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v2.4';
-const BUILD_FULL='v2.4 · 14 Aug 2026 · the business side turns blue the moment you pick it';
+const BUILD='v2.5';
+const BUILD_FULL='v2.5 · 14 Aug 2026 · business signup asks for business name, your name and a phone';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -717,6 +727,14 @@ function paintSide(role){
   const h=document.getElementById('top-title');
   const tag=document.getElementById('tagline');
   if(h)h.textContent=emp?'🏢 Second Chance for Business':'🌱 Second Chance';
+  const eo=document.getElementById('emp-only');
+  if(eo)eo.classList.toggle('hidden',!emp);
+  const ln=document.getElementById('lbl-name');
+  if(ln)ln.textContent=emp?'Business name':'First name';
+  const an=document.getElementById('a-name');
+  if(an)an.placeholder=emp?'e.g. Rosie\'s Cafe':'e.g. Danny';
+  const bs=document.getElementById('btn-signup');
+  if(bs)bs.textContent=emp?'Create business account':'Create account';
   if(tag&&(!me))tag.textContent=emp
     ?'Shifts filled fast. Pay only when someone starts.'
     :'Real jobs. Real pay. A real way back.';
@@ -1165,7 +1183,13 @@ async function signUp(){
     return;
   }
   if(data.user){
-    await db.from('profiles').insert({id:data.user.id,role:pickedRole,first_name:name,business_name:pickedRole==='employer'?name:null});
+    const emp=pickedRole==='employer';
+    await db.from('profiles').insert({
+      id:data.user.id,role:pickedRole,
+      first_name:emp?document.getElementById('a-contact').value.trim():name,
+      business_name:emp?name:null,
+      business_phone:emp?document.getElementById('a-bizphone').value.trim():null
+    });
     toast('🌱 Account created — welcome to the beta');
     await afterAuth();
   }
@@ -1184,7 +1208,7 @@ function markField(id,msg){
 }
 function clearFields(ids){ids.forEach(i=>markField(i,''))}
 // Wire "clear on typing" once, for every field that has an error slot.
-['a-name','a-email','a-pass','p-title','p-price','p-hours','p-start','pf-year'].forEach(id=>{
+['a-name','a-contact','a-bizphone','a-email','a-pass','p-title','p-price','p-hours','p-start','pf-year'].forEach(id=>{
   const f=document.getElementById(id);
   if(f)f.addEventListener('input',()=>markField(id,''));
 });
@@ -1198,9 +1222,14 @@ function validateAuth(mode){
   const name=document.getElementById('a-name').value.trim();
   const email=document.getElementById('a-email').value.trim();
   const pass=document.getElementById('a-pass').value;
-  clearFields(['a-name','a-email','a-pass']);
+  clearFields(['a-name','a-contact','a-bizphone','a-email','a-pass']);
   let ok=true, first=null;
-  if(mode==='signup'&&!name){markField('a-name','Tell us what to call you — a first name is enough.');ok=false;first=first||'a-name'}
+  if(mode==='signup'&&!name){markField('a-name',pickedRole==='employer'?'What is the business called? Workers see this name.':'Tell us what to call you — a first name is enough.');ok=false;first=first||'a-name'}
+  if(mode==='signup'&&pickedRole==='employer'){
+    if(!document.getElementById('a-contact').value.trim()){markField('a-contact','Who should we speak to?');ok=false;first=first||'a-contact'}
+    const ph=document.getElementById('a-bizphone').value.replace(/[^0-9+]/g,'');
+    if(ph.length<10){markField('a-bizphone','A number we can actually reach you on.');ok=false;first=first||'a-bizphone'}
+  }
   if(!email){markField('a-email','We need your email to sign you in.');ok=false;first=first||'a-email'}
   else if(!validEmail(email)){markField('a-email','That doesn\'t look like an email address. Check for a missing @ or .com');ok=false;first=first||'a-email'}
   if(!pass){markField('a-pass','Enter your password.');ok=false;first=first||'a-pass'}

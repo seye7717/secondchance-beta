@@ -224,7 +224,7 @@ body.dark #toast{background:#2c3630}
 <div class="beta-bar">🔒 <span id="ver-top">…</span> · PRIVATE BETA — test data only, no real money</div>
 <div id="offline-bar" class="hidden">📴 No signal — we'll keep your place. Nothing is lost.</div>
 
-<div class="top"><h1>🌱 Second Chance</h1><div class="sub" id="top-sub"><span id="tagline">Real jobs. Real pay. A real way back.</span></div></div>
+<div class="top"><h1 id="top-title">🌱 Second Chance</h1><div class="sub" id="top-sub"><span id="tagline">Real jobs. Real pay. A real way back.</span></div></div>
 
 <div class="content">
 
@@ -682,8 +682,8 @@ ti:{"avail_bal":"\u12d8\u120e \u1308\u1295\u12d8\u1265","cash_out":"\u26a1 \u12a
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v2.3';
-const BUILD_FULL='v2.3 · 14 Aug 2026 · book again invites, urgent bumps, your record page, payday moment';
+const BUILD='v2.4';
+const BUILD_FULL='v2.4 · 14 Aug 2026 · the business side turns blue the moment you pick it';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -701,7 +701,27 @@ const db=supabase.createClient(SB_URL,SB_KEY,{
 let me=null, myProfile=null, pickedRole='worker';
 
 let toastT;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),3500)}
-function pickRole(r){pickedRole=r;document.getElementById('rp-worker').classList.toggle('on',r==='worker');document.getElementById('rp-employer').classList.toggle('on',r==='employer')}
+function pickRole(r){
+  pickedRole=r;
+  document.getElementById('rp-worker').classList.toggle('on',r==='worker');
+  document.getElementById('rp-employer').classList.toggle('on',r==='employer');
+  // Show them the side of the app they picked straight away — the whole
+  // thing turns blue for a business, so it never feels like the worker app
+  // with different words in it.
+  paintSide(r);
+}
+// One place decides which side of Second Chance you are looking at.
+function paintSide(role){
+  const emp=role==='employer';
+  document.body.classList.toggle('emp',emp);
+  const h=document.getElementById('top-title');
+  const tag=document.getElementById('tagline');
+  if(h)h.textContent=emp?'🏢 Second Chance for Business':'🌱 Second Chance';
+  if(tag&&(!me))tag.textContent=emp
+    ?'Shifts filled fast. Pay only when someone starts.'
+    :'Real jobs. Real pay. A real way back.';
+  paintStatusBar();
+}
 function show(id){document.querySelectorAll('.content > div[id^="v-"]').forEach(d=>d.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');
 document.querySelectorAll('#nav div').forEach(n=>n.classList.toggle('on',n.dataset.v===id));
 
@@ -1308,7 +1328,8 @@ async function saveNewPass(){
   toast(t('pw_saved'));
   await afterAuth();
 }
-async function signOut(){await db.auth.signOut();location.reload()}
+async function signOut(){
+  paintSide('worker');await db.auth.signOut();location.reload()}
 // Home-screen web apps cache hard on iOS. This forces a genuinely fresh
 // copy so "Check for update" actually does something.
 function hardRefresh(){
@@ -1341,7 +1362,7 @@ async function afterAuth(){
     const swp=document.getElementById('sw-phone');if(swp)swp.classList.toggle('on',!!p.phone_public);}
   // Whole business side goes dark blue, so an employer never feels like
   // they're using the worker app with different words in it.
-  document.body.classList.toggle('emp',p.role==='employer');
+  paintSide(p.role);
   paintStatusBar();
   renderProfileCard(p);
   // Recount shifts and ratings on every open, so a worker's record catches
@@ -2461,7 +2482,7 @@ async function switchRole(role){
   if(error){toast(error.message.indexOf('account type')>-1?'Run migration 007 first — role switching is still locked by the database.':error.message);return}
   closeSheet();
   const {data:p}=await db.from('profiles').select('*').eq('id',me.id).single();
-  if(p){myProfile=p;document.body.classList.toggle('emp',p.role==='employer');buildNav();renderProfileCard(p);navTo(p.role==='employer'?'v-listings':'v-jobs');}
+  if(p){myProfile=p;paintSide(p.role);buildNav();renderProfileCard(p);navTo(p.role==='employer'?'v-listings':'v-jobs');}
   toast(role==='employer'?'🏢 You\'re on the business side now':'💼 You\'re on the worker side now');
 }
 

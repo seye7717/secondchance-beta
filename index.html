@@ -363,6 +363,12 @@ body.dark #toast{background:#2c3630}
       <label>End time</label><input id="p-end" type="time" value="15:00">
       <label>Area</label><input id="p-area" placeholder="e.g. E1, Whitechapel">
       <label>Description</label><textarea id="p-desc" rows="3" placeholder="Keep it simple."></textarea>
+      <div id="p-invite-banner" class="card hidden" style="background:var(--amber-light);box-shadow:none;padding:10px 12px;margin:12px 0 0"></div>
+      <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:600">
+        <input type="checkbox" id="p-urgent" style="width:20px;height:20px;flex:0 0 20px">
+        <span>⚡ Urgent — I need someone fast</span>
+      </label>
+      <p class="sub" style="margin-top:2px">Goes to the top of everyone's list, marked urgent. Worth paying a bit more for.</p>
       <label style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;text-transform:none;letter-spacing:0;font-weight:600">
         <input type="checkbox" id="p-home" style="width:20px;height:20px;flex:0 0 20px">
         <span>This is a private home, not business premises</span>
@@ -449,6 +455,12 @@ body.dark #toast{background:#2c3630}
       <b style="font-size:14px" id="l-recent">Recent activity</b>
       <div id="txns" style="margin-top:6px"></div>
     </div>
+  </div>
+
+  <!-- YOUR RECORD -->
+  <div id="v-stats" class="hidden">
+    <button class="top-back" onclick="navTo('v-account')">‹ Back</button>
+    <div id="stats-body"><div class="spinner">Loading…</div></div>
   </div>
 
   <!-- RIGHT TO WORK -->
@@ -559,6 +571,7 @@ body.dark #toast{background:#2c3630}
       <div class="toggle-row" style="padding-top:8px"><div><b style="font-size:14px" id="l-phshow">📞 Show my number to employers</b><div class="sub" id="l-phshows">Only ever on jobs you're hired for — never before</div></div><div class="switch" id="sw-phone" onclick="this.classList.toggle('on')"></div></div>
       <button class="btn small" style="margin-bottom:14px" onclick="savePhone()" id="l-phsave">Save phone settings</button>
       <div class="divider" style="height:1px;background:var(--line);margin:6px 0 14px"></div>
+      <button class="btn ghost" onclick="navTo('v-stats')">📊 My record — what I have done</button>
       <button class="btn ghost" id="btn-cv" onclick="openCV()">📄 Build my CV</button>
       <div style="height:8px"></div>
       <button class="btn ghost" id="btn-how" onclick="replayTour()">🔁 Replay the tutorial</button>
@@ -669,8 +682,8 @@ ti:{"avail_bal":"\u12d8\u120e \u1308\u1295\u12d8\u1265","cash_out":"\u26a1 \u12a
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v2.2';
-const BUILD_FULL='v2.2 · 14 Aug 2026 · flat price, apply with a statement, two-sided check-in, appeals, strikes';
+const BUILD='v2.3';
+const BUILD_FULL='v2.3 · 14 Aug 2026 · book again invites, urgent bumps, your record page, payday moment';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -726,6 +739,7 @@ function navTo(v){
   if(v==='v-mine')loadMine();
   if(v==='v-wallet')loadWallet();
   if(v==='v-rtw'){paintRtw();}
+  if(v==='v-stats')loadStats();
   if(v==='v-listings')loadListings();
   if(v==='v-account'&&myProfile)renderProfileCard(myProfile);
   if(v==='v-admin'){loadAdmin();loadAdminRtw();loadAdminAppeals();}
@@ -1889,7 +1903,14 @@ async function postJob(){
     when_text:when,job_date:date,starts_at:startsAt.toISOString(),ends_at:endsAt.toISOString(),
     area:document.getElementById('p-area').value.trim(),description:document.getElementById('p-desc').value.trim(),
     deposit_status:'test_held',status:firstJob?'pending_review':'open',photo_path:photo,rtw_confirmed:true,
+    urgent:document.getElementById('p-urgent').checked,
     is_residence:document.getElementById('p-home').checked};
+  // "Book again" — a private head start for someone who did well. An hour
+  // for a normal shift; none at all if it is urgent, because urgent means now.
+  if(window.__inviteWorker){
+    payload.invite_worker_id=window.__inviteWorker.id;
+    payload.invite_until=new Date(Date.now()+(payload.urgent?0:60*60*1000)).toISOString();
+  }
   let {error}=await db.from('jobs').insert(payload);
   if(error&&String(error.message||'').includes('rtw_confirmed')){
     delete payload.rtw_confirmed;
@@ -1902,6 +1923,9 @@ async function postJob(){
     : '✓ Posted — you pay nothing until you pick someone');
   ['p-title','p-price','p-area','p-desc','p-date'].forEach(i=>document.getElementById(i).value='');
   document.getElementById('p-rtw').checked=false;
+  document.getElementById('p-urgent').checked=false;
+  window.__inviteWorker=null;
+  const ib=document.getElementById('p-invite-banner'); if(ib)ib.classList.add('hidden');
   clearPhoto();
   navTo('v-listings');
 }
@@ -1934,13 +1958,16 @@ async function loadListings(){
         </div>
         ${a.status==='accepted'?`<button class="btn small ghost" onclick="openChat(${a.id},'${jsq(j.title)}','${jsq(a.profiles?.first_name||'Worker')}')">💬 Message ${esc(a.profiles?.first_name||'them')}</button>`:''}
         ${a.status==='accepted'?empShiftControls(a,j):''}
+        ${a.status==='accepted'&&a.shifts&&a.shifts.length&&a.shifts[0].completed?`<button class="btn small ghost" style="margin-top:8px" onclick="bookAgain('${a.worker_id}','${jsq(a.profiles?.first_name||'them')}')">⭐ Book ${esc(a.profiles?.first_name||'them')} again</button>`:''}
         ${a.status==='accepted'&&a.profiles?.phone_public&&a.profiles?.phone?`<p class="sub" style="margin-top:6px">📞 <a href="tel:${esc(a.profiles.phone)}" style="color:var(--blue);font-weight:700">${esc(a.profiles.phone)}</a> — shared by them for jobs they're hired on</p>`:''}
         ${(a.status==='accepted'&&a.shifts&&a.shifts.length&&a.shifts[0].completed)
            ? (a.shifts[0].worker_rating
               ? `<p class="sub" style="margin-top:6px">You rated ${esc(a.profiles?.first_name||'them')} ${a.shifts[0].worker_rating}★</p>`
               : stars(a.id,'worker'))
            : ''}`).join(''):'<p class="sub">No applicants yet.</p>'}</div>
-      ${j.status==='live'?`<div style="margin-top:10px"><button class="btn small ghost" onclick="unlistJob(${j.id})">Unlist this job (deposit returned)</button></div>`:''}
+      ${(j.status==='open'||j.status==='live')?`<div style="margin-top:10px">
+        ${!ja.length?`<button class="btn small ghost" style="margin-bottom:6px" onclick="bumpPay(${j.id},${Number(j.price||0)})">⚡ Nobody yet — raise the price</button>`:''}
+        <button class="btn small ghost" onclick="unlistJob(${j.id})">Unlist this job (nothing is charged)</button></div>`:''}
     </div>`}).join('');
 }
 // Base location is the worker's own choice and stays private. Employers
@@ -2271,6 +2298,104 @@ function hideSplash(){
 
 // ================= WALLET (all real numbers) ============================
 let walletShifts=[];
+// ================= BOOK AGAIN ==========================================
+// Someone turned up and did it properly. Give them first refusal — that is
+// how a casual worker starts to build something steady.
+function bookAgain(workerId,name){
+  window.__inviteWorker={id:workerId,name:name};
+  navTo('v-post');
+  const b=document.getElementById('p-invite-banner');
+  if(b){
+    b.classList.remove('hidden');
+    b.innerHTML='<b style="font-size:13.5px">⭐ Inviting '+esc(name)+' first</b>'
+      +'<p class="sub" style="margin-top:3px">They get an hour to take it before anyone else sees it. If you mark it urgent, it goes out to everyone straight away and they are pinged as a special request.</p>'
+      +'<button class="btn small ghost" style="margin-top:8px" onclick="cancelInvite()">Cancel the invite</button>';
+  }
+  toast('Fill in the shift — '+name+' gets first go');
+}
+function cancelInvite(){
+  window.__inviteWorker=null;
+  const b=document.getElementById('p-invite-banner');
+  if(b)b.classList.add('hidden');
+  toast('Invite cancelled — it will go out to everyone');
+}
+
+// The nudge when nothing is happening. Honest about why.
+async function bumpPay(jobId,current){
+  const suggested=Math.ceil(Number(current)*1.15);
+  const v=prompt('Nobody has taken this yet.\n\nRaising the price is the quickest fix. What would you pay?\n\n(Currently £'+Number(current).toFixed(2)+', suggested £'+suggested+')',suggested);
+  if(!v)return;
+  const price=parseFloat(v);
+  if(!(price>Number(current))){toast('That is not more than you are already offering');return}
+  const {error}=await db.from('jobs').update({price:price,urgent:true}).eq('id',jobId);
+  if(error){toast(error.message);return}
+  tick('⚡ Raised to £'+price.toFixed(2)+' — now at the top of the list');
+  loadListings();
+}
+
+// ================= YOUR RECORD =========================================
+// Everything a worker has done, in one place. It is the CV they never had.
+async function loadStats(){
+  const el=document.getElementById('stats-body');
+  if(!el)return;
+  const {data:apps}=await db.from('applications')
+    .select('id,status,jobs(price,pay_per_hour,hours,job_date,title),shifts(completed,checked_in_at,checked_out_at,actual_hours,would_book,worker_rating)')
+    .eq('worker_id',me.id);
+  const done=(apps||[]).filter(a=>a.shifts&&a.shifts.length&&a.shifts[0].completed);
+  let earned=0,hours=0,book=0,rated=0,stars=0;
+  done.forEach(a=>{
+    const j=a.jobs||{}; earned+=Number(j.price||(j.pay_per_hour*j.hours)||0);
+    hours+=Number(a.shifts[0].actual_hours||j.hours||0);
+    if(a.shifts[0].would_book)book++;
+    if(a.shifts[0].worker_rating){rated++;stars+=a.shifts[0].worker_rating}
+  });
+  const applied=(apps||[]).length;
+  const noshow=(apps||[]).filter(a=>a.status==='no_show').length;
+  const reliability=done.length?Math.round(((done.length)/(done.length+noshow))*100):100;
+  const badges=[];
+  if(done.length>=1)badges.push(['🌱','First shift done']);
+  if(done.length>=10)badges.push(['🔟','10 shifts done']);
+  if(reliability>=100&&done.length>=3)badges.push(['⏰','Always turns up']);
+  if(book>=3)badges.push(['🤝','Employers want you back']);
+  if(earned>=500)badges.push(['💷','£500 earned']);
+  el.innerHTML=`
+    <div class="wallet-hero">
+      <p style="font-size:12px;opacity:.85;letter-spacing:.4px;text-transform:uppercase">Earned with Second Chance</p>
+      <div class="bal">£${earned.toFixed(2)}</div>
+      <p class="sub" style="color:rgba(255,255,255,.85)">${done.length} shift${done.length===1?'':'s'} · ${hours.toFixed(1)} hours worked</p>
+    </div>
+    <div class="card">
+      <b style="font-size:15px">Your record</b>
+      <div class="stats" style="margin-top:10px">
+        <div class="stat" style="background:var(--bg);color:var(--ink)"><b>${reliability}%</b><span>turn up rate</span></div>
+        <div class="stat" style="background:var(--bg);color:var(--ink)"><b>${rated?(stars/rated).toFixed(1)+'★':'—'}</b><span>rating</span></div>
+        <div class="stat" style="background:var(--bg);color:var(--ink)"><b>${done.length?Math.round(book/done.length*100)+'%':'—'}</b><span>would book again</span></div>
+      </div>
+      <p class="sub" style="margin-top:10px">${applied} application${applied===1?'':'s'} sent. This page is yours — show it to anyone who asks what you have done.</p>
+    </div>
+    ${badges.length?`<div class="card"><b style="font-size:15px">Earned</b>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+      ${badges.map(b=>`<div style="background:var(--green-light);border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;color:var(--green)">${b[0]} ${b[1]}</div>`).join('')}
+      </div></div>`:'<div class="card"><p class="sub">Do your first shift and your record starts here.</p></div>'}
+    <button class="btn ghost" onclick="shareStats(${earned.toFixed(0)},${done.length},${reliability})">📤 Share my record</button>`;
+}
+function shareStats(earned,shifts,rel){
+  const txt='My Second Chance record:\n\n'+shifts+' shifts completed\n£'+earned+' earned\n'+rel+'% turn-up rate\n\nEvery shift paid within 24 hours.';
+  if(navigator.share)navigator.share({title:'My work record',text:txt}).catch(()=>{});
+  else{try{navigator.clipboard.writeText(txt);toast('Copied')}catch(e){}}
+}
+
+// The moment that matters. Quick, once, then out of the way.
+function payday(amount){
+  const seen=localStorage.getItem('sc_paid_'+me.id)||'';
+  sheet('<div style="text-align:center;padding:10px 0 4px">'
+   +'<div style="font-size:56px;line-height:1">💷</div>'
+   +'<h2 style="margin-top:8px">£'+Number(amount).toFixed(2)+' paid</h2>'
+   +'<p class="sub" style="margin:6px 0 4px">Nice work. It is on its way to your account.</p></div>'
+   +'<button class="btn" onclick="closeSheet()">Thanks</button>');
+  if(navigator.vibrate)try{navigator.vibrate([15,60,25])}catch(e){}
+}
+
 async function loadWallet(){
   document.getElementById('wal-bal').textContent='£…';
   try{

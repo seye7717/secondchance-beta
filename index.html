@@ -477,8 +477,10 @@ body.dark #toast{background:#2c3630}
   <div id="v-rtw" class="hidden">
     <button class="top-back" onclick="navTo('v-account')">‹ Back</button>
     <div class="card">
-      <h2 style="font-size:18px;margin-bottom:2px">Proof you can work in the UK</h2>
-      <p class="sub">Every business hiring in the UK has to check this by law. Doing it once here means you are never turned away at the door.</p>
+      <p class="sub" style="font-weight:700;color:var(--green);letter-spacing:.4px;text-transform:uppercase;font-size:11.5px">Last step to start applying</p>
+      <h2 style="font-size:18px;margin:2px 0">Proof you can work in the UK</h2>
+      <p class="sub">Every business hiring in the UK has to check this by law. Do it once here and you are never turned away at a door.</p>
+      <p class="sub" style="margin-top:6px">Passport, BRP, or a share code letter. If you have none of these, message us — we will not leave you stuck.</p>
       <div id="rtw-state" style="margin-top:10px"></div>
       <label style="margin-top:12px;display:block">Photo of your passport or BRP card</label>
       <p class="sub" style="margin-bottom:6px">Only Second Chance sees this. It is never shown to a business, and never shared.</p>
@@ -692,8 +694,8 @@ ti:{"avail_bal":"\u12d8\u120e \u1308\u1295\u12d8\u1265","cash_out":"\u26a1 \u12a
 // Bump BUILD every time this file is deployed. It shows on the Account
 // screen so you can tell at a glance, on your phone, whether the update
 // actually landed or whether iOS is serving you a cached copy.
-const BUILD='v2.5';
-const BUILD_FULL='v2.5 · 14 Aug 2026 · business signup asks for business name, your name and a phone';
+const BUILD='v2.6';
+const BUILD_FULL='v2.6 · 14 Aug 2026 · ID check is now part of joining, not hidden behind a pill';
 const SB_URL='https://kixhtpdjurrnaseesnfl.supabase.co';
 const SB_KEY='sb_publishable_0megwUFE_zjppMTap5R7gg_CCmSBnSx';
 // Stay signed in. Open the app and go — like any app people actually use.
@@ -1192,6 +1194,10 @@ async function signUp(){
     });
     toast('🌱 Account created — welcome to the beta');
     await afterAuth();
+    // A worker cannot take a shift until we have checked their ID, so send
+    // them straight there rather than dropping them on a list of jobs they
+    // cannot apply for yet.
+    if(!emp)navTo('v-rtw');
   }
 }
 // Errors here used to go only to a toast that sat behind the notch, so a
@@ -1466,6 +1472,14 @@ async function loadJobs(){
     .order('job_date',{ascending:true,nullsFirst:false});
   if(error){el.innerHTML='<div class="card"><b>Couldn\'t load jobs.</b><p class="sub" style="margin-top:4px">'+(navigator.onLine?'Something went wrong at our end. Pull down to try again.':'You\'re offline — check your signal.')+'</p></div>';return}
   if(!jobs.length){el.innerHTML='<div class="card"><b>'+t('no_jobs_t')+'</b><p class="sub" style="margin-top:4px">'+t('no_jobs_b')+'</p></div>';return}
+  // Say it once, at the top, in plain words — not as a surprise when they tap apply.
+  const notReady=(myProfile.rtw_status||'pending')!=='eligible'||!myProfile.payout_connected;
+  const readyBanner=notReady?`<div class="card" style="background:var(--amber-light);box-shadow:none">
+      <b style="font-size:14px">${(myProfile.rtw_status||'pending')==='eligible'?'One thing left':'We are checking your ID'}</b>
+      <p class="sub" style="margin-top:3px">${(myProfile.rtw_status||'pending')==='rejected'?'We could not read your document — send a clearer photo and you are good to go.':(myProfile.rtw_status||'pending')==='eligible'?'Tell us where your money should go and you can start applying.':'You can look around, but you cannot take a shift until we have checked it. Usually the same day.'}</p>
+      <div style="height:8px"></div>
+      <button class="btn small" onclick="navTo('v-rtw')">${(myProfile.rtw_status||'pending')==='eligible'?'Add my payout details':'Check my ID'}</button>
+    </div>`:'';
   // Read the STATUS of my applications, not just which jobs I applied to —
   // otherwise a hired worker still sees "Applied", which is the most
   // confusing possible moment to get it wrong.
@@ -1478,7 +1492,7 @@ async function loadJobs(){
   const show=(within.length?within:live).sort((a,b)=>
     (b.urgent?1:0)-(a.urgent?1:0) || ((a._d??999)-(b._d??999)));
   const urgentCount=show.filter(j=>j.urgent).length;
-  el.innerHTML=show.map((j,idx)=>{
+  el.innerHTML=readyBanner+show.map((j,idx)=>{
     const st=myApp.get(j.id);
     const total=Number(j.price||(j.pay_per_hour*j.hours)).toFixed(2);
     let action;
